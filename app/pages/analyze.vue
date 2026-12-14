@@ -12,9 +12,7 @@ definePageMeta({
 /* ──────────────────────────────────────────────
  * 日期：預設今天，可用左右箭頭或月曆切換，不能選未來
  * ────────────────────────────────────────────── */
-const today = startOfDay(new Date());
-const selectedDate = ref(today);
-const isToday = computed(() => isSameDay(selectedDate.value, today));
+const { today, selectedDate, isToday } = usePracticeDate();
 // 沿用設計稿的「7/17」格式
 const currentDate = computed(
   () => `${selectedDate.value.getMonth() + 1}/${selectedDate.value.getDate()}`,
@@ -23,7 +21,7 @@ const currentDate = computed(
 const openModal = ref(false);
 const shiftDate = (days) => {
   const next = addDays(selectedDate.value, days);
-  if (next <= today) selectedDate.value = next;
+  if (next <= today.value) selectedDate.value = next;
 };
 const handleCalendarSelect = (date) => {
   selectedDate.value = date;
@@ -63,7 +61,7 @@ const yellingCard = computed(() => {
     // 沒有麥克風或沒開權限時量不到分貝
     data: yellingPeakDb ?? "--",
     unit: "dB",
-    comment: "最大分貝",
+    comment: "估算最高音量",
     url: isToday.value
       ? "/analysis"
       : `/analysis?date=${toDateParam(selectedDate.value)}`,
@@ -75,7 +73,10 @@ const yellingCard = computed(() => {
 
 // 呼吸：當天分鐘數 / 目標分鐘數，達標才顯示「尚可」
 const breathingCard = computed(() => {
-  const minutes = toDisplayMinutes(summary.value.breathingSeconds);
+  const { minutes, reached, percentage } = breathingProgress(
+    summary.value.breathingSeconds,
+    breathingTargetMinutes.value,
+  );
   if (!minutes) {
     return { id: 4, title: "呼吸", comment: "尚無紀錄", url: "#" };
   }
@@ -89,9 +90,9 @@ const breathingCard = computed(() => {
     url: "#",
     charts: "doughnut",
     chartProps: {
-      percentage: Math.min(100, Math.round((minutes / target) * 100)),
+      percentage,
     },
-    isUpStandard: minutes >= target ? true : undefined,
+    isUpStandard: reached ? true : undefined,
   };
 });
 
@@ -100,23 +101,23 @@ const analyzeData = computed(() => [
   yellingCard.value,
   {
     id: 2,
-    title: "心情關鍵字",
+    title: "心情關鍵字（示意）",
     charts: "bubble",
   },
   {
     id: 3,
-    title: "睡眠",
+    title: "睡眠（示意）",
     data: 6.5,
     unit: "小時 / 8小時",
     comment: "今日 / 目標",
     url: "#",
     charts: "doughnut",
-    isUpStandard: true,
+    chartProps: { percentage: 81 },
   },
   breathingCard.value,
   {
     id: 5,
-    title: "冥想",
+    title: "冥想（示意）",
     comment: "尚無紀錄",
     url: "#",
   },

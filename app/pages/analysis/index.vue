@@ -24,12 +24,7 @@ const isOpen = ref(false);
  * 左右箭頭依目前檢視一次移動一天／一週／一個月／一年，不能移到未來
  * ────────────────────────────────────────────── */
 const route = useRoute();
-const today = startOfDay(new Date());
-const dateFromQuery = fromDateParam(route.query.date);
-const selectedDate = ref(
-  dateFromQuery && dateFromQuery <= today ? dateFromQuery : today,
-);
-const isToday = computed(() => isSameDay(selectedDate.value, today));
+const { today, selectedDate, isToday } = usePracticeDate(route.query.date);
 
 // 日期列文字，格式沿用設計稿（07/17、07/13 - 07/19、2025/07、2024/08 - 2025/07）
 const currentDate = computed(() =>
@@ -37,12 +32,12 @@ const currentDate = computed(() =>
 );
 const canGoNext = computed(() => {
   const next = shiftViewDate(activeViewKey.value, selectedDate.value, 1);
-  return getViewRange(activeViewKey.value, next).start <= today;
+  return getViewRange(activeViewKey.value, next).start <= today.value;
 });
 const shiftDate = (step) => {
   if (step > 0 && !canGoNext.value) return;
   const next = shiftViewDate(activeViewKey.value, selectedDate.value, step);
-  selectedDate.value = next > today ? today : next;
+  selectedDate.value = next > today.value ? today.value : next;
 };
 const handleCalendarSelect = (date) => {
   selectedDate.value = date;
@@ -59,7 +54,7 @@ const summary = computed(() =>
 const dataCard = computed(() => [
   {
     id: 1,
-    title: "最大分貝",
+    title: "估算最高音量",
     // 沒有大吼，或都沒有收到麥克風音量時沒有數值
     data: summary.value.peakDb ?? "--",
     unit: "dB",

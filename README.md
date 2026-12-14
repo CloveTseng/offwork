@@ -1,8 +1,8 @@
 # <img src="public/images/home/normal-circle.webp" height="40px"/> OFFWORK APP
 
 ![OFFWORK](public/ogImage.webp)
-[![Nuxt.js](https://img.shields.io/badge/Nuxt.js-4.6.4-00DC82?logo=nuxt&logoColor=white)](https://nuxt.com/)
-[![Vue.js](https://img.shields.io/badge/Vue.js-3.5.45-4FC08D?logo=vuedotjs&logoColor=white)](https://vuejs.org/)
+[![Nuxt.js](https://img.shields.io/badge/Nuxt.js-4.7.1-00DC82?logo=nuxt&logoColor=white)](https://nuxt.com/)
+[![Vue.js](https://img.shields.io/badge/Vue.js-3.5.47-4FC08D?logo=vuedotjs&logoColor=white)](https://vuejs.org/)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4.19-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![GSAP](https://img.shields.io/badge/GSAP-3.15.1-0AE448?logo=gsap&logoColor=white)](https://gsap.com/)
 [![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)](https://vercel.com/)
@@ -57,3 +57,19 @@
     ```
 
 3.  在瀏覽器打開 `http://localhost:3000`
+
+## 執行測試
+
+用 `npm ci` 安裝鎖檔指定的版本，再執行 `npm run typecheck` 和 `npm test`。
+
+瀏覽器測試會啟動本機正式版，改完程式後要先重新建置。
+
+```bash
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+Windows 已安裝 Edge 的話，可以略過 Chromium 安裝步驟，在 PowerShell 設定 `$env:PLAYWRIGHT_CHANNEL="msedge"` 再跑測試。
+
+練習紀錄、目標和提醒設定都保存在目前的瀏覽器，清除網站資料後就會消失。提醒功能目前只能儲存設定，還不會發送系統通知。

@@ -33,7 +33,7 @@ export function useMicrophoneLevel() {
   let analyser: AnalyserNode | null = null;
   let samples = new Float32Array(0);
   let frameId = 0;
-  let isStopped = false;
+  let generation = 0;
 
   function release() {
     cancelAnimationFrame(frameId);
@@ -64,7 +64,11 @@ export function useMicrophoneLevel() {
 
   /** 要求麥克風權限並開始量測；必須在使用者點擊的事件處理中呼叫 */
   async function start() {
-    if (status.value !== "idle" || !import.meta.client) return;
+    if (
+      (status.value !== "idle" && status.value !== "unavailable") ||
+      !import.meta.client
+    )
+      return;
 
     const AudioContextClass =
       window.AudioContext ??
@@ -76,41 +80,42 @@ export function useMicrophoneLevel() {
     }
 
     status.value = "requesting";
-    isStopped = false;
+    const request = ++generation;
+    peakDb.value = null;
+    db.value = VOLUME_MIN_DB;
     try {
       // iOS Safari 只允許在使用者手勢內建立 AudioContext，所以先建立再等授權
       audioContext = new AudioContextClass();
       // 關掉瀏覽器的自動增益與降噪，音量才會跟實際大小聲有關
-      stream = await navigator.mediaDevices.getUserMedia({
+      const acquired = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: false,
           noiseSuppression: false,
           autoGainControl: false,
         },
       });
+      if (request !== generation) {
+        acquired.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      stream = acquired;
+      analyser = audioContext.createAnalyser();
+      analyser.fftSize = 2048;
+      audioContext.createMediaStreamSource(stream).connect(analyser);
+      await audioContext.resume();
+      if (request !== generation || !analyser) return;
+      samples = new Float32Array(analyser.fftSize);
+      status.value = "active";
+      measure();
     } catch {
+      if (request !== generation) return;
       release();
       status.value = "unavailable";
-      return;
     }
-
-    // 等授權的期間使用者已經離開或按了停止
-    if (isStopped) {
-      release();
-      return;
-    }
-
-    analyser = audioContext.createAnalyser();
-    analyser.fftSize = 2048;
-    audioContext.createMediaStreamSource(stream).connect(analyser);
-    await audioContext.resume().catch(() => {});
-    samples = new Float32Array(analyser.fftSize);
-    status.value = "active";
-    measure();
   }
 
   function stop() {
-    isStopped = true;
+    generation++;
     release();
     if (status.value === "requesting" || status.value === "active") {
       status.value = "idle";

@@ -33,10 +33,9 @@ const isGroupHover = ref(false);
  * 呼吸分鐘數（query；無效時 fallback 預設分鐘數）
  * ────────────────────────────────────────────── */
 const queryMinutes = Number(route.query.minutes);
-const breathingMinutes =
-  Number.isFinite(queryMinutes) && queryMinutes >= 1
-    ? Math.floor(queryMinutes)
-    : DEFAULT_BREATHING_MINUTES;
+const breathingMinutes = BREATHING_MINUTE_OPTIONS.includes(queryMinutes)
+  ? Math.floor(queryMinutes)
+  : DEFAULT_BREATHING_MINUTES;
 
 /* ──────────────────────────────────────────────
  * 呼吸練習：倒數、吸／憋／吐階段、暫停、時長紀錄

@@ -1,5 +1,6 @@
 <script setup>
 const { notify } = defineProps(["notify"]);
+const isOpenDetail = ref(false);
 const isOpen = ref(false);
 const emit = defineEmits([
   "openNotifyModal",
@@ -18,10 +19,10 @@ const daysList = ref({
     chinese: "一",
     value: "mon",
   },
-  the: {
+  tue: {
     index: 2,
     chinese: "二",
-    value: "the",
+    value: "tue",
   },
   wed: {
     index: 3,
@@ -50,7 +51,7 @@ const timeText = computed(() => {
   return `${hour.toString().padStart(2, "0")}:${notify.min.toString().padStart(2, "0")}`;
 });
 const openDetail = () => {
-  notify.isOpenDetail = !notify.isOpenDetail;
+  isOpenDetail.value = !isOpenDetail.value;
 };
 const notifyDayContext = computed(() => {
   if (notify.days.length < 1) {
@@ -59,7 +60,7 @@ const notifyDayContext = computed(() => {
   if (
     notify.days.length == 5 &&
     notify.days.every((item) =>
-      ["mon", "the", "wed", "thu", "fri"].includes(item),
+      ["mon", "tue", "wed", "thu", "fri"].includes(item),
     )
   ) {
     return "平日";
@@ -87,7 +88,7 @@ const switchType = (type) => {
         class="flex min-h-[44px] items-center justify-between overflow-hidden"
       >
         <button
-          :class="`flex items-center gap-1 text-sm font-bold text-neutral-100 ${notify.isOpenDetail ? '' : '-translate-x-6'} transition-transform duration-300`"
+          :class="`flex items-center gap-1 text-sm font-bold text-neutral-100 ${isOpenDetail ? '' : '-translate-x-6'} transition-transform duration-300`"
           @click="isOpen = true"
         >
           <span
@@ -103,8 +104,8 @@ const switchType = (type) => {
             src="/icons/my/arrow-down-s-line.svg"
             width="24"
             height="24"
-            alt="圖示"
-            :class="`size-6 ${notify.isOpenDetail ? 'rotate-180' : ''} transition-all duration-300`"
+            alt="編輯提醒"
+            :class="`size-6 ${isOpenDetail ? 'rotate-180' : ''} transition-all duration-300`"
           />
         </button>
       </div>
@@ -129,6 +130,9 @@ const switchType = (type) => {
 
         <button
           type="button"
+          role="switch"
+          :aria-checked="notify.isNotify"
+          :aria-label="notify.type"
           @click="
             () => {
               if (notify.isNotify) {
@@ -148,7 +152,7 @@ const switchType = (type) => {
     </div>
 
     <div
-      :class="`${notify.isOpenDetail ? 'pointer-events-auto z-50 -translate-y-0 opacity-100' : 'pointer-events-none -mb-[120px] -translate-y-6 opacity-0'} mt-6 px-4 transition-all duration-300`"
+      :class="`${isOpenDetail ? 'pointer-events-auto z-50 -translate-y-0 opacity-100' : 'pointer-events-none -mb-[120px] -translate-y-6 opacity-0'} mt-6 px-4 transition-all duration-300`"
     >
       <div class="mb-2 flex items-center justify-between gap-[0.5px]">
         <div

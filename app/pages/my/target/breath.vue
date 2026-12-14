@@ -1,9 +1,9 @@
-<script setup>
+<script setup lang="ts">
 const isOpen = ref(false);
 // 呼吸進行時長：存在 localStorage，並作為各呼吸法介紹頁的預設時長
 const currentMin = ref(DEFAULT_BREATHING_MINUTES);
 const timeList = BREATHING_MINUTE_OPTIONS;
-const changeMin = (min) => {
+const changeMin = (min: number) => {
   currentMin.value = min;
   saveBreathingTargetMinutes(min);
   isOpen.value = false;
@@ -33,7 +33,7 @@ useSeoMeta({
           src="/icons/my/arrow-left-s-line.svg"
           width="24"
           height="24"
-          alt="睡眠"
+          alt="呼吸時長"
           class="rotate-180"
         />
       </div>
@@ -52,7 +52,7 @@ useSeoMeta({
       :backdrop-fade="0.6"
     >
       <ul class="text-md text-white">
-        <li v-for="value in timeList">
+        <li v-for="value in timeList" :key="value">
           <button
             :class="`w-full rounded-xl px-6 py-4 text-center ${value == currentMin ? 'bg-neutral-900 text-primary' : ''}`"
             @click="() => changeMin(value)"

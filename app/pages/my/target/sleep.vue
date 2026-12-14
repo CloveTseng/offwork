@@ -14,6 +14,8 @@ onMounted(() => {
 
 // 定位時間bar
 const anchor = async () => {
+  tempHour.value = currentHour.value;
+  tempMin.value = currentMin.value;
   isOpen.value = true; // 先打開 BottomSheet
   await nextTick(); // 等待 DOM 更新
 };

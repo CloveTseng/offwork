@@ -25,8 +25,7 @@ const showFeelingCalm = ref(false);
 
 // 今天是否已經做過練習（大吼或呼吸）：決定火山君的顏色、標語與爆發指數。
 // 來自存在瀏覽器的練習紀錄，所以關掉分頁再回來仍然記得，隔天會重新開始
-const { records } = usePracticeRecords();
-const todaySummary = computed(() => summarizeDay(records.value, new Date()));
+const todaySummary = useTodaySummary();
 const isRelieved = computed(() => todaySummary.value.hasPractice);
 
 // 監看 URL → UI（下班儀式）
@@ -74,10 +73,10 @@ const yellingPeakDb = ref(null);
 
 function readYellingElapsed() {
   if (!import.meta.client) return;
-  const raw = sessionStorage.getItem("yellingTimeElapsed");
+  const raw = sessionStore.read("yellingTimeElapsed");
   yellingElapsedSec.value = raw ? Math.max(0, parseInt(raw, 10) || 0) : 0;
 
-  const peak = parseInt(sessionStorage.getItem("yellingPeakDb") ?? "", 10);
+  const peak = parseInt(sessionStore.read("yellingPeakDb") ?? "", 10);
   yellingPeakDb.value = Number.isFinite(peak) ? peak : null;
 }
 
@@ -90,7 +89,7 @@ const breathingSec = computed(() => breathingElapsedSec.value % 60);
 
 function readBreathingElapsed() {
   if (!import.meta.client) return;
-  const raw = sessionStorage.getItem("breathingTimeElapsed");
+  const raw = sessionStore.read("breathingTimeElapsed");
   breathingElapsedSec.value = raw ? Math.max(0, parseInt(raw, 10) || 0) : 0;
 }
 
@@ -235,86 +234,7 @@ watch(showFeelingCalm, (open) => {
       <LayoutBottomBar class="mb-2 mt-[27px]" />
     </div>
   </main>
-  <!-- 下班了，也讓腦袋收工吧！ -->
-  <LayoutBottomSheet
-    v-model="showCeremonyNav"
-    hasBottomBar
-    :threshold="0.3"
-    :backdrop-fade="0.6"
-  >
-    <div class="mb-6 text-center">
-      <h3 class="mb-2 text-xl font-bold text-white">
-        下班了，也讓腦袋收工吧！
-      </h3>
-      <p class="text-md text-neutral-300">你現在的狀態如何呢？</p>
-    </div>
-    <ul class="space-y-4">
-      <li>
-        <NuxtLink to="/yelling" class="gradient-card-border rounded-[32px]">
-          <article
-            class="flex items-center gap-5 rounded-[32px] bg-neutral p-5"
-          >
-            <img
-              src="/images/home/eruption.webp"
-              width="360"
-              height="300"
-              alt="感覺有點煩"
-              class="w-[120px]"
-            />
-            <div>
-              <h4 class="mb-1 text-md font-bold text-white">感覺有點煩</h4>
-              <p class="flex items-center gap-0.5 text-md text-neutral-300">
-                讓我吼一吼
-                <img
-                  src="/icons/right-arrow.svg"
-                  width="24"
-                  height="24"
-                  alt="右箭頭"
-                />
-              </p>
-            </div>
-          </article>
-        </NuxtLink>
-      </li>
-      <li>
-        <NuxtLink to="/find-peace" class="gradient-card-border rounded-[32px]">
-          <article
-            class="flex items-center gap-5 rounded-[32px] bg-neutral p-5"
-          >
-            <img
-              src="/images/home/breath.webp"
-              width="360"
-              height="300"
-              alt="想找回平靜"
-              class="w-[120px]"
-            />
-            <div>
-              <h4 class="mb-1 text-md font-bold text-white">想找回平靜</h4>
-              <p class="flex items-center gap-0.5 text-md text-neutral-300">
-                來吸幾口氣
-                <img
-                  src="/icons/right-arrow.svg"
-                  width="24"
-                  height="24"
-                  alt="右箭頭"
-                />
-              </p>
-            </div>
-          </article>
-        </NuxtLink>
-      </li>
-      <li>
-        <button
-          type="button"
-          class="w-full rounded-full bg-neutral-900 px-6 py-3 text-center text-md font-bold text-neutral-100"
-          @click="showCeremonyNav = false"
-        >
-          先躺平，晚點再說
-        </button>
-      </li>
-    </ul>
-    <LayoutBottomBar class="mb-2 mt-[27px]" />
-  </LayoutBottomSheet>
+  <CeremonySheet v-model="showCeremonyNav" />
   <!-- 舒服點了嗎？ -->
   <LayoutBottomSheet
     v-model="showFeelingBetter"
@@ -359,16 +279,16 @@ watch(showFeelingCalm, (open) => {
           </div>
         </article>
       </li>
-      <!-- 最高分貝 -->
+      <!-- 估算最高音量 -->
       <li>
         <article class="flex items-center gap-4 rounded-3xl bg-neutral p-5">
           <img
             src="/icons/voice.svg"
-            alt="最高分貝 icon"
+            alt="估算最高音量 icon"
             class="size-[52px] rounded-full bg-neutral-900 p-3"
           />
           <div>
-            <h4 class="mb-0.5 text-sm text-neutral-300">最高分貝</h4>
+            <h4 class="mb-0.5 text-sm text-neutral-300">估算最高音量</h4>
             <p
               class="flex items-end gap-0.5 text-h5 font-bold text-alert-success"
             >

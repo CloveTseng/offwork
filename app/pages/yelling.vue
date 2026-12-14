@@ -31,17 +31,18 @@ function writeYellingElapsed() {
     0,
     Math.floor((Date.now() - yellingStartMs.value) / 1000),
   );
-  sessionStorage.setItem("yellingTimeElapsed", String(elapsed));
+  sessionStore.save("yellingTimeElapsed", String(elapsed));
 }
 
 const startYelling = () => {
+  hasFinished = false;
   isYelling.value = true;
   if (!import.meta.client) return;
 
   // 初始化大吼計時
   yellingStartMs.value = Date.now();
-  sessionStorage.setItem("yellingTimeElapsed", "0"); // 先清成 0
-  sessionStorage.removeItem("yellingPeakDb");
+  sessionStore.save("yellingTimeElapsed", "0"); // 先清成 0
+  sessionStore.save("yellingPeakDb", null);
 
   // 每秒更新一次
   if (yellingTimer) clearInterval(yellingTimer);
@@ -67,9 +68,9 @@ function finishYelling() {
   writeYellingElapsed();
 
   // 最大分貝：沒有收到麥克風音量時不記錄，首頁會顯示「--」
-  const hasPeak = micPeakDb.value !== null;
+  const hasPeak = micStatus.value === "active" && micPeakDb.value !== null;
   const peakDb = hasPeak ? Math.round(micPeakDb.value) : undefined;
-  if (hasPeak) sessionStorage.setItem("yellingPeakDb", String(peakDb));
+  if (hasPeak) sessionStore.save("yellingPeakDb", String(peakDb));
   stopMic();
 
   const seconds = Math.floor((Date.now() - yellingStartMs.value) / 1000);
@@ -84,7 +85,17 @@ function finishYelling() {
   }
 }
 
-onUnmounted(finishYelling);
+function endIfHidden() {
+  if (document.hidden && isYelling.value) {
+    finishYelling();
+    isYelling.value = false;
+  }
+}
+onMounted(() => document.addEventListener("visibilitychange", endIfHidden));
+onBeforeUnmount(() => {
+  document.removeEventListener("visibilitychange", endIfHidden);
+  finishYelling();
+});
 </script>
 
 <template>
@@ -122,6 +133,13 @@ onUnmounted(finishYelling);
         <Lottie v-if="micStatus === 'unavailable'" name="yelling/volume" />
         <YellingVolumeMeter v-else :db="micDb" />
       </div>
+      <p class="mb-2 text-sm text-neutral-300">
+        {{
+          micStatus === "unavailable"
+            ? "未使用麥克風，僅顯示動畫"
+            : "音量為估算值"
+        }}
+      </p>
       <!-- 停止按鈕 -->
       <div class="mb-10 rounded-full border-[11px] border-[#C0C7DC33]">
         <NuxtLink

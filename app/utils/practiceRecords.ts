@@ -1,3 +1,5 @@
+import { deviceStore } from "./storage";
+
 // 練習紀錄：每次呼吸、大吼結束時存一筆在瀏覽器（localStorage），
 // 首頁、分析頁、「我的」頁面的數字都從這裡算出來。
 // 沒有後端，資料只存在這台裝置的這個瀏覽器，清除瀏覽資料就會消失。
@@ -16,7 +18,7 @@ export interface PracticeRecord {
 
 const STORAGE_KEY = "practiceRecords";
 /** 最多保留幾筆，超過時丟掉最舊的 */
-const MAX_RECORDS = 2000;
+export const MAX_RECORDS = 2000;
 
 function isPracticeRecord(value: unknown): value is PracticeRecord {
   if (typeof value !== "object" || value === null) return false;
@@ -24,31 +26,35 @@ function isPracticeRecord(value: unknown): value is PracticeRecord {
   return (
     (record.type === "breathing" || record.type === "yelling") &&
     Number.isFinite(record.startedAt) &&
-    Number.isFinite(record.seconds)
+    Number.isSafeInteger(record.seconds) &&
+    (record.seconds as number) > 0 &&
+    (record.peakDb === undefined || Number.isFinite(record.peakDb))
   );
 }
 
 // 瀏覽器封鎖儲存空間（例如某些隱私模式）或資料損毀時，當作沒有紀錄
 export function readPracticeRecords(): PracticeRecord[] {
-  if (typeof localStorage === "undefined") return [];
-  try {
-    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
-    return Array.isArray(parsed) ? parsed.filter(isPracticeRecord) : [];
-  } catch {
-    return [];
-  }
+  const parsed = deviceStore.readJson(STORAGE_KEY);
+  return Array.isArray(parsed)
+    ? parsed.filter(isPracticeRecord).slice(-MAX_RECORDS)
+    : [];
 }
 
 export function writePracticeRecords(records: PracticeRecord[]) {
-  if (typeof localStorage === "undefined") return;
-  try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(records.slice(-MAX_RECORDS)),
-    );
-  } catch {
-    // 無法儲存時只影響「記住紀錄」，不影響當下操作
-  }
+  deviceStore.save(STORAGE_KEY, JSON.stringify(records.slice(-MAX_RECORDS)));
+}
+
+export function breathingProgress(seconds: number, minutes: number) {
+  const goal = minutes * 60;
+  const reached = seconds >= goal;
+  return {
+    reached,
+    percentage: reached ? 100 : Math.floor((seconds * 100) / goal),
+    minutes:
+      !reached && toDisplayMinutes(seconds) >= minutes
+        ? (minutes * 10 - 1) / 10
+        : toDisplayMinutes(seconds),
+  };
 }
 
 /* ──────────────────────────────────────────────

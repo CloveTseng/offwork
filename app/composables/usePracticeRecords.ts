@@ -18,7 +18,7 @@ export function usePracticeRecords() {
 
   function add(record: PracticeRecord) {
     load();
-    records.value = [...records.value, record];
+    records.value = [...records.value, record].slice(-MAX_RECORDS);
     writePracticeRecords(records.value);
   }
 

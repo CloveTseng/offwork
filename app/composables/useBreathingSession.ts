@@ -9,8 +9,7 @@ const TICK_MS = 100;
 /**
  * 一次呼吸練習的計時與階段切換。
  *
- * 全部以時間戳計算而不是累加 setInterval 次數，分頁切到背景、
- * 計時器被瀏覽器降頻時，倒數與階段仍然正確。
+ * 以時間戳計算倒數。切到背景時暫停，回到畫面後由使用者繼續。
  *
  * - 倒數：總時長扣掉「實際進行」的時間，暫停期間不計
  * - 階段：依呼吸法的 phases 循環；暫停後繼續會從吸氣重新開始
@@ -62,7 +61,7 @@ export function useBreathingSession(
     const sec = Math.min(totalSeconds, Math.floor(activeMs() / 1000));
     if (sec === lastWrittenSec) return;
     lastWrittenSec = sec;
-    sessionStorage.setItem(ELAPSED_STORAGE_KEY, String(sec));
+    sessionStore.save(ELAPSED_STORAGE_KEY, String(sec));
   }
 
   function resetPhase() {
@@ -150,6 +149,7 @@ export function useBreathingSession(
     activeBeforeMs = 0;
     startedAt = Date.now();
     run();
+    pauseIfHidden();
   }
 
   function togglePause() {
@@ -172,7 +172,14 @@ export function useBreathingSession(
     halt("finished");
   }
 
-  onUnmounted(stop);
+  function pauseIfHidden() {
+    if (document.hidden && isRunning.value) togglePause();
+  }
+  onMounted(() => document.addEventListener("visibilitychange", pauseIfHidden));
+  onUnmounted(() => {
+    document.removeEventListener("visibilitychange", pauseIfHidden);
+    stop();
+  });
 
   return {
     remainingSec,

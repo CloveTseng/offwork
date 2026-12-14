@@ -1,3 +1,5 @@
+import { deviceStore } from "./storage";
+
 // 呼吸法定義：列表頁、介紹頁與呼吸中頁面都由這份資料產生。
 // 新增呼吸法只要在 BREATHING_TECHNIQUES 加一筆，路由為 /find-peace/<id>。
 
@@ -105,22 +107,13 @@ const TARGET_MINUTES_STORAGE_KEY = "breathingTargetMinutes";
 // 瀏覽器封鎖儲存空間（例如某些隱私模式）時 localStorage 會丟例外，
 // 這時退回預設值、不儲存，功能照常運作。
 export function readBreathingTargetMinutes() {
-  if (!import.meta.client) return DEFAULT_BREATHING_MINUTES;
-  try {
-    const saved = Number(localStorage.getItem(TARGET_MINUTES_STORAGE_KEY));
-    return BREATHING_MINUTE_OPTIONS.includes(saved)
-      ? saved
-      : DEFAULT_BREATHING_MINUTES;
-  } catch {
-    return DEFAULT_BREATHING_MINUTES;
-  }
+  const saved = Number(deviceStore.read(TARGET_MINUTES_STORAGE_KEY));
+  return BREATHING_MINUTE_OPTIONS.includes(saved)
+    ? saved
+    : DEFAULT_BREATHING_MINUTES;
 }
 
 export function saveBreathingTargetMinutes(minutes: number) {
-  if (!import.meta.client) return;
-  try {
-    localStorage.setItem(TARGET_MINUTES_STORAGE_KEY, String(minutes));
-  } catch {
-    // 無法儲存時只影響「記住設定」，不影響當下操作
-  }
+  if (BREATHING_MINUTE_OPTIONS.includes(minutes))
+    deviceStore.save(TARGET_MINUTES_STORAGE_KEY, String(minutes));
 }

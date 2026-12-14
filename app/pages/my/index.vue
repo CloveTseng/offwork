@@ -7,8 +7,7 @@ const nav = useTemplateRef("nav");
 const isIntersecting = ref(true);
 
 // 今天的練習摘要（來自存在瀏覽器的練習紀錄）；今天有練習才顯示「今天做了什麼？」
-const { records } = usePracticeRecords();
-const todaySummary = computed(() => summarizeDay(records.value, new Date()));
+const todaySummary = useTodaySummary();
 const haveData = computed(() => todaySummary.value.hasPractice);
 
 // 呼吸目標：「目標」頁設定的呼吸時長
@@ -21,11 +20,11 @@ const DEMO_SLEEP_HOURS = 6.5;
 const sleepButton = computed(() => {
   const isReached = DEMO_SLEEP_HOURS >= sleepTargetHours.value;
   return {
-    title: "睡眠",
+    title: "睡眠（示意）",
     data: String(DEMO_SLEEP_HOURS),
     unit: "時",
     color: isReached ? "text-alert-success" : "text-accent",
-    url: "/analysis",
+    url: "/my/target/sleep",
     isUpStandard: isReached,
   };
 });
@@ -45,8 +44,10 @@ const yellingButton = computed(() => {
 
 // 呼吸：今天的分鐘數，有呼吸才標示是否達到目標（未達標用紅色，與睡眠卡片一致）
 const breathingButton = computed(() => {
-  const minutes = toDisplayMinutes(todaySummary.value.breathingSeconds);
-  const isReached = minutes >= breathingTargetMinutes.value;
+  const { minutes, reached: isReached } = breathingProgress(
+    todaySummary.value.breathingSeconds,
+    breathingTargetMinutes.value,
+  );
   let color = "text-neutral-300";
   if (minutes) color = isReached ? "text-alert-success" : "text-accent";
   return {
@@ -54,7 +55,7 @@ const breathingButton = computed(() => {
     data: String(minutes),
     unit: "分",
     color,
-    url: "/analysis",
+    url: "/analyze",
     isUpStandard: minutes ? isReached : undefined,
   };
 });
@@ -156,11 +157,11 @@ onUnmounted(() => {
           <CardButton :cardButton="yellingButton" />
           <CardButton
             :cardButton="{
-              title: '冥想',
+              title: '冥想（示意）',
               data: '0',
               unit: '次',
               color: 'text-neutral-300',
-              url: '/analysis',
+              url: '/analyze',
             }"
           />
           <CardButton :cardButton="breathingButton" />
@@ -268,100 +269,7 @@ onUnmounted(() => {
       <div class="sticky inset-x-0 bottom-2">
         <LayoutNavBar />
         <LayoutBottomBar class="mb-2 mt-[27px]" />
-        <!-- 下班了，也讓腦袋收工吧！ -->
-        <LayoutBottomSheet
-          v-model="showCeremonyNav"
-          hasBottomBar
-          :threshold="0.3"
-          :backdrop-fade="0.6"
-        >
-          <div class="mb-6 text-center">
-            <h3 class="mb-2 text-xl font-bold text-white">
-              下班了，也讓腦袋收工吧！
-            </h3>
-            <p class="text-md text-neutral-300">你現在的狀態如何呢？</p>
-          </div>
-          <ul class="space-y-4">
-            <li>
-              <NuxtLink
-                to="/yelling"
-                class="gradient-card-border rounded-[32px]"
-              >
-                <article
-                  class="flex items-center gap-5 rounded-[32px] bg-neutral p-5"
-                >
-                  <img
-                    src="/images/home/eruption.webp"
-                    width="360"
-                    height="300"
-                    alt="感覺有點煩"
-                    class="w-[120px]"
-                  />
-                  <div>
-                    <h4 class="mb-1 text-md font-bold text-white">
-                      感覺有點煩
-                    </h4>
-                    <p
-                      class="flex items-center gap-0.5 text-md text-neutral-300"
-                    >
-                      讓我吼一吼
-                      <img
-                        src="/icons/right-arrow.svg"
-                        width="24"
-                        height="24"
-                        alt="右箭頭"
-                      />
-                    </p>
-                  </div>
-                </article>
-              </NuxtLink>
-            </li>
-            <li>
-              <NuxtLink
-                to="/find-peace"
-                class="gradient-card-border rounded-[32px]"
-              >
-                <article
-                  class="flex items-center gap-5 rounded-[32px] bg-neutral p-5"
-                >
-                  <img
-                    src="/images/home/breath.webp"
-                    width="360"
-                    height="300"
-                    alt="想找回平靜"
-                    class="w-[120px]"
-                  />
-                  <div>
-                    <h4 class="mb-1 text-md font-bold text-white">
-                      想找回平靜
-                    </h4>
-                    <p
-                      class="flex items-center gap-0.5 text-md text-neutral-300"
-                    >
-                      來吸幾口氣
-                      <img
-                        src="/icons/right-arrow.svg"
-                        width="24"
-                        height="24"
-                        alt="右箭頭"
-                      />
-                    </p>
-                  </div>
-                </article>
-              </NuxtLink>
-            </li>
-            <li>
-              <button
-                type="button"
-                class="w-full rounded-full bg-neutral-900 px-6 py-3 text-center text-md font-bold text-neutral-100"
-                @click="showCeremonyNav = false"
-              >
-                先躺平，晚點再說
-              </button>
-            </li>
-          </ul>
-          <LayoutBottomBar class="mb-2 mt-[27px]" />
-        </LayoutBottomSheet>
+        <CeremonySheet v-model="showCeremonyNav" />
       </div>
     </div>
   </main>

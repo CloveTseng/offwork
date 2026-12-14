@@ -1,29 +1,13 @@
-<script setup>
+<script setup lang="ts">
+import type { Reminder } from "~/utils/reminders";
 import { CardNotify } from "#components";
 
-let tempId = null;
-const nofityList = ref([
-  {
-    id: "1",
-    type: "下班儀式",
-    hour: "6",
-    min: "0",
-    isMorning: false,
-    days: ["mon", "the", "wed", "thu", "fri"],
-    isNotify: false,
-    isOpenDetail: false,
-  },
-  {
-    id: "2",
-    type: "睡眠",
-    hour: "11",
-    min: "0",
-    isMorning: false,
-    days: ["wed", "thu", "fri"],
-    isNotify: false,
-    isOpenDetail: false,
-  },
-]);
+let tempId: string | null = null;
+const notifyList = ref<Reminder[]>([]);
+onMounted(() => {
+  notifyList.value = readReminders();
+  watch(notifyList, saveReminders, { deep: true });
+});
 
 // 路由
 const router = useRouter();
@@ -38,44 +22,37 @@ const goBack = () => {
 };
 
 // 刪除通知
-const deleteNotify = (id) => {
-  nofityList.value = nofityList.value.filter((item) => {
-    return item.id != id;
+const deleteNotify = (id: string) => {
+  notifyList.value = notifyList.value.filter((item) => {
+    return item.id !== id;
   });
 };
 // 新增通知
+const draft = ref<Reminder | null>(null);
 const createNotify = () => {
-  // 隨機創建 id
-  let random = Math.floor(Math.random() * 10000);
-  const newNotify = {
-    id: random,
+  const id =
+    crypto.randomUUID?.() ??
+    crypto.getRandomValues(new Uint32Array(4)).join("-");
+  draft.value = {
+    id,
     type: "下班儀式",
-    hour: "8",
-    min: "0",
+    hour: 8,
+    min: 0,
     isMorning: false,
     days: [],
-    isNotify: true,
-    isOpenDetail: true,
+    isNotify: false,
   };
-  nofityList.value.unshift(newNotify);
-  anchor(random);
+  anchor(id);
 };
 
 // 通知開啟相關
 const notifyModal = ref(false);
-const switchNotify = (state, id = tempId) => {
-  nofityList.value = nofityList.value.map((item) => {
-    if (item.id == id) {
-      return {
-        ...item,
-        isNotify: state,
-      };
-    }
-    return { ...item };
-  });
+const switchNotify = (state: boolean, id = tempId) => {
+  const reminder = notifyList.value.find((item) => item.id === id);
+  if (reminder) reminder.isNotify = state;
   closeNotifyModal();
 };
-const handleNotifyModal = (id) => {
+const handleNotifyModal = (id: string) => {
   tempId = id;
   notifyModal.value = true;
 };
@@ -87,61 +64,53 @@ const closeNotifyModal = () => {
 // 時間bar相關
 // 定位時間bar
 const isOpen = ref(false);
+watch(isOpen, (open) => {
+  if (!open) draft.value = null;
+});
 const tempMin = ref(0);
 const tempHour = ref(0);
 const tempIsMorning = ref(false);
 const isMorningScrollbar = useTemplateRef("isMorningRef");
-const anchor = async (id) => {
-  isOpen.value = true; // 先打開 BottomSheet
+const anchor = async (id: string) => {
+  const item =
+    draft.value?.id === id
+      ? draft.value
+      : notifyList.value.find((r) => r.id === id);
+  if (!item) return;
   tempId = id;
-  const tempItem = nofityList.value.filter((item) => {
-    return item.id == id;
-  })[0];
-  tempHour.value = Number.parseInt(tempItem.hour);
-  tempMin.value = Number.parseInt(tempItem.min);
-  tempIsMorning.value = tempItem.isMorning ? 1 : 0;
-  await nextTick(); // 等待 DOM 更新
-  const isMorningInterval =
-    (isMorningScrollbar.value.scrollHeight - 144 - 4) / 2 + 4;
-  // 安全訪問 ref
-  if (isMorningScrollbar.value) {
-    isMorningScrollbar.value.scrollTop =
-      isMorningInterval * (tempIsMorning.value - 1) * -1;
-  }
+  tempHour.value = item.hour;
+  tempMin.value = item.min;
+  tempIsMorning.value = item.isMorning;
+  isOpen.value = true;
+  await nextTick();
+  const el = isMorningScrollbar.value;
+  if (el) el.scrollTop = item.isMorning ? 0 : el.scrollHeight - el.clientHeight;
 };
 
 const handleIsMorningScroll = () => {
-  const isMorningInterval =
-    (isMorningScrollbar.value.scrollHeight - 144 - 4) / 2 + 4;
-  tempIsMorning.value =
-    Math.round(isMorningScrollbar.value.scrollTop / isMorningInterval) < 1;
+  const el = isMorningScrollbar.value;
+  if (el)
+    tempIsMorning.value =
+      el.scrollTop <= (el.scrollHeight - el.clientHeight) / 2;
 };
 
-const cancleHandler = () => {
+const cancelHandler = () => {
   tempId = null;
   isOpen.value = false;
 };
 const submitHandler = () => {
-  let state = null;
-  nofityList.value = nofityList.value.map((item) => {
-    if (item.id == tempId) {
-      state = item.isNotify;
-      return {
-        ...item,
-        hour: tempHour.value,
-        min: tempMin.value,
-        isMorning: tempIsMorning.value,
-      };
-    }
-    return { ...item };
+  const item = draft.value ?? notifyList.value.find((r) => r.id === tempId);
+  if (!item) return;
+  Object.assign(item, {
+    hour: tempHour.value,
+    min: tempMin.value,
+    isMorning: tempIsMorning.value,
   });
-
+  if (draft.value) notifyList.value.unshift(item);
+  draft.value = null;
   isOpen.value = false;
-  if (!state) {
-    handleNotifyModal(tempId);
-  } else {
-    tempId = null;
-  }
+  if (!item.isNotify) handleNotifyModal(item.id);
+  else tempId = null;
 };
 
 useSeoMeta({
@@ -165,16 +134,18 @@ useSeoMeta({
       <h1 class="text-xl font-bold text-white">通知</h1>
       <div class="w-6"></div>
     </section>
-    <!-- 通知 -->
+    <p class="px-4 text-sm text-neutral-300">
+      目前只會儲存設定，時間到了不會發送通知。
+    </p>
     <section class="flex flex-col gap-4 px-4 pt-4">
       <CardNotify
-        v-for="notify in nofityList"
+        v-for="notify in notifyList"
         :key="notify.id"
         :notify="notify"
-        @open-notify-modal="(id) => handleNotifyModal(id)"
-        @switch-notify="(id, state) => switchNotify(id, state)"
-        @open-time-modal="(id) => anchor(id)"
-        @delete-notify="(id) => deleteNotify(id)"
+        @open-notify-modal="handleNotifyModal"
+        @switch-notify="switchNotify"
+        @open-time-modal="anchor"
+        @delete-notify="deleteNotify"
       />
     </section>
 
@@ -222,11 +193,7 @@ useSeoMeta({
               :is-number-format="false"
               zero-label="12"
               :is-rotate="true"
-              @change-value="
-                (newValue) => {
-                  tempHour = newValue;
-                }
-              "
+              @change-value="tempHour = $event"
             />
             <CommonInfiniteScroll
               :item-height="35"
@@ -236,11 +203,7 @@ useSeoMeta({
               scrollStyle="text-[#B2B2B2] mr-[32px] font-normal"
               item-style="min-h-[35px]"
               :is-rotate="true"
-              @change-value="
-                (newValue) => {
-                  tempMin = newValue;
-                }
-              "
+              @change-value="tempMin = $event"
             />
             <ul
               ref="isMorningRef"
@@ -263,7 +226,7 @@ useSeoMeta({
         <div class="mt-5 flex w-full gap-[10px]">
           <button
             class="w-full rounded-[100px] bg-[#F1F1F1] px-6 py-3 font-bold"
-            @click="cancleHandler"
+            @click="cancelHandler"
           >
             取消
           </button>
@@ -286,10 +249,10 @@ useSeoMeta({
     <div class="min-w-[343px] rounded-2xl bg-neutral-950 px-4 py-5">
       <div class="mb-3">
         <h2 class="mb-2 text-center text-md font-medium text-white">
-          要允許 Offwork 傳送通知嗎?
+          要啟用這筆提醒嗎？
         </h2>
         <p class="text-center text-sm text-neutral-300">
-          通知可包含提示、聲音和圖像標記
+          目前只會儲存設定，時間到了不會發送通知。
         </p>
       </div>
       <div class="mb-3 flex flex-col text-md font-bold text-neutral-950">
@@ -297,7 +260,7 @@ useSeoMeta({
           @click="() => switchNotify(true)"
           class="mb-2 w-full rounded-[100px] bg-primary px-6 py-3"
         >
-          允許
+          啟用
         </button>
         <button
           @click="() => switchNotify(false)"

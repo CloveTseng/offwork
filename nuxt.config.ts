@@ -1,3 +1,5 @@
+import { BREATHING_TECHNIQUES } from "./app/utils/breathing";
+
 // 社群分享圖必須是絕對網址；換網域時設定環境變數 NUXT_PUBLIC_SITE_URL 即可
 const siteUrl = (
   process.env.NUXT_PUBLIC_SITE_URL || "https://offwork.clovetseng.dev"
@@ -5,6 +7,13 @@ const siteUrl = (
 const ogImage = `${siteUrl}/ogImage.webp`;
 
 export default defineNuxtConfig({
+  nitro: {
+    prerender: {
+      routes: BREATHING_TECHNIQUES.map(
+        ({ id }) => "/find-peace/" + id + "/breathing",
+      ),
+    },
+  },
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
   // 中文字型被切成 100 多段 unicode-range，@font-face 規則約 114KB。
