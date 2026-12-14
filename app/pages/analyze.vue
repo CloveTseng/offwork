@@ -12,7 +12,7 @@ definePageMeta({
 /* ──────────────────────────────────────────────
  * 日期：預設今天，可用左右箭頭或月曆切換，不能選未來
  * ────────────────────────────────────────────── */
-const { today, selectedDate, isToday } = usePracticeDate();
+const { today, selectedDate, isToday } = usePracticeDate(useRoute().query.date);
 // 沿用設計稿的「7/17」格式
 const currentDate = computed(
   () => `${selectedDate.value.getMonth() + 1}/${selectedDate.value.getDate()}`,
@@ -96,32 +96,58 @@ const breathingCard = computed(() => {
   };
 });
 
-// 心情關鍵字、睡眠、冥想尚未有對應功能，維持示意資料
-const analyzeData = computed(() => [
-  yellingCard.value,
-  {
-    id: 2,
-    title: "心情關鍵字（示意）",
-    charts: "bubble",
-  },
-  {
-    id: 3,
-    title: "睡眠（示意）",
-    data: 6.5,
-    unit: "小時 / 8小時",
-    comment: "今日 / 目標",
-    url: "#",
-    charts: "doughnut",
-    chartProps: { percentage: 81 },
-  },
-  breathingCard.value,
-  {
-    id: 5,
-    title: "冥想（示意）",
-    comment: "尚無紀錄",
-    url: "#",
-  },
-]);
+const { day, goal } = useDailyJournal(selectedDate);
+const meditation = computed(() =>
+  meditationDay(records.value, selectedDate.value),
+);
+const analyzeData = computed(() => {
+  const suffix = "?date=" + toDateParam(selectedDate.value);
+  const { moods, minutes, keywords } = day.value;
+  const { sessions, seconds } = meditation.value;
+  return [
+    yellingCard.value,
+    {
+      id: 2,
+      title: "心情關鍵字",
+      url: "/mood" + suffix,
+      comment: moods.length ? moods.length + " 筆紀錄" : "尚無紀錄，點一下補登",
+      charts: moods.length ? "bubble" : undefined,
+      chartProps: { keywords },
+    },
+    {
+      id: 3,
+      title: "睡眠",
+      url: "/sleep" + suffix,
+      data: minutes ? durationText(minutes) : undefined,
+      comment: minutes
+        ? "目標 " +
+          durationText(goal.value) +
+          (goal.value
+            ? minutes >= goal.value
+              ? " ・ 已達標"
+              : " ・ 未達標"
+            : "")
+        : "尚無紀錄，點一下補登",
+      charts: minutes && goal.value ? "doughnut" : undefined,
+      chartProps: {
+        percentage: goal.value
+          ? Math.min(100, Math.floor((100 * minutes) / goal.value))
+          : 0,
+      },
+    },
+    breathingCard.value,
+    {
+      id: 5,
+      title: "冥想",
+      url: "/meditation" + suffix,
+      data: seconds ? elapsedText(seconds) : undefined,
+      unit: seconds ? "分：秒" : undefined,
+      comment: seconds
+        ? "共 " + sessions.length + " 次"
+        : "尚無紀錄，點一下開始冥想",
+    },
+  ];
+});
 </script>
 <template>
   <ClientOnly>

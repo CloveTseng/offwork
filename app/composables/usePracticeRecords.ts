@@ -24,5 +24,12 @@ export function usePracticeRecords() {
 
   if (getCurrentInstance()) onMounted(load);
 
-  return { records, isLoaded, add };
+  function removeMeditation(startedAt: number) {
+    load();
+    records.value = records.value.filter(
+      (r) => r.type !== "meditation" || r.startedAt !== startedAt,
+    );
+    writePracticeRecords(records.value);
+  }
+  return { records, isLoaded, add, removeMeditation };
 }

@@ -1,16 +1,16 @@
 import { deviceStore } from "./storage";
 
-// 練習紀錄：每次呼吸、大吼結束時存一筆在瀏覽器（localStorage），
+// 練習紀錄：每次呼吸、冥想、大吼結束時存一筆在瀏覽器（localStorage），
 // 首頁、分析頁、「我的」頁面的數字都從這裡算出來。
 // 沒有後端，資料只存在這台裝置的這個瀏覽器，清除瀏覽資料就會消失。
 
 export interface PracticeRecord {
-  type: "breathing" | "yelling";
+  type: "breathing" | "yelling" | "meditation";
   /** 開始時間（毫秒時間戳） */
   startedAt: number;
   /** 實際進行的秒數 */
   seconds: number;
-  /** 呼吸法 id（type 為 breathing 時） */
+  /** 呼吸法或冥想主題 id */
   techniqueId?: string;
   /** 估算的最大分貝（type 為 yelling 且有收到麥克風音量時） */
   peakDb?: number;
@@ -24,7 +24,9 @@ function isPracticeRecord(value: unknown): value is PracticeRecord {
   if (typeof value !== "object" || value === null) return false;
   const record = value as Record<string, unknown>;
   return (
-    (record.type === "breathing" || record.type === "yelling") &&
+    (record.type === "breathing" ||
+      record.type === "yelling" ||
+      record.type === "meditation") &&
     Number.isFinite(record.startedAt) &&
     Number.isSafeInteger(record.seconds) &&
     (record.seconds as number) > 0 &&

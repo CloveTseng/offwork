@@ -10,6 +10,7 @@ definePageMeta({
 
 const route = useRoute();
 const router = useRouter();
+const { bedtime } = useBedtime();
 
 // 是否帶了 openCeremony 或 openFeelingBetter 或 openFeelingCalm 參數（空字串/true/1 都視為存在）
 const hasOpenParam = computed(() => route.query.openCeremony !== undefined);
@@ -186,17 +187,15 @@ watch(showFeelingCalm, (open) => {
         class="mb-6 flex justify-center gap-6 text-center text-xs font-bold text-white"
       >
         <div class="flex flex-col gap-2">
-          <button
-            type="button"
+          <NuxtLink
             class="rounded-full bg-[#33333980] p-5 shadow-button backdrop-blur"
-          >
-            <img
+            to="/mood"
+            ><img
               src="/icons/home/mood.svg"
               width="29"
               height="28"
               alt="紀錄心情"
-            />
-          </button>
+          /></NuxtLink>
           紀錄心情
         </div>
         <div class="flex flex-col gap-2">
@@ -215,18 +214,12 @@ watch(showFeelingCalm, (open) => {
           下班儀式
         </div>
         <div class="flex flex-col gap-2">
-          <button
-            type="button"
+          <NuxtLink
             class="rounded-full bg-[#33333980] p-5 shadow-button backdrop-blur"
-          >
-            <img
-              src="/icons/home/sleep.svg"
-              width="29"
-              height="28"
-              alt="睡眠"
-            />
-          </button>
-          睡眠
+            to="/sleep"
+            ><img src="/icons/home/sleep.svg" width="29" height="28" alt="睡眠"
+          /></NuxtLink>
+          {{ bedtime ? "我醒了" : "睡眠" }}
         </div>
       </div>
       <!-- 切換頁面 -->

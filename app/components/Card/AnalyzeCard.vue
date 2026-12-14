@@ -42,10 +42,9 @@ watch(
 </script>
 <template>
   <NuxtLink
-    :to="data ? url : ''"
-    :class="{ 'pointer-events-none': !data }"
+    :to="url || '#'"
+    :class="{ 'pointer-events-none': !url || url === '#' }"
     class="border-gradient gradient-card-border block min-w-[136px] rounded-[32px] bg-neutral-900 px-6 py-5 active:bg-neutral-1000"
-    @click.prevent="!data"
   >
     <div>
       <div class="mb-3 flex items-center justify-between">
@@ -64,7 +63,7 @@ watch(
             </p>
           </div>
         </div>
-        <div v-if="url" class="self-center px-2 py-[6px]">
+        <div v-if="url && url !== '#'" class="self-center px-2 py-[6px]">
           <img
             src="/icons/white-right-arrow.svg"
             width="8"
@@ -73,7 +72,12 @@ watch(
           />
         </div>
       </div>
-      <div :class="['flex', comment ? 'justify-between' : 'justify-center']">
+      <div
+        :class="[
+          charts === 'bubble' ? 'block' : 'flex',
+          comment ? 'justify-between' : 'justify-center',
+        ]"
+      >
         <div>
           <div class="flex" v-if="data !== undefined">
             <p class="text-h5 font-bold">

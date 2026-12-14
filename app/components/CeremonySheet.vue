@@ -72,6 +72,13 @@ const showCeremonyNav = defineModel<boolean>({ required: true });
         </NuxtLink>
       </li>
       <li>
+        <NuxtLink
+          to="/meditation"
+          class="block rounded-full bg-neutral py-3 text-center font-bold text-primary"
+          >靜一靜，開始冥想</NuxtLink
+        >
+      </li>
+      <li>
         <button
           type="button"
           class="w-full rounded-full bg-neutral-900 px-6 py-3 text-center text-md font-bold text-neutral-100"

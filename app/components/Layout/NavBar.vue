@@ -27,13 +27,13 @@
           首頁
         </NuxtLink>
       </li>
-      <!-- 心情（沒有頁面純裝飾） -->
+      <!-- 心情 -->
       <li>
         <NuxtLink
-          to="#"
+          to="/mood"
           class="flex flex-col items-center rounded-full py-1 transition hover:text-white"
           :class="
-            $route.path === '#'
+            $route.path === '/mood'
               ? 'bg-neutral-900 text-white'
               : 'text-neutral-500'
           "

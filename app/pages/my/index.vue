@@ -8,27 +8,43 @@ const isIntersecting = ref(true);
 
 // 今天的練習摘要（來自存在瀏覽器的練習紀錄）；今天有練習才顯示「今天做了什麼？」
 const todaySummary = useTodaySummary();
-const haveData = computed(() => todaySummary.value.hasPractice);
+const today = useToday();
+const { day, goal } = useDailyJournal(today);
+const { records } = usePracticeRecords();
+const meditation = computed(() => meditationDay(records.value, today.value));
+const haveData = computed(
+  () =>
+    todaySummary.value.hasPractice ||
+    day.value.moods.length ||
+    day.value.minutes,
+);
 
 // 呼吸目標：「目標」頁設定的呼吸時長
 const breathingTargetMinutes = ref(DEFAULT_BREATHING_MINUTES);
 
-// 睡眠目標：「目標」頁設定的睡眠時長（小時）。
-// 睡眠還沒有紀錄功能，今天的睡眠時數是示意資料，只有「是否達標」會跟著目標變
-const sleepTargetHours = ref(sleepTargetInHours(DEFAULT_SLEEP_TARGET));
-const DEMO_SLEEP_HOURS = 6.5;
+const sleepTargetHours = computed(() =>
+  sleepTargetInHours({
+    hours: Math.floor(goal.value / 60),
+    minutes: goal.value % 60,
+  }),
+);
 const sleepButton = computed(() => {
-  const isReached = DEMO_SLEEP_HOURS >= sleepTargetHours.value;
+  const n = day.value.minutes;
+  const reached = n && goal.value ? n >= goal.value : undefined;
   return {
-    title: "睡眠（示意）",
-    data: String(DEMO_SLEEP_HOURS),
-    unit: "時",
-    color: isReached ? "text-alert-success" : "text-accent",
-    url: "/my/target/sleep",
-    isUpStandard: isReached,
+    title: "睡眠",
+    data: n ? Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0") : "—",
+    unit: "時：分",
+    color:
+      reached === undefined
+        ? "text-neutral-300"
+        : reached
+          ? "text-alert-success"
+          : "text-accent",
+    url: "/sleep",
+    isUpStandard: reached,
   };
 });
-
 // 大吼：超過每日上限時沿用設計稿的「5 次以上」寫法
 const yellingButton = computed(() => {
   const count = todaySummary.value.yellingCount;
@@ -72,7 +88,6 @@ onMounted(() => {
   observer = createObserver();
   observer.observe(nav.value);
   breathingTargetMinutes.value = readBreathingTargetMinutes();
-  sleepTargetHours.value = sleepTargetInHours(readSleepTarget());
 });
 onUnmounted(() => {
   observer.disconnect();
@@ -139,6 +154,26 @@ onUnmounted(() => {
         </div>
       </section>
 
+      <NuxtLink
+        to="/mood"
+        class="mb-3 flex items-center gap-3 rounded-3xl bg-neutral-900 p-5"
+        ><JournalFace
+          v-if="day.moods.length"
+          class="size-9"
+          :score="day.moods[0].score"
+        /><span class="font-bold">今天的心情</span
+        ><span class="ml-auto text-sm text-primary"
+          >{{
+            day.moods.length
+              ? feelings[day.moods[0].score - 1] +
+                " ・ " +
+                day.moods.length +
+                " 筆"
+              : "記錄心情"
+          }}
+          ›</span
+        ></NuxtLink
+      >
       <!-- 今天做了什麼 -->
 
       <section
@@ -157,11 +192,11 @@ onUnmounted(() => {
           <CardButton :cardButton="yellingButton" />
           <CardButton
             :cardButton="{
-              title: '冥想（示意）',
-              data: '0',
+              title: '冥想',
+              data: String(meditation.sessions.length),
               unit: '次',
-              color: 'text-neutral-300',
-              url: '/analyze',
+              color: meditation.seconds ? 'text-primary' : 'text-neutral-300',
+              url: '/meditation',
             }"
           />
           <CardButton :cardButton="breathingButton" />

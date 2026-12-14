@@ -156,7 +156,7 @@ defineExpose({ open, close, sheetRef, backdropRef, handleRef });
           <nav
             v-if="modelValue"
             ref="sheetRef"
-            class="absolute inset-x-0 bottom-0 z-50 overflow-y-auto rounded-t-[32px] bg-neutral-950"
+            class="absolute inset-x-0 bottom-0 z-50 max-h-[96%] overflow-y-auto overscroll-contain rounded-t-[32px] bg-neutral-950"
             style="will-change: transform"
             :class="hasBottomBar ? 'px-6 pt-5' : 'px-6 pb-10 pt-5'"
             role="dialog"
