@@ -23,12 +23,13 @@ function createStorage(area: "localStorage" | "sessionStorage") {
   }
   function readJson(key: string): unknown {
     try {
-      return JSON.parse(read(key) ?? "null");
+      return JSON.parse(store.read(key) ?? "null");
     } catch {
       return null;
     }
   }
-  return { read, save, readJson };
+  const store = { read, save, readJson };
+  return store;
 }
 
 export const deviceStore = createStorage("localStorage");

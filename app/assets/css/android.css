@@ -1,0 +1,22 @@
+html.offwork-android .app-wrapper,
+html.offwork-android .app-viewport {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+.offwork-android .app-wrapper::before,
+.offwork-android .app-wrapper::after,
+.offwork-android .app-content > header > div:first-child {
+  display: none;
+}
+.offwork-android .app-wrapper {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.offwork-android .app-wrapper-parent {
+  padding: 0;
+  background: #29292d;
+}
+.offwork-android .app-content .sm\:top-\[56px\] {
+  top: 0;
+}

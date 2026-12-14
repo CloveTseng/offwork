@@ -158,7 +158,9 @@ const statusBarBgClass = computed(() => {
 
 <template>
   <!-- 外層容器：桌面置中，小螢幕滿版 -->
-  <div class="h-dvh items-center justify-center sm:flex sm:py-8">
+  <div
+    class="app-wrapper-parent h-dvh items-center justify-center sm:flex sm:py-8"
+  >
     <div class="app-wrapper | relative h-full sm:h-[812px] sm:w-[375px]">
       <div
         class="app-viewport | relative size-full bg-neutral-950 sm:overflow-hidden sm:rounded-[50px]"

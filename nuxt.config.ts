@@ -82,5 +82,5 @@ export default defineNuxtConfig({
     ],
   },
 
-  css: ["~/assets/css/global.css"],
+  css: ["~/assets/css/global.css", "~/assets/css/android.css"],
 });

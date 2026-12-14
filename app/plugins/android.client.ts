@@ -1,0 +1,55 @@
+import { Capacitor } from "@capacitor/core";
+export default defineNuxtPlugin(async (nuxt) => {
+  if (Capacitor.getPlatform() !== "android") return;
+  document.documentElement.classList.add("offwork-android");
+  const status = useState("notificationStatus", () => "");
+  const router = useRouter();
+  const { openAndroidStore } = await import("~/lib/androidStore");
+  try {
+    await openAndroidStore();
+  } catch {
+    // 避免在無法開啟原始資料庫時以空資料覆寫紀錄。
+    throw createError({
+      fatal: true,
+      statusCode: 503,
+      statusMessage: "Storage unavailable",
+      message: "無法開啟本機資料庫，請重新啟動 OFFWORK。",
+    });
+  }
+  const { LocalNotifications } = await import("@capacitor/local-notifications");
+  const { App } = await import("@capacitor/app");
+  const { notificationSync } = await import("~/lib/notifications");
+  const sync = notificationSync(LocalNotifications, (message) => {
+    status.value = message;
+  });
+  const refresh = () => {
+    void sync(readReminders());
+  };
+  window.addEventListener("offwork:reminders", refresh);
+  const mounted = new Promise<void>((resolve) =>
+    nuxt.hook("app:mounted", () => {
+      resolve();
+    }),
+  );
+  await LocalNotifications.addListener(
+    "localNotificationActionPerformed",
+    ({ notification }) => {
+      const screen = notification.extra?.screen;
+      if (screen === "sleep" || screen === "ceremony")
+        void mounted.then(() => {
+          void router.push(
+            screen === "sleep" ? "/sleep" : "/?openCeremony=true",
+          );
+        });
+    },
+  );
+  await App.addListener("resume", refresh);
+  await App.addListener("backButton", ({ canGoBack }) => {
+    if (document.querySelector('[role="dialog"]'))
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    else if (canGoBack) router.back();
+    else if (router.currentRoute.value.path !== "/") void router.replace("/");
+    else void App.minimizeApp();
+  });
+  nuxt.hook("app:mounted", refresh);
+});

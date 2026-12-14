@@ -65,4 +65,6 @@ export function readReminders(): Reminder[] {
 
 export function saveReminders(items: Reminder[]) {
   deviceStore.save("reminders", JSON.stringify(items));
+  if (typeof window !== "undefined" && window.dispatchEvent)
+    window.dispatchEvent(new Event("offwork:reminders"));
 }

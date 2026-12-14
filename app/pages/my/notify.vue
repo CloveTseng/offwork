@@ -1,7 +1,13 @@
 <script setup lang="ts">
+import { Capacitor } from "@capacitor/core";
 import type { Reminder } from "~/utils/reminders";
 import { CardNotify } from "#components";
 
+const android = ref(false);
+const status = useState("notificationStatus", () => "");
+onMounted(() => {
+  android.value = Capacitor.getPlatform() === "android";
+});
 let tempId: string | null = null;
 const notifyList = ref<Reminder[]>([]);
 onMounted(() => {
@@ -39,7 +45,7 @@ const createNotify = () => {
     hour: 8,
     min: 0,
     isMorning: false,
-    days: [],
+    days: android.value ? ["mon", "tue", "wed", "thu", "fri"] : [],
     isNotify: false,
   };
   anchor(id);
@@ -47,7 +53,25 @@ const createNotify = () => {
 
 // 通知開啟相關
 const notifyModal = ref(false);
-const switchNotify = (state: boolean, id = tempId) => {
+const switchNotify = async (state: boolean, id = tempId) => {
+  if (android.value && state) {
+    try {
+      const { LocalNotifications } =
+        await import("@capacitor/local-notifications");
+      if (
+        (await LocalNotifications.requestPermissions()).display !== "granted" ||
+        !(await LocalNotifications.areEnabled()).value
+      ) {
+        status.value = "請先到系統設定允許 OFFWORK 傳送通知。";
+        closeNotifyModal();
+        return;
+      }
+    } catch {
+      status.value = "無法取得通知權限，請稍後再試。";
+      closeNotifyModal();
+      return;
+    }
+  }
   const reminder = notifyList.value.find((item) => item.id === id);
   if (reminder) reminder.isNotify = state;
   closeNotifyModal();
@@ -135,7 +159,7 @@ useSeoMeta({
       <div class="w-6"></div>
     </section>
     <p class="px-4 text-sm text-neutral-300">
-      目前只會儲存設定，時間到了不會發送通知。
+      {{ android ? status : "目前只會儲存設定，時間到了不會發送通知。" }}
     </p>
     <section class="flex flex-col gap-4 px-4 pt-4">
       <CardNotify
@@ -252,7 +276,11 @@ useSeoMeta({
           要啟用這筆提醒嗎？
         </h2>
         <p class="text-center text-sm text-neutral-300">
-          目前只會儲存設定，時間到了不會發送通知。
+          {{
+            android
+              ? "依選定的星期和時間，在這台裝置上提醒你。"
+              : "目前只會儲存設定，時間到了不會發送通知。"
+          }}
         </p>
       </div>
       <div class="mb-3 flex flex-col text-md font-bold text-neutral-950">
