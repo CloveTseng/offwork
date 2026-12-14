@@ -145,7 +145,7 @@ const isNonScrollable = computed(() => shellMeta.value.scrollable === false);
 const appContentScrollClass = computed(() =>
   isNonScrollable.value
     ? "overflow-hidden"
-    : "overflow-x-hidden overflow-y-scroll",
+    : "overflow-x-hidden overflow-y-auto",
 );
 
 const statusBarBgClass = computed(() => {
@@ -210,9 +210,12 @@ const statusBarBgClass = computed(() => {
   font-family: "Noto Sans TC", sans-serif;
 }
 
-/* 設定 app 內容容器的捲動行為、拿掉卷軸寬度 */
+@media (hover: none), (pointer: coarse) {
+  .app-content {
+    scrollbar-width: none;
+  }
+}
 .app-content {
-  scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
 }

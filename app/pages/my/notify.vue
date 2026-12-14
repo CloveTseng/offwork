@@ -1,4 +1,8 @@
 <script setup lang="ts">
+const ready = ref(false);
+onMounted(() => {
+  ready.value = true;
+});
 import { Capacitor } from "@capacitor/core";
 import type { Reminder } from "~/utils/reminders";
 import { CardNotify } from "#components";
@@ -178,6 +182,7 @@ useSeoMeta({
         <!-- 新增通知 -->
         <button
           class="flex h-full w-full items-center justify-center rounded-[100px] bg-primary"
+          :disabled="!ready"
           @click="createNotify"
         >
           <img

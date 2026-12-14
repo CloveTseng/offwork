@@ -1,4 +1,8 @@
 <script setup>
+const ready = ref(false);
+onMounted(() => {
+  ready.value = true;
+});
 useSeoMeta({
   title: "大吼 | 健康生活 OFFWORK APP",
   ogTitle: "大吼 | 健康生活 OFFWORK APP",
@@ -130,7 +134,7 @@ onBeforeUnmount(() => {
       <div class="mb-8 max-w-[259px]">
         <!-- 拿不到麥克風（沒有裝置、沒開權限、瀏覽器不支援）時播放原本的音量動畫；
              其餘情況顯示即時音量計，等待授權期間直條全暗，與開始前的畫面一致 -->
-        <Lottie v-if="micStatus === 'unavailable'" name="yelling/volume" />
+        <LazyLottie v-if="micStatus === 'unavailable'" name="yelling/volume" />
         <YellingVolumeMeter v-else :db="micDb" />
       </div>
       <p class="mb-2 text-sm text-neutral-300">
@@ -183,6 +187,7 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="rounded-full bg-white p-6"
+          :disabled="!ready"
           @click="startYelling"
         >
           <img

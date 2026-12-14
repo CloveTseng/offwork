@@ -1,3 +1,4 @@
+import { connectJournal } from "./nativeJournal";
 import type { SQLiteDBConnection } from "@capacitor-community/sqlite";
 import { deviceStore } from "../utils/storage";
 const keys = [
@@ -47,7 +48,13 @@ export async function connectStore(
     if (pending !== null) legacy.save("pending:" + key, null);
   }
   let queue = Promise.resolve();
+  function enqueue(job: () => Promise<void>) {
+    queue = queue.then(job).catch(report);
+    return queue;
+  }
   return {
+    enqueue,
+    releaseJournal: () => cache.delete("journal.v1"),
     read: (key: string) => cache.get(key) ?? null,
     save(key: string, value: string | null) {
       if (value === null) cache.delete(key);
@@ -55,13 +62,10 @@ export async function connectStore(
       const pending = "pending:" + key;
       const encoded = JSON.stringify(value);
       legacy.save(pending, encoded);
-      queue = queue
-        .then(async () => {
-          await persist(key, value);
-          if (legacy.read(pending) === encoded) legacy.save(pending, null);
-        })
-        .catch(report);
-      return queue;
+      return enqueue(async () => {
+        await persist(key, value);
+        if (legacy.read(pending) === encoded) legacy.save(pending, null);
+      });
     },
   };
 }
@@ -83,5 +87,16 @@ export async function openNativeStore() {
   const adapter = await connectStore(db, { ...deviceStore }, () =>
     window.dispatchEvent(new Event("offwork:storage-error")),
   );
-  Object.assign(deviceStore, adapter);
+  const journal = await connectJournal(
+    db,
+    { ...deviceStore },
+    adapter.read("journal.v1"),
+    adapter.enqueue,
+  );
+  adapter.releaseJournal();
+  Object.assign(deviceStore, {
+    read: adapter.read,
+    save: adapter.save,
+    journal,
+  });
 }

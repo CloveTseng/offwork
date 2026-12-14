@@ -17,7 +17,7 @@ export default defineNuxtConfig({
   },
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
-  // 中文字型被切成 100 多段 unicode-range，@font-face 規則約 114KB。
+  // 中文字型被切成 100 多段 unicode-range，@font-face 規則較大。
   // 預設會被內嵌進每一頁的 HTML，關閉後改放在可長期快取的 CSS 檔，只需下載一次
   features: {
     inlineStyles: false,
@@ -78,6 +78,7 @@ export default defineNuxtConfig({
       {
         name: "Noto Sans TC",
         provider: "google",
+        fallbacks: [],
         weights: ["400 700"],
         styles: ["normal"],
       },

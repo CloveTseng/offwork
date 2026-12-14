@@ -1,3 +1,4 @@
+import type { connectJournal } from "../lib/nativeJournal";
 // 同一頁內即使瀏覽器拒絕寫入，仍能讀回剛設定的值。伺服器端不快取個人資料。
 function createStorage(area: "localStorage" | "sessionStorage") {
   const pending = new Map<string, string | null>();
@@ -32,5 +33,7 @@ function createStorage(area: "localStorage" | "sessionStorage") {
   return store;
 }
 
-export const deviceStore = createStorage("localStorage");
+export const deviceStore: ReturnType<typeof createStorage> & {
+  journal?: Awaited<ReturnType<typeof connectJournal>>;
+} = createStorage("localStorage");
 export const sessionStore = createStorage("sessionStorage");

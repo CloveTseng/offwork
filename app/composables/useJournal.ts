@@ -2,8 +2,22 @@ import type { JournalEntry } from "~/utils/journal";
 export function useJournal() {
   const entries = useState<JournalEntry[] | null>("journal", () => null);
   const list = computed(() => entries.value ?? []);
+  let last: string | null | undefined;
   function load() {
-    const raw = deviceStore.readJson("journal.v1");
+    if (deviceStore.journal) {
+      if (entries.value === null)
+        entries.value = deviceStore.journal.initial.splice(0);
+      return;
+    }
+    const encoded = deviceStore.read("journal.v1");
+    if (encoded === last) return;
+    last = encoded;
+    let raw: unknown;
+    try {
+      raw = JSON.parse(encoded ?? "null");
+    } catch {
+      raw = null;
+    }
     entries.value = Array.isArray(raw) ? raw.filter(validEntry) : [];
   }
   function sync(event: StorageEvent) {
@@ -11,24 +25,30 @@ export function useJournal() {
   }
   onMounted(() => {
     load();
-    window.addEventListener("storage", sync);
+    if (!deviceStore.journal) window.addEventListener("storage", sync);
   });
   onUnmounted(() => window.removeEventListener("storage", sync));
-  function persist(next: JournalEntry[]) {
+  function persist(next: JournalEntry[], change: JournalEntry | string) {
     entries.value = next;
-    deviceStore.save("journal.v1", JSON.stringify(next));
+    if (deviceStore.journal) void deviceStore.journal.change(change);
+    else {
+      last = JSON.stringify(next);
+      deviceStore.save("journal.v1", last);
+    }
   }
   function save(entry: JournalEntry) {
     const error = journalError(entry, list.value);
-    if (!error)
-      persist([
-        { ...entry, tags: [...entry.tags] },
-        ...list.value.filter((r) => r.id !== entry.id),
-      ]);
+    if (!error) {
+      const copy = { ...entry, tags: [...entry.tags] };
+      persist([copy, ...list.value.filter((r) => r.id !== entry.id)], copy);
+    }
     return error;
   }
   function remove(id: string) {
-    persist(list.value.filter((r) => r.id !== id));
+    persist(
+      list.value.filter((r) => r.id !== id),
+      id,
+    );
   }
   return { list, save, remove };
 }

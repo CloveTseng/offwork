@@ -11,6 +11,7 @@ for (const platform of ["ios", "android"]) {
           "open",
           "query",
           "execute",
+          "executeSet",
           "run",
           "cancelAll",
           "schedule",
@@ -30,6 +31,10 @@ for (const platform of ["ios", "android"]) {
             return "1";
           },
           nativePromise: async (_p: string, m: string, o: any) => {
+            if (m === "executeSet")
+              sessionStorage.setItem("journalSQL", JSON.stringify(o.set));
+            if (m === "query" && o.statement.includes("journal_entries"))
+              return { values: [] };
             if (m === "query")
               return {
                 values: [{ name: "breathingTargetMinutes", content: "10" }],
@@ -61,6 +66,13 @@ for (const platform of ["ios", "android"]) {
             }),
         });
       }, platform);
+      await page.goto("/mood");
+      await page.getByRole("button", { name: "＋ 新增心情紀錄" }).click();
+      await page.getByRole("button", { name: "很開心", exact: true }).click();
+      await page.getByRole("button", { name: "儲存紀錄" }).click();
+      await expect
+        .poll(() => page.evaluate(() => sessionStorage.getItem("journalSQL")))
+        .toContain("INSERT OR REPLACE INTO journal_entries");
       await page.goto("/my/target/breath");
       await expect(
         page.getByRole("button", { name: /呼吸進行時長/ }),

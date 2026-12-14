@@ -10,6 +10,7 @@ const props = defineProps({
 });
 const chartRef = ref(null);
 let myChart = null;
+const handleResize = () => myChart?.resize();
 
 const initChart = () => {
   if (!myChart && chartRef.value) {
@@ -69,12 +70,11 @@ const setChartOption = (data) => {
 onMounted(() => {
   initChart();
   // 監聽視窗大小改變
-  window.addEventListener("resize", () => {
-    myChart?.resize();
-  });
+  window.addEventListener("resize", handleResize);
 });
 
 onUnmounted(() => {
+  window.removeEventListener("resize", handleResize);
   // 元件銷毀時釋放資源
   if (myChart) {
     myChart.dispose();

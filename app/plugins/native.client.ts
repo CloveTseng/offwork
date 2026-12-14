@@ -5,7 +5,17 @@ export default defineNuxtPlugin(async (nuxt) => {
   document.documentElement.classList.add("offwork-native");
   const status = useState("notificationStatus", () => "");
   const router = useRouter();
-  const { openNativeStore } = await import("~/lib/nativeStore");
+  const [
+    { openNativeStore },
+    { LocalNotifications },
+    { App },
+    { notificationSync },
+  ] = await Promise.all([
+    import("~/lib/nativeStore"),
+    import("@capacitor/local-notifications"),
+    import("@capacitor/app"),
+    import("~/lib/notifications"),
+  ]);
   try {
     await openNativeStore();
   } catch {
@@ -17,9 +27,6 @@ export default defineNuxtPlugin(async (nuxt) => {
       message: "無法開啟本機資料庫，請重新啟動 OFFWORK。",
     });
   }
-  const { LocalNotifications } = await import("@capacitor/local-notifications");
-  const { App } = await import("@capacitor/app");
-  const { notificationSync } = await import("~/lib/notifications");
   const sync = notificationSync(LocalNotifications, (message) => {
     status.value = message;
   });

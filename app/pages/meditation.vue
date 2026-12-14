@@ -1,4 +1,8 @@
 <script setup lang="ts">
+const ready = ref(false);
+onMounted(() => {
+  ready.value = true;
+});
 definePageMeta({ header: { title: "找回平靜", backTo: "/" } });
 useSeoMeta({ title: "冥想 | OFFWORK" });
 const active = ref(false);
@@ -113,6 +117,7 @@ const view = useTemplateRef("view");
         </p>
         <button
           class="mt-4 w-full rounded-full bg-primary py-3 font-bold text-neutral-950"
+          :disabled="!ready"
           @click="start"
         >
           開始冥想
