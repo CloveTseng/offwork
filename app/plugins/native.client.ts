@@ -1,12 +1,13 @@
 import { Capacitor } from "@capacitor/core";
 export default defineNuxtPlugin(async (nuxt) => {
-  if (Capacitor.getPlatform() !== "android") return;
-  document.documentElement.classList.add("offwork-android");
+  const platform = Capacitor.getPlatform();
+  if (platform !== "android" && platform !== "ios") return;
+  document.documentElement.classList.add("offwork-native");
   const status = useState("notificationStatus", () => "");
   const router = useRouter();
-  const { openAndroidStore } = await import("~/lib/androidStore");
+  const { openNativeStore } = await import("~/lib/nativeStore");
   try {
-    await openAndroidStore();
+    await openNativeStore();
   } catch {
     // 避免在無法開啟原始資料庫時以空資料覆寫紀錄。
     throw createError({
@@ -44,12 +45,13 @@ export default defineNuxtPlugin(async (nuxt) => {
     },
   );
   await App.addListener("resume", refresh);
-  await App.addListener("backButton", ({ canGoBack }) => {
-    if (document.querySelector('[role="dialog"]'))
-      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    else if (canGoBack) router.back();
-    else if (router.currentRoute.value.path !== "/") void router.replace("/");
-    else void App.minimizeApp();
-  });
+  if (platform === "android")
+    await App.addListener("backButton", ({ canGoBack }) => {
+      if (document.querySelector('[role="dialog"]'))
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+      else if (canGoBack) router.back();
+      else if (router.currentRoute.value.path !== "/") void router.replace("/");
+      else void App.minimizeApp();
+    });
   nuxt.hook("app:mounted", refresh);
 });

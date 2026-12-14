@@ -65,7 +65,7 @@ export async function connectStore(
     },
   };
 }
-export async function openAndroidStore() {
+export async function openNativeStore() {
   const { SQLiteConnection, CapacitorSQLite } =
     await import("@capacitor-community/sqlite");
   const sqlite = new SQLiteConnection(CapacitorSQLite);

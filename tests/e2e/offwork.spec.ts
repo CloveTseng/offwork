@@ -122,6 +122,33 @@ test("睡眠目標直接按確定會保留原值", async ({ page }) => {
 });
 
 test("大吼時離開分頁會停止收音並保存估算音量", async ({ page }) => {
+  const hasAudio = await page.evaluate(
+    () =>
+      typeof window.AudioContext?.prototype.createMediaStreamDestination ===
+      "function",
+  );
+  if (!hasAudio) {
+    await page.goto("/yelling");
+    await page.getByAltText("麥克風 icon").click();
+    await expect(page.getByText(/未使用麥克風/)).toBeVisible();
+    await page.waitForFunction(
+      () => Number(sessionStorage.getItem("yellingTimeElapsed")) >= 1,
+    );
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", {
+        value: true,
+        configurable: true,
+      });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await expect(page.getByAltText("麥克風 icon")).toBeVisible();
+    const records = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("practiceRecords") ?? "[]"),
+    );
+    expect(records).toHaveLength(1);
+    expect(records[0].peakDb).toBeUndefined();
+    return;
+  }
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "mediaDevices", {
       value: {

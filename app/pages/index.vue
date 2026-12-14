@@ -11,6 +11,19 @@ definePageMeta({
 const route = useRoute();
 const router = useRouter();
 const { bedtime } = useBedtime();
+const reminderLabel = ref("下班儀式");
+onMounted(() => {
+  const next = readReminders().find(
+    (r) => r.type === "下班儀式" && r.isNotify && r.days.length,
+  );
+  if (next)
+    reminderLabel.value =
+      "下班儀式｜" +
+      (next.isMorning ? "上午 " : "下午 ") +
+      String(next.hour || 12).padStart(2, "0") +
+      ":" +
+      String(next.min).padStart(2, "0");
+});
 
 // 是否帶了 openCeremony 或 openFeelingBetter 或 openFeelingCalm 參數（空字串/true/1 都視為存在）
 const hasOpenParam = computed(() => route.query.openCeremony !== undefined);
@@ -153,12 +166,9 @@ watch(showFeelingCalm, (open) => {
       </h2>
       <h1 class="text-h2 font-bold text-neutral-900">啟動下班人生</h1>
       <span class="flex items-center gap-1 font-bold">
-        <img
-          src="/icons/clock.svg"
-          width="24"
-          height="24"
-          alt="鬧鐘 icon"
-        />下班儀式｜下午 06:30
+        <img src="/icons/clock.svg" width="24" height="24" alt="鬧鐘 icon" />{{
+          reminderLabel
+        }}
       </span>
     </div>
     <!-- 爆發指數 -->

@@ -7,6 +7,7 @@ const siteUrl = (
 const ogImage = `${siteUrl}/ogImage.webp`;
 
 export default defineNuxtConfig({
+  runtimeConfig: { public: { supportEmail: "" } },
   nitro: {
     prerender: {
       routes: BREATHING_TECHNIQUES.map(
@@ -36,6 +37,7 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
+      viewport: "width=device-width, initial-scale=1, viewport-fit=cover",
       title: "健康生活 OFFWORK APP",
       htmlAttrs: {
         lang: "zh-Hant",
@@ -82,5 +84,5 @@ export default defineNuxtConfig({
     ],
   },
 
-  css: ["~/assets/css/global.css", "~/assets/css/android.css"],
+  css: ["~/assets/css/global.css", "~/assets/css/native.css"],
 });

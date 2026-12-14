@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { expect, test, vi } from "vitest";
-import { connectStore } from "../../app/lib/androidStore";
+import { connectStore } from "../../app/lib/nativeStore";
 import {
   notificationSync,
   planNotifications,

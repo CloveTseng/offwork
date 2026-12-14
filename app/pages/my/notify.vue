@@ -3,10 +3,10 @@ import { Capacitor } from "@capacitor/core";
 import type { Reminder } from "~/utils/reminders";
 import { CardNotify } from "#components";
 
-const android = ref(false);
+const native = ref(false);
 const status = useState("notificationStatus", () => "");
 onMounted(() => {
-  android.value = Capacitor.getPlatform() === "android";
+  native.value = Capacitor.isNativePlatform();
 });
 let tempId: string | null = null;
 const notifyList = ref<Reminder[]>([]);
@@ -45,7 +45,7 @@ const createNotify = () => {
     hour: 8,
     min: 0,
     isMorning: false,
-    days: android.value ? ["mon", "tue", "wed", "thu", "fri"] : [],
+    days: native.value ? ["mon", "tue", "wed", "thu", "fri"] : [],
     isNotify: false,
   };
   anchor(id);
@@ -54,7 +54,7 @@ const createNotify = () => {
 // 通知開啟相關
 const notifyModal = ref(false);
 const switchNotify = async (state: boolean, id = tempId) => {
-  if (android.value && state) {
+  if (native.value && state) {
     try {
       const { LocalNotifications } =
         await import("@capacitor/local-notifications");
@@ -159,7 +159,7 @@ useSeoMeta({
       <div class="w-6"></div>
     </section>
     <p class="px-4 text-sm text-neutral-300">
-      {{ android ? status : "目前只會儲存設定，時間到了不會發送通知。" }}
+      {{ native ? status : "目前只會儲存設定，時間到了不會發送通知。" }}
     </p>
     <section class="flex flex-col gap-4 px-4 pt-4">
       <CardNotify
@@ -277,7 +277,7 @@ useSeoMeta({
         </h2>
         <p class="text-center text-sm text-neutral-300">
           {{
-            android
+            native
               ? "依選定的星期和時間，在這台裝置上提醒你。"
               : "目前只會儲存設定，時間到了不會發送通知。"
           }}

@@ -12,13 +12,16 @@
     "typecheck": "nuxt prepare && vue-tsc -b --noEmit",
     "test:e2e": "playwright test",
     "android:sync": "npm run generate && cap sync android",
-    "android:debug": "npm run android:sync && cd android && gradlew.bat assembleDebug"
+    "android:debug": "npm run android:sync && cd android && gradlew.bat assembleDebug",
+    "ios:sync": "npm run generate && cap sync ios",
+    "ios:open": "cap open ios"
   },
   "dependencies": {
     "@capacitor-community/sqlite": "^8.1.1",
     "@capacitor/android": "^8.7.1",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.7.1",
+    "@capacitor/ios": "^8.7.1",
     "@capacitor/local-notifications": "^8.3.1",
     "@nuxt/fonts": "^1.2.2",
     "@nuxtjs/tailwindcss": "^6.14.0",

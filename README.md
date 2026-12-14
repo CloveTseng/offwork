@@ -95,3 +95,9 @@ npm run android:debug
 Android 版把紀錄和設定存入本機 SQLite，沒有另外加密。寫入完成前會暫存在 WebView，啟動時會重試未完成的寫入。啟動時會搬移同一個 WebView 內的舊資料。手機瀏覽器和 App 的資料彼此獨立。解除安裝會移除本機資料。
 
 在「我的 → 通知」選擇時間與星期，啟用時允許通知。未選星期就不排程。省電模式可能延後送達。點睡眠通知會開啟睡眠頁，點下班通知則開啟下班儀式。
+
+## iOS
+
+執行 `npm run ios:sync` 產生靜態頁面並同步到 iOS 專案。Mac 上再執行 `npm run ios:open` 開啟 Xcode。iOS 與 Android 共用本機 SQLite 和通知邏輯，網頁版仍使用瀏覽器儲存空間。
+
+[上架文案、客服信箱設定與實機測試清單](APP_STORE.md)

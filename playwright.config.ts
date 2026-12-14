@@ -4,7 +4,12 @@ export default defineConfig({
   testDir: "./tests/e2e",
   use: {
     baseURL,
-    channel: process.env.PLAYWRIGHT_CHANNEL,
+    browserName:
+      process.env.PLAYWRIGHT_BROWSER === "webkit" ? "webkit" : "chromium",
+    channel:
+      process.env.PLAYWRIGHT_BROWSER === "webkit"
+        ? undefined
+        : process.env.PLAYWRIGHT_CHANNEL,
     viewport: { width: 390, height: 844 },
     timezoneId: "Asia/Taipei",
   },

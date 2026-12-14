@@ -3,6 +3,10 @@ useSeoMeta({
   title: "我的 | 健康生活 OFFWORK APP",
   ogTitle: "我的 | 健康生活 OFFWORK APP",
 });
+const ready = ref(false);
+onMounted(() => {
+  ready.value = true;
+});
 const nav = useTemplateRef("nav");
 const isIntersecting = ref(true);
 
@@ -110,12 +114,12 @@ onUnmounted(() => {
         <div class="size-6 py-2 pr-2"></div>
         <p class="text-xl font-bold">我的</p>
         <div class="py-2 pl-2">
-          <NuxtLink to="/">
+          <NuxtLink to="/support">
             <img
               src="/icons/my/setting.svg"
               width="25"
               height="25"
-              alt="設定按鈕"
+              alt="使用說明與支援"
             />
           </NuxtLink>
         </div>
@@ -137,18 +141,18 @@ onUnmounted(() => {
           <div class="">
             <h2 class="mb-2 text-lg font-bold">火山君</h2>
             <p class="text-xs leading-[1rem] text-neutral-300">
-              2025 年 7 月加入
+              紀錄保存在這台裝置
             </p>
           </div>
         </div>
 
         <div class="ms-auto p-2">
-          <NuxtLink to="/">
+          <NuxtLink to="/support">
             <img
               src="/icons/my/setting.svg"
               width="25"
               height="25"
-              alt="設定按鈕"
+              alt="使用說明與支援"
             />
           </NuxtLink>
         </div>
@@ -206,6 +210,7 @@ onUnmounted(() => {
       <button
         v-else
         class="gradient-card-border relative mb-3 min-h-[112px] w-full overflow-hidden rounded-3xl bg-neutral px-6 py-[25.5px] text-start"
+        :disabled="!ready"
         @click="showCeremonyNav = true"
       >
         <div class="max-w-[207px]">
@@ -221,7 +226,7 @@ onUnmounted(() => {
             src="/images/home/green-volcano.webp"
             width="1125"
             height="1710"
-            alt="火山軍"
+            alt="火山君"
             class="mask-alpha"
           />
         </div>
@@ -280,16 +285,18 @@ onUnmounted(() => {
             />
           </div>
         </NuxtLink>
-        <NuxtLink to="/" class="flex items-center">
+        <NuxtLink to="/support" class="mb-5 flex items-center text-xs font-bold"
+          >使用說明與支援 <span class="ml-auto text-lg">›</span></NuxtLink
+        ><NuxtLink to="/privacy" class="flex items-center">
           <div class="me-2">
             <img
               src="/icons/my/layout-grid-fill.svg"
               width="22"
               height="22"
-              alt="桌面小組件"
+              alt=""
             />
           </div>
-          <p class="text-xs font-bold">桌面小組件</p>
+          <p class="text-xs font-bold">隱私權政策</p>
           <div class="ms-auto">
             <img
               src="/icons/my/arrowRight.svg"
