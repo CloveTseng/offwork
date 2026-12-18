@@ -1,21 +1,14 @@
 <script setup lang="ts">
-defineProps({
-  /**
-   * 是否顯示
-   * @type {Boolean}
-   */
-  show: {
-    type: Boolean,
-    default: false,
-  },
-});
-const emit = defineEmits<{
-  (e: "update:show", value: boolean): void;
+const show = defineModel<boolean>("show", { default: false });
+defineProps<{
+  /** 給螢幕報讀器唸的視窗名稱 */
+  label: string;
 }>();
-
+const panel = useTemplateRef<HTMLElement>("panel");
 const close = () => {
-  emit("update:show", false);
+  show.value = false;
 };
+useOverlay(() => show.value, panel, close);
 </script>
 
 <template>
@@ -25,8 +18,7 @@ const close = () => {
       <Transition name="fade">
         <div
           v-if="show"
-          class="absolute inset-0 z-40 bg-[#16161699]"
-          :class="show ? 'pointer-events-auto' : 'pointer-events-none'"
+          class="pointer-events-auto absolute inset-0 z-40 bg-[#16161699]"
           @click="close"
         ></div>
       </Transition>
@@ -35,8 +27,12 @@ const close = () => {
       <Transition name="fade">
         <div
           v-if="show"
-          class="absolute left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2"
-          :class="show ? 'pointer-events-auto' : 'pointer-events-none'"
+          ref="panel"
+          role="dialog"
+          aria-modal="true"
+          :aria-label="label"
+          tabindex="-1"
+          class="pointer-events-auto absolute top-1/2 left-1/2 z-50 -translate-x-1/2 -translate-y-1/2 outline-none"
         >
           <slot />
         </div>

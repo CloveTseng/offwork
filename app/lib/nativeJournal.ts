@@ -2,26 +2,40 @@ import type { SQLiteDBConnection } from "@capacitor-community/sqlite";
 import { validEntry, type JournalEntry } from "../utils/journal";
 import type { deviceStore } from "../utils/storage";
 
-type Change = JournalEntry | string;
+/** 紀錄＝新增或更新，字串＝刪除這個 id，null＝全部刪除 */
+type Change = JournalEntry | string | null;
 const pendingKey = "pending:journal.rows";
 const upsert = (entry: JournalEntry) => ({
   statement:
     "INSERT OR REPLACE INTO journal_entries (id, day, kind, content) VALUES (?, ?, ?, ?)",
   values: [entry.id, entry.date, entry.kind, JSON.stringify(entry)],
 });
-const operation = (change: Change) =>
-  typeof change === "string"
-    ? {
-        statement: "DELETE FROM journal_entries WHERE id = ?",
-        values: [change],
-      }
-    : upsert(change);
+/** 解析失敗或格式不對時回傳 null */
+function parseEntry(content: string) {
+  try {
+    const entry: unknown = JSON.parse(content);
+    return validEntry(entry) ? entry : null;
+  } catch {
+    return null;
+  }
+}
+function operation(change: Change) {
+  // 連讀不出來的壞資料列也一起刪掉
+  if (change === null)
+    return { statement: "DELETE FROM journal_entries", values: [] };
+  if (typeof change === "string")
+    return {
+      statement: "DELETE FROM journal_entries WHERE id = ?",
+      values: [change],
+    };
+  return upsert(change);
+}
 
 export async function connectJournal(
   db: Pick<SQLiteDBConnection, "execute" | "executeSet" | "query">,
   storage: Pick<typeof deviceStore, "read" | "save">,
   previous: string | null,
-  enqueue: (job: () => Promise<void>) => Promise<void>,
+  enqueue: (job: () => Promise<void>) => Promise<boolean>,
 ) {
   await db.execute(`CREATE TABLE IF NOT EXISTS journal_entries (
     seq INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE, day TEXT NOT NULL, kind TEXT NOT NULL, content TEXT NOT NULL
@@ -50,7 +64,7 @@ export async function connectJournal(
   const replay: unknown = JSON.parse(storage.read(pendingKey) ?? "[]");
   if (
     !Array.isArray(replay) ||
-    !replay.every((c) => typeof c === "string" || validEntry(c))
+    !replay.every((c) => c === null || typeof c === "string" || validEntry(c))
   )
     throw new Error("Invalid pending journal");
   if (replay.length) {
@@ -60,19 +74,18 @@ export async function connectJournal(
   const rows = await db.query(
     "SELECT content FROM journal_entries ORDER BY seq DESC",
   );
-  const initial = (rows.values ?? []).map((row) => {
-    const entry: unknown = JSON.parse(row.content);
-    if (!validEntry(entry)) throw new Error("Invalid journal row");
-    return entry;
-  });
+  // 壞掉的單筆紀錄略過不顯示，資料列留在資料庫裡；為了一筆就擋住整個 App，其他紀錄也看不到
+  const initial = (rows.values ?? []).flatMap(
+    (row) => parseEntry(row.content) ?? [],
+  );
   const pending: Change[] = [];
   function checkpoint() {
     storage.save(pendingKey, pending.length ? JSON.stringify(pending) : null);
   }
   return {
     initial,
-    change(change: Change) {
-      pending.push(change);
+    change(...changes: Change[]) {
+      for (const change of changes) pending.push(change);
       checkpoint();
       return enqueue(async () => {
         const batch = pending.slice();

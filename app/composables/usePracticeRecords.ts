@@ -11,25 +11,39 @@ export function usePracticeRecords() {
   const isLoaded = useState("practiceRecordsLoaded", () => false);
 
   function load() {
-    if (isLoaded.value || !import.meta.client) return;
+    if (!import.meta.client) return;
     records.value = readPracticeRecords();
     isLoaded.value = true;
   }
 
-  function add(record: PracticeRecord) {
+  // 每次寫入前都重讀：另一個分頁可能已經存了新的紀錄，用舊陣列寫回去會把它蓋掉
+  function update(change: (records: PracticeRecord[]) => PracticeRecord[]) {
     load();
-    records.value = [...records.value, record].slice(-MAX_RECORDS);
+    records.value = change(records.value);
     writePracticeRecords(records.value);
   }
 
-  if (getCurrentInstance()) onMounted(load);
+  /** 存一筆紀錄；同一次練習（種類與開始時間相同）再存一次會更新原本那筆 */
+  function save(record: PracticeRecord) {
+    update((list) => upsertPracticeRecord(list, record));
+  }
 
-  function removeMeditation(startedAt: number) {
-    load();
-    records.value = records.value.filter(
-      (r) => r.type !== "meditation" || r.startedAt !== startedAt,
+  function remove(type: PracticeRecord["type"], startedAt: number) {
+    update((list) =>
+      list.filter((r) => r.type !== type || r.startedAt !== startedAt),
     );
-    writePracticeRecords(records.value);
   }
-  return { records, isLoaded, add, removeMeditation };
+
+  function sync(event: StorageEvent) {
+    if (event.key === PRACTICE_RECORDS_KEY || event.key === null) load();
+  }
+  if (getCurrentInstance()) {
+    onMounted(() => {
+      load();
+      window.addEventListener("storage", sync);
+    });
+    onUnmounted(() => window.removeEventListener("storage", sync));
+  }
+
+  return { records, isLoaded, load, save, remove };
 }

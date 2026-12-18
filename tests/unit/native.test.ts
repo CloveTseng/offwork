@@ -90,6 +90,8 @@ test("依星期排程並轉換午夜、中午及下午", () => {
   ]);
   expect(new Set(plan.map((n) => n.id)).size).toBe(3);
   expect(plan.every((n) => n.isExactNotification === false)).toBe(true);
+  // iOS 沒有 sound 就不會出聲；Android 沒有 allowWhileIdle 的話，排程後第一次也不會喚醒手機
+  expect(plan.every((n) => n.sound && n.schedule?.allowWhileIdle)).toBe(true);
 });
 test("拒絕權限時不排程，重新開啟再排程，關閉時清除", async () => {
   const api = {
@@ -186,5 +188,78 @@ test("editing one of 5000 journal entries writes only that row", async () => {
   expect(
     sql.prepare("SELECT count(*) AS n FROM journal_entries").get()?.n,
   ).toBe(5000);
+  sql.close();
+});
+
+test("壞掉的單筆紀錄略過不顯示，也不會被刪掉", async () => {
+  const { db, storage, sql } = setup();
+  const store = await connectStore(db, storage, vi.fn());
+  const open = () => connectJournal(db, storage, null, store.enqueue);
+  const journal = await open();
+  await journal.change(sample);
+  const insert = sql.prepare(
+    "INSERT INTO journal_entries (id, day, kind, content) VALUES (?, '', '', ?)",
+  );
+  insert.run("broken", "{");
+  insert.run("long", JSON.stringify({ ...sample, note: "a".repeat(301) }));
+  expect((await open()).initial).toEqual([sample]);
+  expect(
+    sql.prepare("SELECT count(*) AS n FROM journal_entries").get()?.n,
+  ).toBe(3);
+  sql.close();
+});
+
+test("匯入一次寫入多筆，重開後順序和畫面一樣", async () => {
+  const { db, storage, map, sql } = setup();
+  const store = await connectStore(db, storage, vi.fn());
+  const open = () => connectJournal(db, storage, null, store.enqueue);
+  const journal = await open();
+  await journal.change(sample);
+  const write = vi.spyOn(db, "executeSet");
+  const added = [
+    { ...sample, id: "c" },
+    { ...sample, id: "b" },
+  ];
+  await journal.change(...added.slice().reverse());
+  expect(write).toHaveBeenCalledTimes(1);
+  expect((await open()).initial.map((r) => r.id)).toEqual(["c", "b", "a"]);
+  expect(store.saveAll({ sleepTarget: "1", reminders: "2" })).toBe(true);
+  await store.save("sleepStart", "3");
+  const reopened = await connectStore(db, storage, vi.fn());
+  expect(reopened.read("sleepTarget")).toBe("1");
+  expect(reopened.read("reminders")).toBe("2");
+  expect(map.size).toBe(0);
+  sql.close();
+});
+
+test("清除全部資料，連讀不出來的資料列也刪掉；中途失敗重開會補完", async () => {
+  const { db, storage, map, sql } = setup();
+  const report = vi.fn();
+  const store = await connectStore(db, storage, report);
+  const open = () => connectJournal(db, storage, null, store.enqueue);
+  const journal = await open();
+  await journal.change(sample);
+  await store.save("sleepStart", "1");
+  sql
+    .prepare(
+      "INSERT INTO journal_entries (id, day, kind, content) VALUES (?, ?, ?, ?)",
+    )
+    .run("broken", "", "", "{");
+  const rows = () =>
+    sql
+      .prepare(
+        "SELECT (SELECT count(*) FROM journal_entries) + (SELECT count(*) FROM preferences) AS n",
+      )
+      .get()?.n;
+  expect(rows()).toBe(3);
+  vi.spyOn(db, "executeSet").mockRejectedValueOnce(new Error());
+  const done = await Promise.all([store.clear(), journal.change(null)]);
+  expect(done.flat()).toContain(false);
+  expect(report).toHaveBeenCalledOnce();
+  expect(store.read("sleepStart")).toBeNull();
+  expect(rows()).toBe(2);
+  expect((await open()).initial).toEqual([]);
+  expect(rows()).toBe(0);
+  expect(map.size).toBe(0);
   sql.close();
 });

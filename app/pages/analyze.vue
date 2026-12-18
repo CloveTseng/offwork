@@ -12,7 +12,7 @@ definePageMeta({
 /* ──────────────────────────────────────────────
  * 日期：預設今天，可用左右箭頭或月曆切換，不能選未來
  * ────────────────────────────────────────────── */
-const { today, selectedDate, isToday } = usePracticeDate(useRoute().query.date);
+const { today, selectedDate, isToday } = usePracticeDate();
 // 沿用設計稿的「7/17」格式
 const currentDate = computed(
   () => `${selectedDate.value.getMonth() + 1}/${selectedDate.value.getDate()}`,
@@ -33,6 +33,7 @@ const handleCalendarSelect = (date) => {
  * ────────────────────────────────────────────── */
 const { records } = usePracticeRecords();
 const summary = computed(() => summarizeDay(records.value, selectedDate.value));
+const { day, goal } = useDailyJournal(selectedDate);
 
 // 呼吸目標：「我的 → 目標」設定的呼吸時長
 const breathingTargetMinutes = ref(DEFAULT_BREATHING_MINUTES);
@@ -40,20 +41,30 @@ onMounted(() => {
   breathingTargetMinutes.value = readBreathingTargetMinutes();
 });
 
-// 爆發指數與火山君的話：當天有練習就降溫
-const chartTitle = ref("爆發指數");
+// 爆發指數與火山君的話：當天有練習就降溫；心情真的低落才說「你似乎壓力很大」
 const burstIndex = computed(() => burstIndexOf(summary.value));
-const volcanoMessage = computed(() =>
-  summary.value.hasPractice
-    ? "有好好釋放壓力，火山降溫囉，繼續保持～"
-    : undefined,
+const volcanoMessage = computed(() => {
+  if (summary.value.hasPractice)
+    return "有好好釋放壓力，火山降溫囉，繼續保持～";
+  const latestMood = day.value.moods[0];
+  if (latestMood && latestMood.score <= 2)
+    return "還好嗎？你似乎壓力很大，吼一吼有沒有比較舒服啊～";
+  return isToday.value
+    ? "今天還沒練習。想吼一吼，還是靜靜喘口氣？"
+    : "這天沒有練習紀錄。";
+});
+
+// 點進各頁時帶著目前選的日期
+const dateQuery = computed(() =>
+  isToday.value ? "" : "?date=" + toDateParam(selectedDate.value),
 );
 
 // 大吼：最大分貝、次數（8 格進度條），超過每日上限標示「過多」
 const yellingCard = computed(() => {
   const { yellingCount, yellingPeakDb } = summary.value;
+  const url = "/analysis" + dateQuery.value;
   if (!yellingCount) {
-    return { id: 1, title: "大吼", comment: "尚無紀錄", url: "/analysis" };
+    return { id: 1, title: "大吼", comment: "尚無紀錄", url };
   }
   return {
     id: 1,
@@ -62,9 +73,7 @@ const yellingCard = computed(() => {
     data: yellingPeakDb ?? "--",
     unit: "dB",
     comment: "估算最高音量",
-    url: isToday.value
-      ? "/analysis"
-      : `/analysis?date=${toDateParam(selectedDate.value)}`,
+    url,
     charts: "progress",
     chartProps: { level: Math.min(YELLING_INDEX_FULL_COUNT, yellingCount) },
     isUpStandard: yellingCount <= YELLING_DAILY_LIMIT,
@@ -78,7 +87,12 @@ const breathingCard = computed(() => {
     breathingTargetMinutes.value,
   );
   if (!minutes) {
-    return { id: 4, title: "呼吸", comment: "尚無紀錄", url: "#" };
+    return {
+      id: 4,
+      title: "呼吸",
+      comment: "尚無紀錄，點一下開始呼吸",
+      url: "/find-peace",
+    };
   }
   const target = breathingTargetMinutes.value;
   return {
@@ -87,7 +101,7 @@ const breathingCard = computed(() => {
     data: minutes,
     unit: `分鐘 / ${target}分鐘`,
     comment: isToday.value ? "今日 / 目標" : "當日 / 目標",
-    url: "#",
+    url: "/find-peace",
     charts: "doughnut",
     chartProps: {
       percentage,
@@ -96,12 +110,11 @@ const breathingCard = computed(() => {
   };
 });
 
-const { day, goal } = useDailyJournal(selectedDate);
 const meditation = computed(() =>
   meditationDay(records.value, selectedDate.value),
 );
 const analyzeData = computed(() => {
-  const suffix = "?date=" + toDateParam(selectedDate.value);
+  const suffix = dateQuery.value;
   const { moods, minutes, keywords } = day.value;
   const { sessions, seconds } = meditation.value;
   return [
@@ -161,7 +174,7 @@ const analyzeData = computed(() => {
           @prev="shiftDate(-1)"
           @next="shiftDate(1)"
         />
-        <CommonModal v-model:show="openModal">
+        <CommonModal v-model:show="openModal" label="選擇日期">
           <CommonCalendar
             :selected="selectedDate"
             :max="today"
@@ -170,7 +183,7 @@ const analyzeData = computed(() => {
         </CommonModal>
         <!-- 爆發指數 -->
         <section>
-          <ChartsHalfCircleBar :chartTitle="chartTitle" :value="burstIndex" />
+          <ChartsHalfCircleBar chartTitle="爆發指數" :value="burstIndex" />
         </section>
         <!-- 火山君關心你 -->
         <CardVolcanokun :message="volcanoMessage" />
@@ -191,7 +204,7 @@ const analyzeData = computed(() => {
       <!-- nav -->
       <div class="sticky inset-x-0 bottom-2">
         <LayoutNavBar />
-        <LayoutBottomBar class="mb-2 mt-[27px]" />
+        <LayoutBottomBar class="mt-6.75 mb-2" />
       </div>
     </main>
   </ClientOnly>

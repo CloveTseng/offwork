@@ -13,7 +13,7 @@ const keys = [
 type DB = Pick<SQLiteDBConnection, "execute" | "query" | "run">;
 export async function connectStore(
   db: DB,
-  legacy: typeof deviceStore,
+  legacy: Pick<typeof deviceStore, "read" | "save">,
   report: () => void,
 ) {
   await db.execute(
@@ -47,26 +47,40 @@ export async function connectStore(
     if (old !== null) legacy.save(key, null);
     if (pending !== null) legacy.save("pending:" + key, null);
   }
-  let queue = Promise.resolve();
+  let queue = Promise.resolve(true);
+  /** 依序執行；失敗時顯示警告並回傳 false，待寫的內容下次啟動會重試 */
   function enqueue(job: () => Promise<void>) {
-    queue = queue.then(job).catch(report);
+    queue = queue.then(job).then(
+      () => true,
+      () => {
+        report();
+        return false;
+      },
+    );
     return queue;
+  }
+  function save(key: string, value: string | null) {
+    if (value === null) cache.delete(key);
+    else cache.set(key, value);
+    const pending = "pending:" + key;
+    const encoded = JSON.stringify(value);
+    legacy.save(pending, encoded);
+    return enqueue(async () => {
+      await persist(key, value);
+      if (legacy.read(pending) === encoded) legacy.save(pending, null);
+    });
   }
   return {
     enqueue,
     releaseJournal: () => cache.delete("journal.v1"),
     read: (key: string) => cache.get(key) ?? null,
-    save(key: string, value: string | null) {
-      if (value === null) cache.delete(key);
-      else cache.set(key, value);
-      const pending = "pending:" + key;
-      const encoded = JSON.stringify(value);
-      legacy.save(pending, encoded);
-      return enqueue(async () => {
-        await persist(key, value);
-        if (legacy.read(pending) === encoded) legacy.save(pending, null);
-      });
+    save,
+    /** 每筆都先記在待寫資料裡，中途關掉 App 下次啟動會補完 */
+    saveAll(values: Record<string, string>) {
+      for (const [key, value] of Object.entries(values)) void save(key, value);
+      return true;
     },
+    clear: () => Promise.all(keys.map((key) => save(key, null))),
   };
 }
 export async function openNativeStore() {
@@ -97,6 +111,11 @@ export async function openNativeStore() {
   Object.assign(deviceStore, {
     read: adapter.read,
     save: adapter.save,
+    saveAll: adapter.saveAll,
+    async clear() {
+      const done = await Promise.all([adapter.clear(), journal.change(null)]);
+      if (done.flat().includes(false)) throw new Error("Clear failed");
+    },
     journal,
   });
 }

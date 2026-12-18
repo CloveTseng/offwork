@@ -1,15 +1,15 @@
 <template>
   <NuxtLink
     :to="cardButton.url"
-    class="border-gradient gradient-card-border block min-w-[136px] rounded-2xl bg-neutral-950 p-4 active:bg-neutral-1000"
+    class="border-gradient gradient-card-border block min-w-34 rounded-2xl bg-neutral-950 p-4 active:bg-neutral-1000"
   >
     <div class="flex items-end">
       <div class="flex grow items-center">
-        <div v-if="cardButton.icon" class="my-[3px] me-2">
+        <div v-if="cardButton.icon" class="my-0.75 me-2">
           <div
             :class="`rounded-full ${cardButton.iconBg} size-12 overflow-hidden`"
           >
-            <img :src="cardButton.icon" alt="頭像" />
+            <img :src="cardButton.icon" alt="" />
           </div>
         </div>
         <div>
@@ -42,12 +42,7 @@
         </div>
       </div>
       <div class="justify-end pb-0.5">
-        <img
-          src="/icons/my/arrowRight.svg"
-          width="17"
-          height="17"
-          class="text-sm font-bold"
-        />
+        <img src="/icons/my/arrowRight.svg" width="17" height="17" alt="" />
       </div>
     </div>
   </NuxtLink>

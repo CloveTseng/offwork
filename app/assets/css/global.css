@@ -6,8 +6,12 @@ html {
   user-select: none;
 }
 
-/* 文字輸入欄位要能選取與編輯（Safari 在 user-select: none 底下會無法輸入）。
-   目前沒有這類欄位，先留著，之後加輸入框時才不會踩到 */
+/* 設定字型為思源黑體 */
+body {
+  font-family: "Noto Sans TC", sans-serif;
+}
+
+/* 文字輸入欄位要能選取與編輯（Safari 在 user-select: none 底下會無法輸入） */
 input,
 textarea,
 [contenteditable] {

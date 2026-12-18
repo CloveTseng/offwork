@@ -1,125 +1,106 @@
-<script setup>
-const props = defineProps({
-  activeView: {
-    type: String,
-    default: "day",
-  },
+<script setup lang="ts">
+const {
+  activeView = "day",
+  slots = [],
+  dayLabel = "今天",
+} = defineProps<{
+  activeView?: AnalysisView;
   /** 有大吼的時段 [欄, 小時(0–23), 次數]，由 summarizeYelling 算出 */
-  slots: {
-    type: Array,
-    default: () => [],
-  },
-  /** 日檢視時欄位下方的文字（今天是 Today，其他日期顯示日期） */
-  dayLabel: {
-    type: String,
-    default: "Today",
-  },
-});
+  slots?: YellingSummary["slots"];
+  /** 日檢視時欄位下方的文字（今天，或其他日期） */
+  dayLabel?: string;
+}>();
 
 // 各檢視的欄位：日 1 欄、週 7 欄（日～六）、月 5 欄（每 7 天一欄）、年 12 欄（1～12 月）
-const columnLabels = computed(() => ({
-  day: [props.dayLabel],
-  week: ["S", "M", "T", "W", "T", "F", "S"],
-  month: ["1", "8", "15", "22", "29"],
-  year: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
-}));
+const columns = computed(
+  () =>
+    ({
+      day: [dayLabel],
+      week: ["日", "一", "二", "三", "四", "五", "六"],
+      month: ["1", "8", "15", "22", "29"],
+      year: Array.from({ length: 12 }, (_, i) => String(i + 1)),
+    })[activeView],
+);
+const HOUR_LABELS = [0, 6, 12, 18, 24];
+// 級距 0～3 的顏色，圖例與格子共用
+const LEVEL_COLORS = [
+  "bg-neutral-850",
+  "bg-primary/30",
+  "bg-primary/70",
+  "bg-primary",
+];
 
-// 縱軸由下到上是 24:00 → 0:00；第 h 點的資料畫在索引 24 - h 的那一列
-const HOUR_LABELS = Array.from({ length: 25 }, (_, i) => `${24 - i}:00`);
-
-// 熱力圖的色階是 0～10 的連續值；三個級距取 3／7／10，
-// 顏色深淺剛好對應圖例的 30%／70%／100%
-const LEVEL_VALUES = [0, 3, 7, 10];
-
-const generateChartGridData = (columnCount, slots) => {
-  const valueMap = new Map(
-    slots.map(([column, hour, count]) => [
-      `${column},${24 - hour}`,
-      LEVEL_VALUES[yellingCountLevel(props.activeView, count)],
-    ]),
+const cells = computed(() => {
+  const countOf = new Map(
+    slots.map(([column, hour, count]) => [`${column},${hour}`, count]),
   );
+  return Array.from({ length: 24 }, (_, hour) =>
+    columns.value.map((_, column) =>
+      yellingCountLevel(activeView, countOf.get(`${column},${hour}`) ?? 0),
+    ),
+  ).flat();
+});
 
-  const gridData = [];
-  for (let x = 0; x < columnCount; x++) {
-    for (let y = 1; y <= 24; y++) {
-      gridData.push([x, y, valueMap.get(`${x},${y}`) ?? 0]);
-    }
-  }
-  return gridData;
-};
-const chartLabel = {
-  day: {
-    title: "",
-    items: [
-      { label: "1-2", color: "#A4CD444D" },
-      { label: "3-4", color: "#A4CD44B2" },
-      { label: ">5", color: "#A4CD44" },
-    ],
-  },
-  week: {
-    title: "週均次數",
-    items: [
-      { label: "1-14", color: "#A4CD444D" },
-      { label: "15-24", color: "#A4CD44B2" },
-      { label: ">25", color: "#A4CD44" },
-    ],
-  },
-  month: {
-    title: "月均次數",
-    items: [
-      { label: "1-14", color: "#A4CD444D" },
-      { label: "15-24", color: "#A4CD44B2" },
-      { label: ">25", color: "#A4CD44" },
-    ],
-  },
-  year: {
-    title: "年均次數",
-    items: [
-      { label: "1-59", color: "#A4CD444D" },
-      { label: "60-119", color: "#A4CD44B2" },
-      { label: ">120", color: "#A4CD44" },
-    ],
-  },
-};
-const chartData = computed(() => {
-  const labels = columnLabels.value[props.activeView];
-  return {
-    labels,
-    yLabels: HOUR_LABELS,
-    data: generateChartGridData(labels.length, props.slots),
-  };
+// 圖例文字直接由級距算出，調整級距時才不會對不上
+const legend = computed(() => {
+  const [low, mid, high] = YELLING_COUNT_STEPS[activeView];
+  return [`${low}-${mid - 1} 次`, `${mid}-${high - 1} 次`, `${high} 次以上`];
+});
+
+const description = computed(() => {
+  const countByHour = new Map<number, number>();
+  for (const [, hour, count] of slots)
+    countByHour.set(hour, (countByHour.get(hour) ?? 0) + count);
+  const busiest = [...countByHour].sort((a, b) => b[1] - a[1])[0];
+  return busiest
+    ? `大吼時段圖，${busiest[0]} 點最多，共 ${busiest[1]} 次`
+    : "大吼時段圖，沒有紀錄";
 });
 </script>
+
 <template>
   <div
-    class="border-gradient gradient-card-border rounded-[32px] bg-neutral-900 px-6 py-5"
+    class="gradient-card-border rounded-4xl bg-neutral-900 px-6 py-5 text-[11px]"
   >
-    <p class="text-xl font-bold text-white">大吼時段</p>
-    <div v-if="!chartData" class="py-2 text-xs text-neutral-300">
-      資料載入中…
+    <h2 class="text-xl font-bold text-white">大吼時段</h2>
+    <div role="img" :aria-label="description" class="mt-5 flex gap-2 pb-6">
+      <!-- 每個時段高 6px、間隔 2px；刻度文字對齊該時段的中線 -->
+      <div class="relative w-8 shrink-0 text-right leading-none">
+        <span
+          v-for="hour in HOUR_LABELS"
+          :key="hour"
+          class="absolute right-0 -translate-y-1/2"
+          :style="{ top: `${hour * 8 + 3}px` }"
+          >{{ hour }}:00</span
+        >
+      </div>
+      <div
+        class="relative grid flex-1 auto-rows-[6px] gap-0.5"
+        :style="{ gridTemplateColumns: `repeat(${columns.length}, 1fr)` }"
+      >
+        <span
+          v-for="(level, index) in cells"
+          :key="index"
+          class="rounded-xs"
+          :class="LEVEL_COLORS[level]"
+        ></span>
+        <span
+          v-for="(label, index) in columns"
+          :key="index"
+          class="pt-2.5 text-center leading-none"
+          >{{ label }}</span
+        >
+      </div>
     </div>
-    <ChartsTimelineChart v-else :chart-data="chartData" />
-    <p class="mb-4 pt-0 text-end text-[11px]" v-if="chartData === 'today'">
-      today
-    </p>
-    <ul class="mt-4 flex items-center justify-end gap-4">
-      <p class="text-end text-[11px] text-neutral-300">
-        {{ chartLabel[props.activeView].title }}
-      </p>
+    <ul class="flex items-center justify-end gap-4 text-neutral-300">
       <li
-        v-for="{ label, color } in chartLabel[props.activeView].items"
+        v-for="(label, index) in legend"
         :key="label"
         class="flex items-center gap-1"
       >
-        <span
-          class="block h-[12px] w-[12px] rounded-sm"
-          :style="{ backgroundColor: color }"
-        ></span
-        ><span class="font-xxs text-[11px] text-neutral-300"
-          >{{ label }}次</span
-        >
+        <span class="size-3 rounded-xs" :class="LEVEL_COLORS[index + 1]"></span>
+        {{ label }}
       </li>
     </ul>
   </div>
 </template>
-<style scoped></style>

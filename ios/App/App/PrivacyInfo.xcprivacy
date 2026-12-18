@@ -4,5 +4,9 @@
     <key>NSPrivacyTracking</key><false/>
     <key>NSPrivacyTrackingDomains</key><array/>
     <key>NSPrivacyCollectedDataTypes</key><array/>
-    <key>NSPrivacyAccessedAPITypes</key><array/>
+    <key>NSPrivacyAccessedAPITypes</key><array><dict>
+        <!-- @capacitor/filesystem 讀取 App 自己資料夾裡的檔案資訊 -->
+        <key>NSPrivacyAccessedAPIType</key><string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+        <key>NSPrivacyAccessedAPITypeReasons</key><array><string>C617.1</string></array>
+    </dict></array>
 </dict></plist>

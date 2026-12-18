@@ -111,10 +111,13 @@ const anchor = async (id: string) => {
   tempIsMorning.value = item.isMorning;
   isOpen.value = true;
   await nextTick();
-  const el = isMorningScrollbar.value;
-  if (el) el.scrollTop = item.isMorning ? 0 : el.scrollHeight - el.clientHeight;
+  scrollToHalf(item.isMorning);
 };
 
+const scrollToHalf = (isMorning: boolean) => {
+  const el = isMorningScrollbar.value;
+  if (el) el.scrollTop = isMorning ? 0 : el.scrollHeight - el.clientHeight;
+};
 const handleIsMorningScroll = () => {
   const el = isMorningScrollbar.value;
   if (el)
@@ -142,15 +145,15 @@ const submitHandler = () => {
 };
 
 useSeoMeta({
-  title: "我的 | 健康生活 OFFWORK APP",
-  ogTitle: "我的 | 健康生活 OFFWORK APP",
+  title: "通知 | 健康生活 OFFWORK APP",
+  ogTitle: "通知 | 健康生活 OFFWORK APP",
 });
 </script>
 <template>
   <main class="flex h-full flex-col">
     <!-- 功能列 -->
     <section class="flex items-center justify-between px-4 py-3">
-      <button @click="goBack">
+      <button type="button" @click="goBack">
         <img
           src="/icons/my/arrow-left-s-line.svg"
           width="24"
@@ -178,10 +181,10 @@ useSeoMeta({
     </section>
 
     <div class="sticky inset-x-0 bottom-2 mt-auto">
-      <div class="mx-auto mb-[6px] size-[52px] p-[2.36px]">
+      <div class="mx-auto mb-1.5 size-13 p-[2.36px]">
         <!-- 新增通知 -->
         <button
-          class="flex h-full w-full items-center justify-center rounded-[100px] bg-primary"
+          class="flex h-full w-full items-center justify-center rounded-full bg-primary"
           :disabled="!ready"
           @click="createNotify"
         >
@@ -194,31 +197,31 @@ useSeoMeta({
           />
         </button>
       </div>
-      <LayoutBottomBar class="mt-[27px]" />
+      <LayoutBottomBar class="mt-6.75" />
       <!-- 時間設定bar -->
       <LayoutBottomSheet
-        handleMarginBottom="mb-10"
         v-model="isOpen"
+        label="提醒時間"
+        handleMarginBottom="mb-10"
         :threshold="0.3"
         :backdrop-fade="0.6"
       >
         <div
-          class="relative mx-auto flex max-h-[213.5px] min-h-[213.5px] max-w-[198.5px] justify-between px-5 py-[18px]"
+          class="relative mx-auto flex max-h-[213.5px] min-h-[213.5px] max-w-[198.5px] justify-between px-5 py-4.5"
         >
           <!-- 中間選中區塊 -->
           <div
-            class="pointer-events-none absolute left-0 right-0 top-1/2 z-20 h-[35px] -translate-y-1/2 rounded-[7px] bg-[#78788014]"
+            class="pointer-events-none absolute top-1/2 right-0 left-0 z-20 h-8.75 -translate-y-1/2 rounded-[7px] bg-[#78788014]"
           ></div>
           <!-- 時間區塊 -->
-          <div class="gradient-background rotate-x-50 flex w-full text-md">
-            <!-- ${tempHour - value + 1 > 0 ? 'origin-bottom' : 'origin-top'} -->
+          <div class="gradient-background flex w-full text-md">
             <CommonInfiniteScroll
               :item-height="35"
               :item-counts="12"
-              scroll-name="hourScroll"
+              label="時"
               :default-value="tempHour"
-              scrollStyle="text-[#B2B2B2] mr-[40px] font-normal"
-              item-style="min-h-[35px] text-end"
+              scrollStyle="text-[#B2B2B2] mr-10 font-normal"
+              item-style="min-h-8.75 text-end"
               :is-number-format="false"
               zero-label="12"
               :is-rotate="true"
@@ -227,40 +230,45 @@ useSeoMeta({
             <CommonInfiniteScroll
               :item-height="35"
               :item-counts="60"
-              scroll-name="minScroll"
+              label="分"
               :default-value="tempMin"
-              scrollStyle="text-[#B2B2B2] mr-[32px] font-normal"
-              item-style="min-h-[35px]"
+              scrollStyle="text-[#B2B2B2] mr-8 font-normal"
+              item-style="min-h-8.75"
               :is-rotate="true"
               @change-value="tempMin = $event"
             />
             <ul
               ref="isMorningRef"
-              class="scrollbar-hide flex snap-y flex-col gap-1 overflow-scroll py-[72px] text-[#B2B2B2]"
+              class="scrollbar-hide flex snap-y flex-col gap-1 overflow-scroll py-18 text-[#B2B2B2]"
               @scroll="handleIsMorningScroll"
             >
               <li
-                :class="`self-center text-h5 font-normal ${tempIsMorning ? 'text-primary' : ''}`"
+                v-for="isMorning in [true, false]"
+                :key="String(isMorning)"
+                class="self-center text-h5 font-normal"
+                :class="{ 'text-primary': tempIsMorning === isMorning }"
               >
-                AM
-              </li>
-              <li
-                :class="`self-center text-h5 font-normal ${!tempIsMorning ? 'text-primary' : ''}`"
-              >
-                PM
+                <button
+                  type="button"
+                  :aria-label="isMorning ? '上午' : '下午'"
+                  :aria-pressed="tempIsMorning === isMorning"
+                  @click="scrollToHalf(isMorning)"
+                >
+                  {{ isMorning ? "AM" : "PM" }}
+                </button>
               </li>
             </ul>
           </div>
         </div>
-        <div class="mt-5 flex w-full gap-[10px]">
+        <div class="mt-5 flex w-full gap-2.5">
           <button
-            class="w-full rounded-[100px] bg-[#F1F1F1] px-6 py-3 font-bold"
+            class="w-full rounded-full bg-[#F1F1F1] px-6 py-3 font-bold"
             @click="cancelHandler"
           >
             取消
           </button>
           <button
-            class="w-full rounded-[100px] bg-primary px-6 py-3 font-bold"
+            class="w-full rounded-full bg-primary px-6 py-3 font-bold"
             @click="submitHandler"
           >
             確定
@@ -273,9 +281,10 @@ useSeoMeta({
        桌面預覽時遮罩才不會蓋到手機框外面；點遮罩會關閉視窗，不改變開關狀態 -->
   <CommonModal
     :show="notifyModal"
+    label="要啟用這筆提醒嗎？"
     @update:show="(show) => !show && closeNotifyModal()"
   >
-    <div class="min-w-[343px] rounded-2xl bg-neutral-950 px-4 py-5">
+    <div class="min-w-85.75 rounded-2xl bg-neutral-950 px-4 py-5">
       <div class="mb-3">
         <h2 class="mb-2 text-center text-md font-medium text-white">
           要啟用這筆提醒嗎？
@@ -291,13 +300,13 @@ useSeoMeta({
       <div class="mb-3 flex flex-col text-md font-bold text-neutral-950">
         <button
           @click="() => switchNotify(true)"
-          class="mb-2 w-full rounded-[100px] bg-primary px-6 py-3"
+          class="mb-2 w-full rounded-full bg-primary px-6 py-3"
         >
           啟用
         </button>
         <button
           @click="() => switchNotify(false)"
-          class="mb-2 w-full rounded-[100px] bg-white px-6 py-3"
+          class="mb-2 w-full rounded-full bg-white px-6 py-3"
         >
           現在不要
         </button>

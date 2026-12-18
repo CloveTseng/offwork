@@ -4,7 +4,11 @@ useSeoMeta({ title: "使用說明與支援 | OFFWORK" });
 const help = [
   [
     "換了裝置，為什麼看不到紀錄？",
-    "紀錄只存在原本的瀏覽器或 App 裡。換裝置、清除網站資料或刪除 App 前，請先自行保留重要內容。",
+    "紀錄只存在原本的瀏覽器或 App 裡。換裝置、清除網站資料或刪除 App 前，先到「我的 → 資料備份」匯出，再到新裝置的同一頁匯入。網頁版和手機版的備份檔可以互通。",
+  ],
+  [
+    "匯入備份會蓋掉現在的紀錄嗎？",
+    "不會。匯入只加入這台裝置沒有的紀錄，也只補上還沒設定過的目標和提醒。想完全換成備份的內容，先清除全部資料再匯入。",
   ],
   [
     "怎麼補登跨夜睡眠？",
@@ -34,8 +38,10 @@ const help = [
       <h2 class="mb-2 font-bold text-white">{{ question }}</h2>
       <p>{{ answer }}</p>
     </section>
-    <SupportContact /><NuxtLink class="block pb-8 text-primary" to="/privacy"
-      >隱私權政策 ›</NuxtLink
+    <SupportContact />
+    <NuxtLink class="block text-primary" to="/privacy">隱私權政策 ›</NuxtLink>
+    <NuxtLink class="block pb-8 text-primary" to="/licenses"
+      >開放原始碼授權 ›</NuxtLink
     >
   </main>
 </template>

@@ -16,18 +16,19 @@ export interface PracticeRecord {
   peakDb?: number;
 }
 
-const STORAGE_KEY = "practiceRecords";
+export const PRACTICE_RECORDS_KEY = "practiceRecords";
 /** 最多保留幾筆，超過時丟掉最舊的 */
 export const MAX_RECORDS = 2000;
 
-function isPracticeRecord(value: unknown): value is PracticeRecord {
+export function isPracticeRecord(value: unknown): value is PracticeRecord {
   if (typeof value !== "object" || value === null) return false;
   const record = value as Record<string, unknown>;
   return (
     (record.type === "breathing" ||
       record.type === "yelling" ||
       record.type === "meditation") &&
-    Number.isFinite(record.startedAt) &&
+    typeof record.startedAt === "number" &&
+    Number.isFinite(new Date(record.startedAt).getTime()) &&
     Number.isSafeInteger(record.seconds) &&
     (record.seconds as number) > 0 &&
     (record.peakDb === undefined || Number.isFinite(record.peakDb))
@@ -36,14 +37,29 @@ function isPracticeRecord(value: unknown): value is PracticeRecord {
 
 // 瀏覽器封鎖儲存空間（例如某些隱私模式）或資料損毀時，當作沒有紀錄
 export function readPracticeRecords(): PracticeRecord[] {
-  const parsed = deviceStore.readJson(STORAGE_KEY);
+  const parsed = deviceStore.readJson(PRACTICE_RECORDS_KEY);
   return Array.isArray(parsed)
     ? parsed.filter(isPracticeRecord).slice(-MAX_RECORDS)
     : [];
 }
 
 export function writePracticeRecords(records: PracticeRecord[]) {
-  deviceStore.save(STORAGE_KEY, JSON.stringify(records.slice(-MAX_RECORDS)));
+  deviceStore.save(
+    PRACTICE_RECORDS_KEY,
+    JSON.stringify(records.slice(-MAX_RECORDS)),
+  );
+}
+
+/** 新增一筆；種類與開始時間都相同代表是同一次練習，改為更新原本那筆 */
+export function upsertPracticeRecord(
+  records: PracticeRecord[],
+  record: PracticeRecord,
+) {
+  const isSame = (r: PracticeRecord) =>
+    r.type === record.type && r.startedAt === record.startedAt;
+  return records.some(isSame)
+    ? records.map((r) => (isSame(r) ? record : r))
+    : [...records, record].slice(-MAX_RECORDS);
 }
 
 export function breathingProgress(seconds: number, minutes: number) {
@@ -228,17 +244,17 @@ export function formatViewLabel(view: AnalysisView, date: Date) {
 }
 
 /**
- * 大吼次數的三個級距下限，各檢視不同，沿用設計稿「大吼時段」圖例的數字
- * （日：1-2／3-4／>5，週、月：1-14／15-24／>25，年：1-59／60-119／>120）。
+ * 「大吼時段」每一格次數的三個級距下限。一格在日、週檢視是一小時，
+ * 月檢視是七天內的同一小時，年檢視是整個月的同一小時，所以後兩者的級距較大。
  */
 export const YELLING_COUNT_STEPS: Record<
   AnalysisView,
   [low: number, mid: number, high: number]
 > = {
   day: [1, 3, 5],
-  week: [1, 15, 25],
-  month: [1, 15, 25],
-  year: [1, 60, 120],
+  week: [1, 3, 5],
+  month: [1, 4, 7],
+  year: [1, 10, 20],
 };
 
 /** 次數落在第幾個級距：0 表示沒有，1～3 對應圖例由淺到深 */
@@ -247,12 +263,6 @@ export function yellingCountLevel(view: AnalysisView, count: number) {
   if (count >= high) return 3;
   if (count >= mid) return 2;
   return count >= low ? 1 : 0;
-}
-
-/** 「累積次數」的顯示文字：超過最高級距時沿用設計稿的「> 5」寫法 */
-export function formatYellingCount(view: AnalysisView, count: number) {
-  const high = YELLING_COUNT_STEPS[view][2];
-  return count > high ? `> ${high}` : String(count);
 }
 
 export interface YellingSummary {

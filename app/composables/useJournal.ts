@@ -1,8 +1,10 @@
 import type { JournalEntry } from "~/utils/journal";
+// 最後一次讀到或寫入的內容，沒有變就不必重新解析。所有元件共用同一份，
+// 各記各的會把「別的分頁改回原本內容」誤認為沒有變。只在瀏覽器端寫入。
+let last: string | null | undefined;
 export function useJournal() {
   const entries = useState<JournalEntry[] | null>("journal", () => null);
   const list = computed(() => entries.value ?? []);
-  let last: string | null | undefined;
   function load() {
     if (deviceStore.journal) {
       if (entries.value === null)
@@ -10,7 +12,7 @@ export function useJournal() {
       return;
     }
     const encoded = deviceStore.read("journal.v1");
-    if (encoded === last) return;
+    if (encoded === last && entries.value) return;
     last = encoded;
     let raw: unknown;
     try {
@@ -28,6 +30,29 @@ export function useJournal() {
     if (!deviceStore.journal) window.addEventListener("storage", sync);
   });
   onUnmounted(() => window.removeEventListener("storage", sync));
+  /** 匯入：和其他設定一起寫入。空間不夠時全部不寫，回傳 false */
+  function insert(added: JournalEntry[], others: Record<string, string>) {
+    load();
+    const next = [...added, ...list.value];
+    if (deviceStore.journal) {
+      deviceStore.saveAll(others);
+      // 資料庫以後寫入的排前面，倒過來寫，重開 App 後的順序才會一樣
+      if (added.length)
+        void deviceStore.journal.change(...added.slice().reverse());
+    } else {
+      const encoded = JSON.stringify(next);
+      if (!deviceStore.saveAll({ ...others, "journal.v1": encoded }))
+        return false;
+      last = encoded;
+    }
+    entries.value = next;
+    return true;
+  }
+  /** 裝置上的資料已經清掉後，讓畫面跟著清空 */
+  function reset() {
+    last = null;
+    entries.value = [];
+  }
   function persist(next: JournalEntry[], change: JournalEntry | string) {
     entries.value = next;
     if (deviceStore.journal) void deviceStore.journal.change(change);
@@ -37,6 +62,7 @@ export function useJournal() {
     }
   }
   function save(entry: JournalEntry) {
+    load();
     const error = journalError(entry, list.value);
     if (!error) {
       const copy = { ...entry, tags: [...entry.tags] };
@@ -45,12 +71,13 @@ export function useJournal() {
     return error;
   }
   function remove(id: string) {
+    load();
     persist(
       list.value.filter((r) => r.id !== id),
       id,
     );
   }
-  return { list, save, remove };
+  return { list, load, save, remove, insert, reset };
 }
 export function useDailyJournal(date: Ref<Date>) {
   const { list } = useJournal();

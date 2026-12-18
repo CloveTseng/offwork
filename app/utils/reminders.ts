@@ -33,14 +33,17 @@ function isReminder(item: unknown): item is Reminder {
   );
 }
 
-export function readReminders(): Reminder[] {
-  const saved = deviceStore.readJson("reminders");
-  if (
-    Array.isArray(saved) &&
+export function parseReminders(saved: unknown): Reminder[] | null {
+  return Array.isArray(saved) &&
     saved.every(isReminder) &&
     new Set(saved.map((r) => r.id)).size === saved.length
-  )
-    return saved;
+    ? saved
+    : null;
+}
+
+export function readReminders(): Reminder[] {
+  const saved = parseReminders(deviceStore.readJson("reminders"));
+  if (saved) return saved;
   return [
     {
       id: "1",
@@ -65,6 +68,11 @@ export function readReminders(): Reminder[] {
 
 export function saveReminders(items: Reminder[]) {
   deviceStore.save("reminders", JSON.stringify(items));
+  announceReminders();
+}
+
+/** 提醒有變動時通知 App 重新排程 */
+export function announceReminders() {
   if (typeof window !== "undefined" && window.dispatchEvent)
     window.dispatchEvent(new Event("offwork:reminders"));
 }

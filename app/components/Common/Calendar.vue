@@ -1,157 +1,96 @@
-<script setup>
-const props = defineProps({
+<script setup lang="ts">
+const { selected, max = new Date() } = defineProps<{
   /** 目前選取的日期 */
-  selected: {
-    type: Date,
-    required: true,
-  },
+  selected: Date;
   /** 可以選的最後一天（通常是今天）；之後的日期顯示為灰色且不能點 */
-  max: {
-    type: Date,
-    default: () => new Date(),
-  },
-});
-const emit = defineEmits(["selectDay"]);
+  max?: Date;
+}>();
+const emit = defineEmits<{ selectDay: [day: Date] }>();
 
-const weeklyData = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-const MONTH_NAMES = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
+const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 
-const firstDayOfMonth = (date) =>
+const firstDayOfMonth = (date: Date) =>
   new Date(date.getFullYear(), date.getMonth(), 1);
+const formatMonth = (date: Date) =>
+  `${date.getFullYear()} 年 ${date.getMonth() + 1} 月`;
 
 // 目前顯示的月份（以該月 1 日表示）；選取的日期改變時跳到它所在的月份
-const viewMonth = ref(firstDayOfMonth(props.selected));
+const viewMonth = ref(firstDayOfMonth(selected));
 watch(
-  () => props.selected,
+  () => selected,
   (date) => {
     viewMonth.value = firstDayOfMonth(date);
   },
 );
 
-const title = computed(
-  () =>
-    `${MONTH_NAMES[viewMonth.value.getMonth()]} ${viewMonth.value.getFullYear()}`,
-);
-
-// 月曆格子：1 日之前補空格，之後是當月每一天
 const days = computed(() => {
   const year = viewMonth.value.getFullYear();
   const month = viewMonth.value.getMonth();
-  const blanks = Array.from({ length: viewMonth.value.getDay() }, () => null);
-  const dayCount = new Date(year, month + 1, 0).getDate();
-  const dayArray = Array.from(
-    { length: dayCount },
+  return Array.from(
+    { length: new Date(year, month + 1, 0).getDate() },
     (_, i) => new Date(year, month, i + 1),
   );
-  return [...blanks, ...dayArray];
 });
 
-const isDayActive = (day) => !!day && isSameDay(day, props.selected);
-const isDaySelectable = (day) =>
-  !!day && startOfDay(day) <= startOfDay(props.max);
-
+const isSelectable = (day: Date) => startOfDay(day) <= startOfDay(max);
 const canGoNextMonth = computed(
-  () => addMonths(viewMonth.value, 1) <= startOfDay(props.max),
+  () => addMonths(viewMonth.value, 1) <= startOfDay(max),
 );
-const changeMonth = (step) => {
-  if (step > 0 && !canGoNextMonth.value) return;
+const changeMonth = (step: 1 | -1) => {
   viewMonth.value = addMonths(viewMonth.value, step);
 };
-
-const handleDayClick = (day) => {
-  if (isDaySelectable(day)) {
-    emit("selectDay", day);
-  }
-};
 </script>
+
 <template>
-  <div class="size-auto bg-[#242426] p-4">
+  <div class="w-85 max-w-[calc(100vw-16px)] bg-[#242426] p-4">
     <div class="flex items-center justify-between">
-      <div class="flex items-center py-1">
-        <p class="text-nowrap text-[17px] font-semibold text-white">
-          {{ title }}
-        </p>
-        <img
-          src="/icons/analyze/green-next.svg"
-          alt="green-next-button"
-          class="ms-1 h-[20px] p-1"
-          loading="lazy"
-        />
-      </div>
-      <div class="flex items-center">
+      <p class="py-1 text-[17px] font-semibold text-white" aria-live="polite">
+        {{ formatMonth(viewMonth) }}
+      </p>
+      <div class="flex items-center gap-7">
         <button type="button" aria-label="上個月" @click="changeMonth(-1)">
-          <img
-            src="/icons/analyze/green-previous.svg"
-            alt="green-previous-button"
-            class="p-1"
-            loading="lazy"
-          />
+          <img src="/icons/analyze/green-previous.svg" alt="" class="p-1" />
         </button>
         <button
           type="button"
-          class="ms-7"
-          :class="{ 'opacity-40': !canGoNextMonth }"
+          class="disabled:opacity-40"
           aria-label="下個月"
           :disabled="!canGoNextMonth"
           @click="changeMonth(1)"
         >
-          <img
-            src="/icons/analyze/green-next.svg"
-            alt="green-next-button"
-            class="p-1"
-            loading="lazy"
-          />
+          <img src="/icons/analyze/green-next.svg" alt="" class="p-1" />
         </button>
       </div>
     </div>
-    <div class="flex grid-cols-7 gap-x-[15px]">
-      <div
-        v-for="day in weeklyData"
-        :key="day"
-        class="text-center font-semibold leading-snug text-[#EBEBF58C]"
+    <div class="grid grid-cols-7 justify-items-center gap-y-2">
+      <span
+        v-for="weekday in WEEKDAYS"
+        :key="weekday"
+        class="leading-snug font-semibold text-[#EBEBF58C]"
+        aria-hidden="true"
       >
-        {{ day }}
-      </div>
-    </div>
-    <div class="grid grid-cols-7 gap-x-[1px] gap-y-2">
-      <div
+        {{ weekday }}
+      </span>
+      <button
         v-for="(day, index) in days"
-        :key="index"
-        class="grid size-11 place-items-center"
-        :class="{
-          'rounded-full bg-[#A4CD441F]': isDayActive(day),
-          'cursor-pointer': isDaySelectable(day),
-        }"
-        @click="handleDayClick(day)"
+        :key="day.getTime()"
+        type="button"
+        class="grid aspect-square w-full max-w-11 place-items-center rounded-full text-xl leading-5"
+        :class="
+          isSameDay(day, selected)
+            ? 'bg-[#A4CD441F] text-primary'
+            : isSelectable(day)
+              ? 'text-white'
+              : 'text-[#EBEBF58C]'
+        "
+        :style="index === 0 ? { gridColumnStart: day.getDay() + 1 } : undefined"
+        :aria-label="`${day.getMonth() + 1} 月 ${day.getDate()} 日`"
+        :aria-current="isSameDay(day, selected) ? 'date' : undefined"
+        :disabled="!isSelectable(day)"
+        @click="emit('selectDay', day)"
       >
-        <p
-          v-if="day"
-          class="text-center text-xl leading-5"
-          :class="
-            isDayActive(day)
-              ? 'text-primary'
-              : isDaySelectable(day)
-                ? 'text-white'
-                : 'text-[#EBEBF58C]'
-          "
-        >
-          {{ day.getDate() }}
-        </p>
-      </div>
+        {{ day.getDate() }}
+      </button>
     </div>
   </div>
 </template>
-<style scoped></style>

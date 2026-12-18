@@ -12,8 +12,8 @@ onMounted(() => {
   currentMin.value = readBreathingTargetMinutes();
 });
 useSeoMeta({
-  title: "我的 | 健康生活 OFFWORK APP",
-  ogTitle: "我的 | 健康生活 OFFWORK APP",
+  title: "呼吸目標 | 健康生活 OFFWORK APP",
+  ogTitle: "呼吸目標 | 健康生活 OFFWORK APP",
 });
 </script>
 <template>
@@ -33,7 +33,7 @@ useSeoMeta({
           src="/icons/my/arrow-left-s-line.svg"
           width="24"
           height="24"
-          alt="呼吸時長"
+          alt=""
           class="rotate-180"
         />
       </div>
@@ -44,10 +44,11 @@ useSeoMeta({
   </section>
   <!-- 時間設定bar -->
   <div class="sticky inset-x-0 bottom-2 mt-auto">
-    <LayoutBottomBar class="mt-[27px]" v-if="!isOpen" />
+    <LayoutBottomBar class="mt-6.75" v-if="!isOpen" />
     <LayoutBottomSheet
-      handleMarginBottom="mb-5"
       v-model="isOpen"
+      label="呼吸時長"
+      handleMarginBottom="mb-5"
       :threshold="0.3"
       :backdrop-fade="0.6"
     >

@@ -49,15 +49,17 @@ const sleepButton = computed(() => {
     isUpStandard: reached,
   };
 });
-// 大吼：超過每日上限時沿用設計稿的「5 次以上」寫法
+// 大吼：超過每日上限用紅色，和分析頁的「過多」一致
 const yellingButton = computed(() => {
   const count = todaySummary.value.yellingCount;
-  const isOverLimit = count > YELLING_DAILY_LIMIT;
+  let color = "text-neutral-300";
+  if (count)
+    color = count > YELLING_DAILY_LIMIT ? "text-accent" : "text-alert-success";
   return {
     title: "大吼",
-    data: String(isOverLimit ? YELLING_DAILY_LIMIT : count),
-    unit: isOverLimit ? "次以上" : "次",
-    color: count ? "text-alert-success" : "text-neutral-300",
+    data: String(count),
+    unit: "次",
+    color,
     url: "/analysis",
   };
 });
@@ -97,8 +99,6 @@ onUnmounted(() => {
   observer.disconnect();
 });
 </script>
-<!-- <div class="w-6"></div>
-<h1 class="text-xl font-bold text-white">我的</h1> -->
 <template>
   <main class="bg-neutral-950">
     <div class="px-4 pt-4 text-white">
@@ -106,13 +106,13 @@ onUnmounted(() => {
       <!-- 如果使用 fixed 會黏到整個頁面，套用手機框框時會飛走，所以要用 sticky -->
       <!-- 使用 sticky 會佔據實際大小所以用負值 margin 讓他不佔空間 -->
       <!-- 使用 opacity 讓出現有效果感覺，不像使用 hidden 和 block -->
-      <!-- sm:top-[56px] 是防止 sticky 時會黏到手機上邊時間電量那邊 -->
+      <!-- framed:top-14 是防止 sticky 時會黏到手機上邊時間電量那邊 -->
 
       <section
-        :class="`${isIntersecting ? 'pointer-events-none opacity-0' : 'opacity-100'} sticky inset-x-0 top-0 z-50 -mb-[48px] flex min-h-[48px] items-center justify-between bg-neutral-950 transition-all duration-150 ease-linear sm:top-[56px]`"
+        :class="`${isIntersecting ? 'pointer-events-none opacity-0' : 'opacity-100'} sticky inset-x-0 top-0 z-50 -mb-12 flex min-h-12 items-center justify-between bg-neutral-950 transition-all duration-150 ease-linear framed:top-14`"
       >
         <div class="size-6 py-2 pr-2"></div>
-        <p class="text-xl font-bold">我的</p>
+        <h1 class="text-xl font-bold">我的</h1>
         <div class="py-2 pl-2">
           <NuxtLink to="/support">
             <img
@@ -127,22 +127,20 @@ onUnmounted(() => {
       <section :class="`mb-3 flex items-center bg-neutral-950 py-4`">
         <div ref="nav" :class="`flex items-center`">
           <div class="me-3">
-            <div class="size-[72px] rounded-full border border-primary p-1">
+            <div class="size-18 rounded-full border border-primary p-1">
               <div class="h-full w-full overflow-hidden rounded-full">
                 <img
                   src="/images/home/normal-circle.webp"
                   width="240"
                   height="240"
-                  alt="綠色火山君"
+                  alt=""
                 />
               </div>
             </div>
           </div>
           <div class="">
             <h2 class="mb-2 text-lg font-bold">火山君</h2>
-            <p class="text-xs leading-[1rem] text-neutral-300">
-              紀錄保存在這台裝置
-            </p>
+            <p class="text-xs leading-4 text-neutral-300">紀錄保存在這台裝置</p>
           </div>
         </div>
 
@@ -182,7 +180,7 @@ onUnmounted(() => {
 
       <section
         v-if="haveData"
-        class="mb-3 rounded-3xl bg-neutral-900 px-6 pb-7 pt-4"
+        class="mb-3 rounded-3xl bg-neutral-900 px-6 pt-4 pb-7"
       >
         <div class="mb-1 flex items-center py-[9.5px]">
           <h2 class="text-lg font-bold">今天做了什麼？</h2>
@@ -209,25 +207,25 @@ onUnmounted(() => {
       </section>
       <button
         v-else
-        class="gradient-card-border relative mb-3 min-h-[112px] w-full overflow-hidden rounded-3xl bg-neutral px-6 py-[25.5px] text-start"
+        class="gradient-card-border relative mb-3 min-h-28 w-full overflow-hidden rounded-3xl bg-neutral px-6 py-[25.5px] text-start"
+        :class="{ invisible: !ready }"
         :disabled="!ready"
         @click="showCeremonyNav = true"
       >
-        <div class="max-w-[207px]">
-          <h1 class="mb-1 text-lg font-bold text-alert-success">
+        <div class="max-w-51.75">
+          <h2 class="mb-1 text-lg font-bold text-alert-success">
             開始下班儀式
-          </h1>
+          </h2>
           <p class="text-xs text-neutral-300">
             電腦要關機才不會當機，大腦也要下班才不會炸裂。
           </p>
         </div>
-        <div class="absolute -right-[39.49px] -top-5 z-10 w-[182.49px]">
+        <div class="absolute -top-5 right-[-39.49px] z-10 w-[182.49px]">
           <img
             src="/images/home/green-volcano.webp"
             width="1125"
             height="1710"
-            alt="火山君"
-            class="mask-alpha"
+            alt=""
           />
         </div>
       </button>
@@ -272,20 +270,25 @@ onUnmounted(() => {
               src="/icons/my/alarm-add-fill.svg"
               width="22"
               height="22"
-              alt="通知"
+              alt=""
             />
           </div>
           <p class="text-xs font-bold">通知</p>
-          <div to="/my/notify" class="ms-auto">
+          <div class="ms-auto">
             <img
               src="/icons/my/arrowRight.svg"
               width="17"
               height="17"
-              class="size-6 text-sm font-bold"
+              alt=""
+              class="size-6"
             />
           </div>
         </NuxtLink>
-        <NuxtLink to="/support" class="mb-5 flex items-center text-xs font-bold"
+        <NuxtLink to="/my/data" class="mb-5 flex items-center text-xs font-bold"
+          >資料備份 <span class="ml-auto text-lg">›</span></NuxtLink
+        ><NuxtLink
+          to="/support"
+          class="mb-5 flex items-center text-xs font-bold"
           >使用說明與支援 <span class="ml-auto text-lg">›</span></NuxtLink
         ><NuxtLink to="/privacy" class="flex items-center">
           <div class="me-2">
@@ -302,7 +305,8 @@ onUnmounted(() => {
               src="/icons/my/arrowRight.svg"
               width="17"
               height="17"
-              class="size-6 text-sm font-bold"
+              alt=""
+              class="size-6"
             />
           </div>
         </NuxtLink>
@@ -310,7 +314,7 @@ onUnmounted(() => {
       <!-- nav -->
       <div class="sticky inset-x-0 bottom-2">
         <LayoutNavBar />
-        <LayoutBottomBar class="mb-2 mt-[27px]" />
+        <LayoutBottomBar class="mt-6.75 mb-2" />
         <CeremonySheet v-model="showCeremonyNav" />
       </div>
     </div>

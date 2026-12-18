@@ -3,7 +3,7 @@ export function useMeditation(
   minutes: number,
   bell: boolean,
 ) {
-  const { add } = usePracticeRecords();
+  const { save, remove } = usePracticeRecords();
   const total = minutes * 60;
   const elapsed = ref(0);
   const state = ref<"playing" | "paused" | "ending" | "done">("playing");
@@ -43,17 +43,22 @@ export function useMeditation(
       muted.value = true;
     }
   }
-  function finish(keep: boolean) {
-    if (state.value === "done") return;
-    clearInterval(timer);
-    state.value = "done";
-    if (keep && elapsed.value > 0)
-      add({
+  // 暫停時就先存，之後繼續會更新同一筆；App 在背景被系統關掉也不會漏記
+  function record() {
+    if (elapsed.value > 0)
+      save({
         type: "meditation",
         startedAt,
         seconds: elapsed.value,
         techniqueId: mode.id,
       });
+  }
+  function finish(keep: boolean) {
+    if (state.value === "done") return;
+    clearInterval(timer);
+    state.value = "done";
+    if (keep) record();
+    else remove("meditation", startedAt);
   }
   function tick() {
     if (state.value !== "playing") return;
@@ -73,6 +78,7 @@ export function useMeditation(
     previous += performance.now() - since;
     clearInterval(timer);
     state.value = "paused";
+    record();
   }
   function resume() {
     if (state.value !== "paused" || document.hidden) return;
@@ -87,24 +93,21 @@ export function useMeditation(
   function hide() {
     if (document.hidden) pause();
   }
-  function leave(event: PageTransitionEvent) {
-    pause();
-    if (!event.persisted) finish(true);
-  }
   onMounted(() => {
     chime();
     timer = setInterval(tick, 200);
     document.addEventListener("visibilitychange", hide);
-    window.addEventListener("pagehide", leave);
+    window.addEventListener("pagehide", pause);
     hide();
   });
   onBeforeUnmount(() => {
     document.removeEventListener("visibilitychange", hide);
-    window.removeEventListener("pagehide", leave);
+    window.removeEventListener("pagehide", pause);
     pause();
     finish(true);
     void audio?.close().catch(() => {});
   });
+  useKeepAwake(() => state.value === "playing");
   return {
     state,
     total,

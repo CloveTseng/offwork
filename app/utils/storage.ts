@@ -29,7 +29,42 @@ function createStorage(area: "localStorage" | "sessionStorage") {
       return null;
     }
   }
-  const store = { read, save, readJson };
+  /** 一次寫入多筆。空間不夠時全部還原並回傳 false，不會只寫一半 */
+  function saveAll(values: Record<string, string>) {
+    // 只還原真的寫進去的，沒動過的不能碰
+    const written: [key: string, before: string | null][] = [];
+    try {
+      for (const [key, value] of Object.entries(values)) {
+        const before = window[area].getItem(key);
+        window[area].setItem(key, value);
+        written.push([key, before]);
+      }
+    } catch {
+      // 先移除再寫回，騰出剛才占用的空間
+      for (const [key] of written) window[area].removeItem(key);
+      for (const [key, before] of written)
+        if (before !== null)
+          try {
+            window[area].setItem(key, before);
+          } catch {
+            // 寫不回去就先留在記憶體，畫面和匯出都還讀得到
+            if (!pending.has(key)) pending.set(key, before);
+            window.dispatchEvent(new Event("offwork:storage-error"));
+          }
+      return false;
+    }
+    for (const key of Object.keys(values)) pending.delete(key);
+    return true;
+  }
+  async function clear() {
+    pending.clear();
+    try {
+      window[area].clear();
+    } catch {
+      // 瀏覽器封鎖儲存空間時，本來就沒有存下任何東西
+    }
+  }
+  const store = { read, save, saveAll, readJson, clear };
   return store;
 }
 

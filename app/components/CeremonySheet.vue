@@ -6,6 +6,7 @@ const showCeremonyNav = defineModel<boolean>({ required: true });
   <!-- 下班了，也讓腦袋收工吧！ -->
   <LayoutBottomSheet
     v-model="showCeremonyNav"
+    label="下班儀式"
     hasBottomBar
     :threshold="0.3"
     :backdrop-fade="0.6"
@@ -18,16 +19,14 @@ const showCeremonyNav = defineModel<boolean>({ required: true });
     </div>
     <ul class="space-y-4">
       <li>
-        <NuxtLink to="/yelling" class="gradient-card-border rounded-[32px]">
-          <article
-            class="flex items-center gap-5 rounded-[32px] bg-neutral p-5"
-          >
+        <NuxtLink to="/yelling" class="gradient-card-border rounded-4xl">
+          <article class="flex items-center gap-5 rounded-4xl bg-neutral p-5">
             <img
               src="/images/home/eruption.webp"
               width="360"
               height="300"
-              alt="感覺有點煩"
-              class="w-[120px]"
+              alt=""
+              class="w-30"
             />
             <div>
               <h4 class="mb-1 text-md font-bold text-white">感覺有點煩</h4>
@@ -37,7 +36,7 @@ const showCeremonyNav = defineModel<boolean>({ required: true });
                   src="/icons/right-arrow.svg"
                   width="24"
                   height="24"
-                  alt="右箭頭"
+                  alt=""
                 />
               </p>
             </div>
@@ -45,16 +44,14 @@ const showCeremonyNav = defineModel<boolean>({ required: true });
         </NuxtLink>
       </li>
       <li>
-        <NuxtLink to="/find-peace" class="gradient-card-border rounded-[32px]">
-          <article
-            class="flex items-center gap-5 rounded-[32px] bg-neutral p-5"
-          >
+        <NuxtLink to="/find-peace" class="gradient-card-border rounded-4xl">
+          <article class="flex items-center gap-5 rounded-4xl bg-neutral p-5">
             <img
               src="/images/home/breath.webp"
               width="360"
               height="300"
-              alt="想找回平靜"
-              class="w-[120px]"
+              alt=""
+              class="w-30"
             />
             <div>
               <h4 class="mb-1 text-md font-bold text-white">想找回平靜</h4>
@@ -64,7 +61,7 @@ const showCeremonyNav = defineModel<boolean>({ required: true });
                   src="/icons/right-arrow.svg"
                   width="24"
                   height="24"
-                  alt="右箭頭"
+                  alt=""
                 />
               </p>
             </div>
@@ -88,6 +85,6 @@ const showCeremonyNav = defineModel<boolean>({ required: true });
         </button>
       </li>
     </ul>
-    <LayoutBottomBar class="mb-2 mt-[27px]" />
+    <LayoutBottomBar class="mt-6.75 mb-2" />
   </LayoutBottomSheet>
 </template>

@@ -14,9 +14,7 @@ const STORAGE_KEY = "sleepTarget";
 const isInRange = (value: unknown, max: number): value is number =>
   Number.isInteger(value) && (value as number) >= 0 && (value as number) <= max;
 
-// 瀏覽器封鎖儲存空間或資料不合法時，退回預設值
-export function readSleepTarget(): SleepTarget {
-  const saved = deviceStore.readJson(STORAGE_KEY);
+export function parseSleepTarget(saved: unknown): SleepTarget | null {
   if (
     saved &&
     typeof saved === "object" &&
@@ -27,7 +25,14 @@ export function readSleepTarget(): SleepTarget {
   ) {
     return { hours: saved.hours, minutes: saved.minutes };
   }
-  return DEFAULT_SLEEP_TARGET;
+  return null;
+}
+
+// 瀏覽器封鎖儲存空間或資料不合法時，退回預設值
+export function readSleepTarget() {
+  return (
+    parseSleepTarget(deviceStore.readJson(STORAGE_KEY)) ?? DEFAULT_SLEEP_TARGET
+  );
 }
 
 export function saveSleepTarget(target: SleepTarget) {

@@ -12,7 +12,14 @@ definePageMeta({
   shell: { scrollable: false },
 });
 
+// 按下麥克風才會出現的動畫，先在背景下載，開始時才不會慢一拍
+const YELLING_IMAGE = "/images/yelling/yelling-red-volcano.webp";
+useHead({
+  link: [{ rel: "prefetch", as: "image", href: YELLING_IMAGE }],
+});
+
 const isYelling = ref(false);
+useKeepAwake(() => isYelling.value);
 
 // 麥克風音量：拿得到就顯示即時音量計並記錄最大分貝；
 // 沒有麥克風或使用者沒開權限時，維持原本單純播放動畫的方式
@@ -58,7 +65,7 @@ const startYelling = () => {
 
 // 結束大吼：補記時長，並存一筆練習紀錄。
 // 按停止與離開頁面都會呼叫，只處理第一次。
-const { add: addPracticeRecord } = usePracticeRecords();
+const { save: savePracticeRecord } = usePracticeRecords();
 let hasFinished = false;
 
 function finishYelling() {
@@ -80,7 +87,7 @@ function finishYelling() {
   const seconds = Math.floor((Date.now() - yellingStartMs.value) / 1000);
   // 不滿 1 秒不算一次練習
   if (seconds >= 1) {
-    addPracticeRecord({
+    savePracticeRecord({
       type: "yelling",
       startedAt: yellingStartMs.value,
       seconds,
@@ -107,35 +114,41 @@ onBeforeUnmount(() => {
     <NuxtLink
       v-if="!isYelling"
       :to="{ path: '/', query: { openCeremony: 'true' } }"
-      class="absolute left-0 top-1/2 block -translate-y-1/2 py-2 pl-4 pr-2"
+      class="absolute top-1/2 left-0 block -translate-y-1/2 py-2 pr-2 pl-4"
     >
       <img
         src="/icons/white-left-arrow.svg"
         width="24"
         height="24"
-        alt="返回箭頭"
+        alt="返回"
       />
     </NuxtLink>
     放聲大吼吧
   </h1>
   <!-- 大吼中 -->
   <main v-if="isYelling">
-    <img
-      src="/images/yelling/yelling-red-volcano.gif"
-      width="320"
-      height="512"
-      alt="大吼中紅色火山君"
-      class="pointer-events-none absolute bottom-[104px] left-1/2 z-0 w-full max-w-[375px] -translate-x-1/2"
-    />
-    <!-- 音量 Lottie、停止按鈕 -->
+    <!-- 矮螢幕限制高度，火焰才不會蓋到標題。動態圖上方約 13% 是透明的，靜態圖幾乎沒有 -->
+    <picture>
+      <source
+        media="(prefers-reduced-motion: reduce)"
+        srcset="/images/yelling/before-yelling-red-volcano.webp"
+      />
+      <img
+        :src="YELLING_IMAGE"
+        width="320"
+        height="512"
+        alt="大吼中紅色火山君"
+        class="pointer-events-none absolute bottom-26 left-1/2 z-0 max-h-[calc(100%-160px)] w-full max-w-93.75 -translate-x-1/2 object-contain object-bottom motion-safe:max-h-[calc((100%-160px)/0.87)] framed:max-h-[calc(100%-212px)] framed:motion-safe:max-h-[calc((100%-212px)/0.87)]"
+      />
+    </picture>
+    <!-- 音量計、停止按鈕 -->
     <div
-      class="absolute bottom-0 left-1/2 z-10 flex w-full -translate-x-1/2 flex-col items-center bg-gradient-to-t from-neutral-950 from-40% to-[#29292D00] pt-8"
+      class="absolute bottom-0 left-1/2 z-10 flex w-full -translate-x-1/2 flex-col items-center bg-linear-to-t from-neutral-950 from-40% to-neutral-950/0 pt-8"
     >
-      <div class="mb-8 max-w-[259px]">
-        <!-- 拿不到麥克風（沒有裝置、沒開權限、瀏覽器不支援）時播放原本的音量動畫；
-             其餘情況顯示即時音量計，等待授權期間直條全暗，與開始前的畫面一致 -->
-        <LazyLottie v-if="micStatus === 'unavailable'" name="yelling/volume" />
-        <YellingVolumeMeter v-else :db="micDb" />
+      <div class="mb-8 max-w-64.75">
+        <!-- 拿不到麥克風（沒有裝置、沒開權限、瀏覽器不支援）時直條自己起伏；
+             等待授權期間全暗，與開始前的畫面一致 -->
+        <YellingVolumeMeter :db="micStatus === 'unavailable' ? null : micDb" />
       </div>
       <p class="mb-2 text-sm text-neutral-300">
         {{
@@ -145,7 +158,7 @@ onBeforeUnmount(() => {
         }}
       </p>
       <!-- 停止按鈕 -->
-      <div class="mb-10 rounded-full border-[11px] border-[#C0C7DC33]">
+      <div class="mb-10 rounded-full border-11 border-[#C0C7DC33]">
         <NuxtLink
           :to="{ path: '/', query: { openFeelingBetter: 'true' } }"
           class="block rounded-full bg-neutral-950 p-6"
@@ -155,11 +168,11 @@ onBeforeUnmount(() => {
             src="/icons/yelling/stop-fill.svg"
             width="32"
             height="32"
-            alt="停止 icon"
+            alt="停止大吼"
           />
         </NuxtLink>
       </div>
-      <LayoutBottomBar class="mb-2 mt-[27px]" />
+      <LayoutBottomBar class="mt-6.75 mb-2" />
     </div>
   </main>
   <!-- 準備大吼 -->
@@ -169,21 +182,21 @@ onBeforeUnmount(() => {
       width="1125"
       height="1710"
       alt="準備大吼紅色火山君"
-      class="pointer-events-none absolute bottom-[104px] left-1/2 z-0 w-full max-w-[375px] -translate-x-1/2"
+      class="pointer-events-none absolute bottom-26 left-1/2 z-0 max-h-[calc(100%-160px)] w-full max-w-93.75 -translate-x-1/2 object-contain object-bottom framed:max-h-[calc(100%-212px)]"
     />
     <!-- 靜態音量圖片、開始按鈕 -->
     <div
-      class="absolute bottom-0 left-1/2 z-10 flex w-full -translate-x-1/2 flex-col items-center bg-gradient-to-t from-neutral-950 from-50% to-[#29292D00] pt-8"
+      class="absolute bottom-0 left-1/2 z-10 flex w-full -translate-x-1/2 flex-col items-center bg-linear-to-t from-neutral-950 from-50% to-neutral-950/0 pt-8"
     >
       <img
         src="/images/yelling/volume.webp"
         width="259"
         height="67"
-        alt="音量圖片"
+        alt=""
         class="mb-8"
       />
       <!-- 開始按鈕 -->
-      <div class="mb-10 rounded-full border-[11px] border-[#C0C7DC33]">
+      <div class="mb-10 rounded-full border-11 border-[#C0C7DC33]">
         <button
           type="button"
           class="rounded-full bg-white p-6"
@@ -194,11 +207,11 @@ onBeforeUnmount(() => {
             src="/icons/yelling/mic.svg"
             width="32"
             height="32"
-            alt="麥克風 icon"
+            alt="開始大吼"
           />
         </button>
       </div>
-      <LayoutBottomBar class="mb-2 mt-[27px]" />
+      <LayoutBottomBar class="mt-6.75 mb-2" />
     </div>
   </main>
 </template>

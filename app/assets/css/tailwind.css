@@ -1,38 +1,133 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-@layer utilities {
-  .gradient-card-border {
-    position: relative;
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      /* 這層只是畫邊框，但它蓋在整張卡片上；不擋住點擊，卡片裡的按鈕才點得到 */
-      pointer-events: none;
-      padding: 1px; /* 邊框寬度 */
-      background: linear-gradient(
-        95.38deg,
-        rgba(192, 199, 220, 0.12) 1.53%,
-        rgba(57, 57, 63, 0.09) 30.18%,
-        rgba(173, 172, 197, 0.096) 97.66%
-      );
-      border-radius: inherit; /* 繼承圓角 */
-
-      mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-      mask-composite: exclude;
-      -webkit-mask-composite: xor; /* Safari 相容 */
+/* 只在網頁桌面版的手機外框內生效；App 沒有模擬狀態列，不需要讓位 */
+@custom-variant framed {
+  @media (width >= 40rem) {
+    html:not(.offwork-native) & {
+      @slot;
     }
   }
+}
 
+@theme {
+  --color-primary-50: #f7fbea;
+  --color-primary-100: #edf6d1;
+  --color-primary-200: #dbeda9;
+  --color-primary-300: #c1e076;
+  --color-primary-500: #8ab42e;
+  --color-primary-600: #6b9020;
+  --color-primary-700: #516e1d;
+  --color-primary-800: #43581c;
+  --color-primary-900: #3a4b1c;
+  --color-primary-950: #1c290a;
+  --color-primary: #a4cd44;
+
+  --color-secondary-50: #eff9fc;
+  --color-secondary-100: #d8eff6;
+  --color-secondary-200: #b3e0ee;
+  --color-secondary-300: #7fc9e1;
+  --color-secondary-500: #288db2;
+  --color-secondary-600: #237296;
+  --color-secondary-700: #245d7a;
+  --color-secondary-800: #254e65;
+  --color-secondary-900: #234256;
+  --color-secondary-950: #122a3a;
+  --color-secondary: #5ab3d2;
+
+  --color-neutral-50: #f7f7f8;
+  --color-neutral-100: #efeef0;
+  --color-neutral-200: #dbdadd;
+  --color-neutral-300: #bab9c0;
+  --color-neutral-400: #959595;
+  --color-neutral-500: #777582;
+  --color-neutral-600: #615f6a;
+  --color-neutral-700: #504e56;
+  --color-neutral-850: #3c3c3e;
+  --color-neutral-900: #333339;
+  --color-neutral-950: #29292d;
+  --color-neutral-1000: #1a1a1c;
+  --color-neutral: #44434a;
+
+  --color-accent: #f15a3c;
+
+  --color-alert-success: #a4cd44;
+  --color-alert: #f15a3c;
+
+  --text-h1: 3rem;
+  --text-h1--line-height: 1.2;
+  --text-h2: 2.25rem;
+  --text-h2--line-height: 1.2;
+  --text-h3: 2rem;
+  --text-h3--line-height: 1.4;
+  --text-h4: 1.75rem;
+  --text-h4--line-height: 1.4;
+  --text-h5: 1.5rem;
+  --text-h5--line-height: 1.4;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.4;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.4;
+  --text-md: 1rem;
+  --text-md--line-height: 1.6;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.6;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.6;
+  --text-xxs: 0.688rem;
+  --text-xxs--line-height: 1.6;
+
+  /* 使用者自己打的字：網頁字型只包含固定文案用到的字，混用會一個字一種字型 */
+  --font-system: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+
+  /* 呼吸頁的縮放、位移與遮罩共用同一條曲線 */
+  --ease-breath: cubic-bezier(0.6, 0, 0.4, 1);
+
+  --shadow-button: 0 4px 4px 0 #ffffff0a;
+  --shadow-tab: 0 2px 16px 0 #00000014;
+}
+
+/* Tailwind 4 的按鈕預設是箭頭游標，網頁版維持手指游標 */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* 預設改成文字色的 50％，在深色輸入框上對比不足，維持原本的灰 */
+  ::placeholder {
+    color: var(--color-gray-400);
+  }
+}
+
+@utility gradient-card-border {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    /* 這層只是畫邊框，但它蓋在整張卡片上；不擋住點擊，卡片裡的按鈕才點得到 */
+    pointer-events: none;
+    padding: 1px; /* 邊框寬度 */
+    background: linear-gradient(
+      95.38deg,
+      rgba(192, 199, 220, 0.12) 1.53%,
+      rgba(57, 57, 63, 0.09) 30.18%,
+      rgba(173, 172, 197, 0.096) 97.66%
+    );
+    border-radius: inherit; /* 繼承圓角 */
+
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask-composite: xor; /* Safari 相容 */
+  }
+}
+
+@utility scrollbar-hide {
   /* 隱藏 scrollbar */
-  .scrollbar-hide {
-    scrollbar-width: none;
-    &::-webkit-scrollbar {
-      display: none;
-    }
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }

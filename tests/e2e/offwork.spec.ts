@@ -25,7 +25,11 @@ test("新增後保留時間與 ID，刪除後不再出現", async ({ page }) => 
   await page.reload();
   await expect(page.getByText("08:00")).toBeVisible();
   await page.getByAltText("編輯提醒").first().click();
-  await page.getByRole("button", { name: /刪除/ }).first().click();
+  await page.getByRole("button", { name: "刪除" }).first().click();
+  await page.getByRole("button", { name: "取消" }).click();
+  await expect(page.getByText("08:00")).toBeVisible();
+  await page.getByRole("button", { name: "刪除" }).first().click();
+  await page.getByRole("button", { name: "確認刪除" }).click();
   await page.reload();
   await expect(page.getByRole("switch")).toHaveCount(2);
   await expect(page.getByText("08:00")).toHaveCount(0);
@@ -54,12 +58,12 @@ test("沒有麥克風時仍能大吼，結束只存一次", async ({ page }) => 
     Object.defineProperty(navigator, "mediaDevices", { value: undefined }),
   );
   await page.goto("/yelling");
-  await page.getByAltText("麥克風 icon").click();
+  await page.getByAltText("開始大吼").click();
   await expect(page.getByText(/未使用麥克風/)).toBeVisible();
   await page.waitForFunction(
     () => Number(sessionStorage.getItem("yellingTimeElapsed")) >= 1,
   );
-  await page.getByAltText("停止 icon").click();
+  await page.getByAltText("停止大吼").click();
   await page.waitForURL("**/?openFeelingBetter*");
   const list = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("practiceRecords") ?? "[]"),
@@ -79,12 +83,12 @@ test("呼吸練習切到背景會暫停", async ({ page }) => {
     });
     document.dispatchEvent(new Event("visibilitychange"));
   });
-  await expect(page.getByAltText("繼續 icon")).toHaveCount(1);
+  await expect(page.getByAltText("繼續")).toHaveCount(1);
 });
 
 test("首頁和我的可以從同一個選單開始練習", async ({ page }) => {
   await page.goto("/");
-  await page.getByAltText("下班儀式").click();
+  await page.getByRole("button", { name: "下班儀式" }).click();
   await page.getByText("來吸幾口氣").click();
   await expect(page).toHaveURL(/find-peace/);
   await page.goto("/my");
@@ -129,7 +133,7 @@ test("大吼時離開分頁會停止收音並保存估算音量", async ({ page 
   );
   if (!hasAudio) {
     await page.goto("/yelling");
-    await page.getByAltText("麥克風 icon").click();
+    await page.getByAltText("開始大吼").click();
     await expect(page.getByText(/未使用麥克風/)).toBeVisible();
     await page.waitForFunction(
       () => Number(sessionStorage.getItem("yellingTimeElapsed")) >= 1,
@@ -141,7 +145,7 @@ test("大吼時離開分頁會停止收音並保存估算音量", async ({ page 
       });
       document.dispatchEvent(new Event("visibilitychange"));
     });
-    await expect(page.getByAltText("麥克風 icon")).toBeVisible();
+    await expect(page.getByAltText("開始大吼")).toBeVisible();
     const records = await page.evaluate(() =>
       JSON.parse(localStorage.getItem("practiceRecords") ?? "[]"),
     );
@@ -166,7 +170,7 @@ test("大吼時離開分頁會停止收音並保存估算音量", async ({ page 
     });
   });
   await page.goto("/yelling");
-  await page.getByAltText("麥克風 icon").click();
+  await page.getByAltText("開始大吼").click();
   await page.waitForFunction(
     () => Number(sessionStorage.getItem("yellingTimeElapsed")) >= 1,
   );
@@ -177,7 +181,7 @@ test("大吼時離開分頁會停止收音並保存估算音量", async ({ page 
     });
     document.dispatchEvent(new Event("visibilitychange"));
   });
-  await expect(page.getByAltText("麥克風 icon")).toBeVisible();
+  await expect(page.getByAltText("開始大吼")).toBeVisible();
   expect(
     await page.evaluate(() => Reflect.get(window, "testTrack").readyState),
   ).toBe("ended");

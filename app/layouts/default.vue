@@ -5,7 +5,6 @@
  *  - 小螢幕有可能是 window 在捲動
  * ────────────────────────────────────────────── */
 const route = useRoute();
-const router = useRouter();
 const appContentRef = ref(null);
 const isClient = import.meta.client;
 
@@ -89,21 +88,9 @@ function removeGlobalListeners() {
 
 /* ──────────────────────────────────────────────
  * ④ Header Meta（每頁透過 definePageMeta 注入）
- *  - 右側按鈕：有宣告 header.right 才會在 template 綁 @right
  * ────────────────────────────────────────────── */
 const headerMeta = computed(() => route.meta?.header || null);
 const hasHeaderMeta = computed(() => !!headerMeta.value);
-
-/** 右側按鈕點擊：支援 to 或 openParam（合併進 query） */
-function handleHeaderRight() {
-  const m = headerMeta.value;
-  if (!m) return;
-  if (m.right?.to) return router.push(m.right.to);
-  if (m.right?.openParam) {
-    const q = { ...route.query, ...m.right.openParam };
-    return router.replace({ query: q });
-  }
-}
 
 /* ──────────────────────────────────────────────
  * ⑤ 生命週期 / HMR 清理
@@ -133,7 +120,8 @@ if (import.meta.hot) {
  *  - scrollable: false        → 內容區不可捲動
  *  - statusBar: "secondary"   → 狀態列使用 bg-secondary
  *  - statusBar: "transparent" → 狀態列透明
- *  未宣告的頁面：可捲動、狀態列半透+模糊
+ *  - bottomColor              → App 裡 Home 指示條那一段的底色
+ *  未宣告的頁面：可捲動、狀態列半透+模糊、底色深灰
  * ────────────────────────────────────────────── */
 const shellMeta = computed(() => route.meta?.shell || {});
 
@@ -152,22 +140,34 @@ const statusBarBgClass = computed(() => {
   const statusBar = shellMeta.value.statusBar;
   if (statusBar === "transparent") return "bg-transparent";
   if (statusBar === "secondary") return "bg-secondary";
-  return "bg-[#29292DCC] backdrop-blur-lg";
+  return "bg-neutral-950/80 backdrop-blur-lg";
 });
+
+/** App 的狀態列與 Home 指示條後面那兩段底色，接續頁面的頂端與底端（native.css 使用） */
+const insetColors = computed(() => ({
+  "--inset-top-color": shellMeta.value.statusBar
+    ? "var(--color-secondary)"
+    : "var(--color-neutral-950)",
+  "--inset-bottom-color":
+    shellMeta.value.bottomColor ?? "var(--color-neutral-950)",
+}));
 </script>
 
 <template>
-  <!-- 外層容器：桌面置中，小螢幕滿版 -->
+  <!-- 外層容器：桌面置中，小螢幕滿版。視窗比手機外框矮時縮短外框，底部選單才不會跑到畫面外 -->
   <div
-    class="app-wrapper-parent h-dvh items-center justify-center sm:flex sm:py-8"
+    class="app-wrapper-parent h-dvh items-center-safe justify-center sm:flex sm:py-8"
   >
-    <div class="app-wrapper | relative h-full sm:h-[812px] sm:w-[375px]">
+    <div
+      class="app-wrapper | relative h-full sm:h-[clamp(640px,calc(100dvh-4rem),812px)] sm:w-93.75"
+      :style="insetColors"
+    >
       <div
         class="app-viewport | relative size-full bg-neutral-950 sm:overflow-hidden sm:rounded-[50px]"
       >
         <section
           ref="appContentRef"
-          class="app-content | relative size-full"
+          class="app-content | relative isolate size-full"
           :class="appContentScrollClass"
         >
           <!-- 狀態列（背景 class 由白名單切換） -->
@@ -177,16 +177,16 @@ const statusBarBgClass = computed(() => {
           >
             <div
               class="hidden grid-cols-3 items-center py-2.5 text-center sm:grid"
+              aria-hidden="true"
             >
               <span>{{ currentTime }}</span>
-              <img src="/dynamic-island.svg" alt="island" />
-              <img src="/status.svg" width="126" height="14" alt="status" />
+              <img src="/dynamic-island.svg" alt="" />
+              <img src="/status.svg" width="126" height="14" alt="" />
             </div>
             <LayoutHeaderBar
               v-if="hasHeaderMeta"
               :title="headerMeta.title"
               :back-to="headerMeta.backTo"
-              v-on="headerMeta.right ? { right: handleHeaderRight } : {}"
             />
           </header>
 
@@ -205,11 +205,6 @@ const statusBarBgClass = computed(() => {
 </template>
 
 <style scoped>
-/* 設定字型為思源黑體 */
-.app-viewport {
-  font-family: "Noto Sans TC", sans-serif;
-}
-
 @media (hover: none), (pointer: coarse) {
   .app-content {
     scrollbar-width: none;
