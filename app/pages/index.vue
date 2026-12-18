@@ -5,7 +5,11 @@ useSeoMeta({
 });
 
 definePageMeta({
-  shell: { scrollable: false, statusBar: "secondary" },
+  shell: {
+    scrollable: false,
+    statusBar: "secondary",
+    bottomColor: "#49B3DD",
+  },
 });
 
 const route = useRoute();
@@ -195,7 +199,7 @@ watch(showFeelingCalm, (open) => {
     />
     <!-- 漸層底色&導覽選單 -->
     <div
-      class="absolute bottom-0 left-1/2 z-10 w-full -translate-x-1/2 rounded-b-[50px] bg-linear-to-t from-[#49B3DD] from-40% to-[#49B3DD00] px-4 pt-2"
+      class="absolute bottom-0 left-1/2 z-10 w-full -translate-x-1/2 bg-linear-to-t from-[#49B3DD] from-40% to-[#49B3DD00] px-4 pt-2 sm:rounded-b-[50px]"
     >
       <!-- 下班儀式 -->
       <div

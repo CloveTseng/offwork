@@ -1,6 +1,10 @@
 <script setup>
 definePageMeta({
-  shell: { scrollable: false, statusBar: "transparent" },
+  shell: {
+    scrollable: false,
+    statusBar: "transparent",
+    bottomColor: "var(--color-secondary)",
+  },
 });
 
 /* ──────────────────────────────────────────────
@@ -252,7 +256,7 @@ onUnmounted(() => {
       ></div>
       <!-- 漸層色塊容器 -->
       <div
-        class="pointer-events-none absolute bottom-0 z-10 h-80 w-full bg-linear-to-t from-secondary from-50% to-secondary/0 sm:rounded-b-[50px]"
+        class="breathing-floor | pointer-events-none absolute bottom-0 z-10 h-80 w-full bg-linear-to-t from-secondary from-50% to-secondary/0 sm:rounded-b-[50px]"
       >
         <!-- 吸氣吐氣容器 -->
         <div
@@ -343,16 +347,17 @@ onUnmounted(() => {
    預設 0px；可在 template 的 :style 綁定自由調整。 */
 .reveal-mask {
   --hole: 120px;
+  --inset-shift: 0px; /* App 裡遮罩會延伸到安全區域，上下不等高時把洞口移回原位 */
   --dx: 0px;
   --dy: 0px;
 
   -webkit-mask-image: radial-gradient(
-    circle at calc(50% + var(--dx)) calc(50% + var(--dy)),
+    circle at calc(50% + var(--dx)) calc(50% + var(--dy) + var(--inset-shift)),
     transparent var(--hole),
     #000 calc(var(--hole) + 1px)
   );
   mask-image: radial-gradient(
-    circle at calc(50% + var(--dx)) calc(50% + var(--dy)),
+    circle at calc(50% + var(--dx)) calc(50% + var(--dy) + var(--inset-shift)),
     transparent var(--hole),
     #000 calc(var(--hole) + 1px)
   );

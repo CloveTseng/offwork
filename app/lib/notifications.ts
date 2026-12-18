@@ -22,8 +22,12 @@ export function planNotifications(
           ? "記下今天開始休息的時間。"
           : "留幾分鐘給自己，挑個喜歡的下班儀式。",
         extra: { screen: sleep ? "sleep" : "ceremony" },
+        // iOS 沒給 sound 就不會出聲；找不到這個檔名時兩個平台都會用系統預設音
+        sound: "default",
         isExactNotification: false,
         schedule: {
+          // 螢幕關著時也喚醒手機送出，時間仍由系統決定，不需要精準鬧鐘權限
+          allowWhileIdle: true,
           on: {
             weekday: weekday as Weekday,
             hour: (item.hour % 12) + (item.isMorning ? 0 : 12),

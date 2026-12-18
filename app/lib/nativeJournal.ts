@@ -9,6 +9,15 @@ const upsert = (entry: JournalEntry) => ({
     "INSERT OR REPLACE INTO journal_entries (id, day, kind, content) VALUES (?, ?, ?, ?)",
   values: [entry.id, entry.date, entry.kind, JSON.stringify(entry)],
 });
+/** 解析失敗或格式不對時回傳 null */
+function parseEntry(content: string) {
+  try {
+    const entry: unknown = JSON.parse(content);
+    return validEntry(entry) ? entry : null;
+  } catch {
+    return null;
+  }
+}
 const operation = (change: Change) =>
   typeof change === "string"
     ? {
@@ -60,11 +69,10 @@ export async function connectJournal(
   const rows = await db.query(
     "SELECT content FROM journal_entries ORDER BY seq DESC",
   );
-  const initial = (rows.values ?? []).map((row) => {
-    const entry: unknown = JSON.parse(row.content);
-    if (!validEntry(entry)) throw new Error("Invalid journal row");
-    return entry;
-  });
+  // 壞掉的單筆紀錄略過不顯示，資料列留在資料庫裡；為了一筆就擋住整個 App，其他紀錄也看不到
+  const initial = (rows.values ?? []).flatMap(
+    (row) => parseEntry(row.content) ?? [],
+  );
   const pending: Change[] = [];
   function checkpoint() {
     storage.save(pendingKey, pending.length ? JSON.stringify(pending) : null);

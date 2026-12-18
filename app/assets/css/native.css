@@ -1,3 +1,4 @@
+/* 只在 Android 與 iOS 的 App 裡生效（plugins/native.client.ts 會加上 .offwork-native） */
 html.offwork-native .app-wrapper,
 html.offwork-native .app-viewport {
   width: 100%;
@@ -9,22 +10,58 @@ html.offwork-native .app-viewport {
 .offwork-native .app-content > header > div:first-child {
   display: none;
 }
-.offwork-native .app-wrapper {
-  padding: env(safe-area-inset-top) env(safe-area-inset-right)
-    env(safe-area-inset-bottom) env(safe-area-inset-left);
-}
-.offwork-native .app-wrapper-parent {
-  padding: 0;
-  background: #29292d;
-}
 
-.offwork-native .home-indicator {
-  visibility: hidden;
+/* 內容避開狀態列與 Home 指示條，留出的兩段塗上和頁面頂端、底端相同的顏色 */
+.offwork-native {
+  --inset-top: env(safe-area-inset-top, 0px);
+  --inset-bottom: env(safe-area-inset-bottom, 0px);
+}
+.offwork-native .app-wrapper {
+  padding: var(--inset-top) env(safe-area-inset-right) var(--inset-bottom)
+    env(safe-area-inset-left);
+  background: linear-gradient(
+    var(--inset-top-color) 50%,
+    var(--inset-bottom-color) 50%
+  );
 }
 .offwork-native .app-wrapper-parent {
   height: 100vh;
   height: 100dvh;
+  padding: 0;
+  overflow: hidden;
+  background: #29292d;
 }
+.offwork-native .home-indicator {
+  visibility: hidden;
+}
+
+/* 彈出視窗的背板鋪滿整個螢幕，內容再各自避開上下兩段 */
+.offwork-native #app-overlay-root {
+  inset: calc(-1 * var(--inset-top)) calc(-1 * env(safe-area-inset-right))
+    calc(-1 * var(--inset-bottom)) calc(-1 * env(safe-area-inset-left));
+}
+.offwork-native .sheet {
+  max-height: calc(100% - var(--inset-top) - 8px);
+}
+.offwork-native .sheet.pb-10 {
+  padding-bottom: max(40px, calc(var(--inset-bottom) + 12px));
+}
+.offwork-native .sheet .home-indicator {
+  margin-bottom: max(8px, calc(var(--inset-bottom) - 20px));
+}
+
+/* 呼吸練習：圓圈與開場遮罩延伸到螢幕邊緣，才不會在狀態列下方被切平 */
+.offwork-native .app-content:has(.breathing-circle) {
+  overflow: visible;
+}
+.offwork-native .reveal-mask {
+  --inset-shift: calc((var(--inset-top) - var(--inset-bottom)) / 2);
+  inset: calc(-1 * var(--inset-top)) 0 calc(-1 * var(--inset-bottom));
+}
+.offwork-native .breathing-floor {
+  box-shadow: 0 100px 0 var(--color-secondary);
+}
+
 .offwork-native input,
 .offwork-native textarea {
   font-size: 16px;

@@ -90,6 +90,8 @@ test("依星期排程並轉換午夜、中午及下午", () => {
   ]);
   expect(new Set(plan.map((n) => n.id)).size).toBe(3);
   expect(plan.every((n) => n.isExactNotification === false)).toBe(true);
+  // iOS 沒有 sound 就不會出聲；Android 沒有 allowWhileIdle 就不會喚醒手機
+  expect(plan.every((n) => n.sound && n.schedule?.allowWhileIdle)).toBe(true);
 });
 test("拒絕權限時不排程，重新開啟再排程，關閉時清除", async () => {
   const api = {
@@ -186,5 +188,23 @@ test("editing one of 5000 journal entries writes only that row", async () => {
   expect(
     sql.prepare("SELECT count(*) AS n FROM journal_entries").get()?.n,
   ).toBe(5000);
+  sql.close();
+});
+
+test("壞掉的單筆紀錄略過不顯示，也不會被刪掉", async () => {
+  const { db, storage, sql } = setup();
+  const store = await connectStore(db, storage, vi.fn());
+  const open = () => connectJournal(db, storage, null, store.enqueue);
+  const journal = await open();
+  await journal.change(sample);
+  const insert = sql.prepare(
+    "INSERT INTO journal_entries (id, day, kind, content) VALUES (?, '', '', ?)",
+  );
+  insert.run("broken", "{");
+  insert.run("long", JSON.stringify({ ...sample, note: "a".repeat(301) }));
+  expect((await open()).initial).toEqual([sample]);
+  expect(
+    sql.prepare("SELECT count(*) AS n FROM journal_entries").get()?.n,
+  ).toBe(3);
   sql.close();
 });

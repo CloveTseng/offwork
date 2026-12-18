@@ -120,7 +120,8 @@ if (import.meta.hot) {
  *  - scrollable: false        → 內容區不可捲動
  *  - statusBar: "secondary"   → 狀態列使用 bg-secondary
  *  - statusBar: "transparent" → 狀態列透明
- *  未宣告的頁面：可捲動、狀態列半透+模糊
+ *  - bottomColor              → App 裡 Home 指示條那一段的底色
+ *  未宣告的頁面：可捲動、狀態列半透+模糊、底色深灰
  * ────────────────────────────────────────────── */
 const shellMeta = computed(() => route.meta?.shell || {});
 
@@ -141,6 +142,15 @@ const statusBarBgClass = computed(() => {
   if (statusBar === "secondary") return "bg-secondary";
   return "bg-neutral-950/80 backdrop-blur-lg";
 });
+
+/** App 的狀態列與 Home 指示條後面那兩段底色，接續頁面的頂端與底端（native.css 使用） */
+const insetColors = computed(() => ({
+  "--inset-top-color": shellMeta.value.statusBar
+    ? "var(--color-secondary)"
+    : "var(--color-neutral-950)",
+  "--inset-bottom-color":
+    shellMeta.value.bottomColor ?? "var(--color-neutral-950)",
+}));
 </script>
 
 <template>
@@ -148,7 +158,10 @@ const statusBarBgClass = computed(() => {
   <div
     class="app-wrapper-parent h-dvh items-center-safe justify-center sm:flex sm:py-8"
   >
-    <div class="app-wrapper | relative h-full sm:h-203 sm:w-93.75">
+    <div
+      class="app-wrapper | relative h-full sm:h-203 sm:w-93.75"
+      :style="insetColors"
+    >
       <div
         class="app-viewport | relative size-full bg-neutral-950 sm:overflow-hidden sm:rounded-[50px]"
       >

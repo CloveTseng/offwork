@@ -20,7 +20,7 @@ onUnmounted(() => window.removeEventListener("offwork:storage-error", warn));
     <div
       v-if="storageError"
       role="alert"
-      class="fixed inset-x-0 top-0 z-200 mx-auto max-w-sm bg-white p-3 text-sm text-neutral-950"
+      class="fixed inset-x-0 top-0 z-200 mx-auto max-w-sm bg-white p-3 pt-[max(12px,env(safe-area-inset-top))] text-sm text-neutral-950"
     >
       無法儲存資料，重新整理後可能會遺失這次的變更。<button
         class="ml-2 font-bold"
