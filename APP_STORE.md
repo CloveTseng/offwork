@@ -16,11 +16,11 @@
 
 記下今天的心情，標上原因，留幾句話給自己。隔天起床再補上入睡和起床時間，看看最近七天睡了多久、心情有什麼變化。
 
-你可以自己選擇哪幾天收到下班和睡眠提醒。免註冊，紀錄留在這台裝置上。換手機前請自行保留重要內容。
+你可以自己選擇哪幾天收到下班和睡眠提醒。免註冊，紀錄留在這台裝置上。換手機前先匯出備份，到新手機匯入就能接著記。
 
 ### 審查備註草稿
 
-No account is required. From Home, tap 記錄心情 to add a mood or 睡眠 to log sleep. Tap 下班儀式 to explore exercises. Microphone access is optional for the shouting timer. Sound levels are estimated on device. No recordings are saved or uploaded. To test local notifications, open 我的 → 通知, select today and a time a few minutes ahead, enable reminders, allow notifications and put the app in the background.
+No account is required. From Home, tap 記錄心情 to add a mood or 睡眠 to log sleep. Tap 下班儀式 to explore exercises. Microphone access is optional for the shouting timer. Sound levels are estimated on device. No recordings are saved or uploaded. To test local notifications, open 我的 → 通知, select today and a time a few minutes ahead, enable reminders, allow notifications and put the app in the background. To export, import or erase all data, open 我的 → 資料備份.
 
 ## 公開頁面與聯絡方式
 
@@ -42,8 +42,9 @@ xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'generic/plat
 npm run ios:open
 ```
 
-- [ ] 確認 Swift Package Manager 可解析 SQLite、App、Local Notifications 和 Keep Awake。在 Signing & Capabilities 選 Team，確認能註冊沿用的 `dev.clovetseng.offwork`。若需更名，先核對 Android 識別碼，分開設定 iOS 的 Bundle ID，並與 App Store Connect 核對。確認版本 1.0.0，每次重新上傳都要遞增 build。
+- [ ] 確認 Swift Package Manager 可解析 SQLite、App、Local Notifications、Keep Awake、Filesystem 和 Share。在 Signing & Capabilities 選 Team，確認能註冊沿用的 `dev.clovetseng.offwork`。若需更名，先核對 Android 識別碼，分開設定 iOS 的 Bundle ID，並與 App Store Connect 核對。確認版本 1.0.0，每次重新上傳都要遞增 build。
 - [ ] 用小螢幕和有動態島的 iPhone 測試頂端、底部、鍵盤與深色啟動畫面。開飛航模式冷啟動，新增、編輯、刪除心情和跨夜睡眠，強制關閉後重開確認資料。測試冥想切背景、拒絕麥克風、收音中離開頁面。把自動鎖定設成 30 秒，確認呼吸和冥想途中螢幕不會關掉，並在靜音模式下確認冥想提示音有沒有出來。
+- [ ] 在「我的 → 資料備份」匯出，存到「檔案」App，清除全部資料後再匯入，確認紀錄、目標和提醒都回來。換一支沒允許過通知的手機匯入開啟中的提醒，確認會先詢問通知權限。
 - [ ] 實測拒絕通知、改時間、取消、跨時區和鎖定畫面提醒，確認提醒有聲音。完全關閉 App 後點通知，確認下班與睡眠各自開到正確頁面。
 - [ ] Archive 後產生 Privacy Report，核對主程式及各 SDK 的隱私清單、必要 API 理由與實際網路流量。依[資料收集定義](https://developer.apple.com/app-store/app-privacy-details/)填答，另查客服信件處理方式。SQLite 未啟用資料庫加密，仍須核對 SQLCipher 是否連結，依[出口合規說明](https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance/)判定是否需文件。
 - [ ] 確認名稱、圖像、字型和音效的發行權，填寫年齡分級、版權、定價和地區。用正式版本依[截圖規格](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)重拍首頁、心情、睡眠、呼吸、冥想和我的，使用示範資料。
