@@ -14,6 +14,8 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- 狀態列與導覽列後面會露出這個顏色；沒設定的話，手機用淺色主題時是白底配白色圖示 -->
+        <item name="android:windowBackground">@color/offwork_dark</item>
     </style>
 
 

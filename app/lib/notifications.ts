@@ -26,7 +26,9 @@ export function planNotifications(
         sound: "default",
         isExactNotification: false,
         schedule: {
-          // 螢幕關著時也喚醒手機送出，時間仍由系統決定，不需要精準鬧鐘權限
+          // Android 螢幕關著時也喚醒手機送出，時間仍由系統決定，不需要精準鬧鐘權限。
+          // 外掛 8.3.1 只有每次重新排程後的第一次會喚醒；之後每週重複的那幾次，
+          // 要等使用者開過 App 才會再喚醒（上游已在 main 修正，等 8.x 版）
           allowWhileIdle: true,
           on: {
             weekday: weekday as Weekday,

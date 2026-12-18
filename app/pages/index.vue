@@ -186,7 +186,7 @@ watch(showFeelingCalm, (open) => {
       爆發指數 {{ burstIndexOf(todaySummary) }}％
     </p>
     <!-- 火山君（會隨著爆發指數來換）。矮螢幕限制高度，火焰才不會蓋到爆發指數：
-         圖片上方約 14% 是透明的，所以除以 0.858 -->
+         圖片上方約 14% 是透明的，所以除以 0.858；桌面外框多一條 56px 的狀態列 -->
     <img
       v-if="isLoaded"
       :src="
@@ -195,11 +195,11 @@ watch(showFeelingCalm, (open) => {
           : '/images/home/red-volcano.webp'
       "
       :alt="isRelieved ? '綠色火山君' : '紅色火山君'"
-      class="pointer-events-none absolute bottom-10 left-1/2 z-0 max-h-[calc((100%-240px)/0.858)] w-full max-w-91.5 -translate-x-1/2 object-contain object-bottom"
+      class="pointer-events-none absolute bottom-10 left-1/2 z-0 max-h-[calc((100%-240px)/0.858)] w-full max-w-91.5 -translate-x-1/2 object-contain object-bottom sm:max-h-[calc((100%-296px)/0.858)]"
     />
     <!-- 漸層底色&導覽選單 -->
     <div
-      class="absolute bottom-0 left-1/2 z-10 w-full -translate-x-1/2 bg-linear-to-t from-[#49B3DD] from-40% to-[#49B3DD00] px-4 pt-2 sm:rounded-b-[50px]"
+      class="absolute bottom-0 left-1/2 z-10 w-full -translate-x-1/2 bg-linear-to-t from-[#49B3DD] from-40% to-[#49B3DD00] px-4 pt-2"
     >
       <!-- 下班儀式 -->
       <div

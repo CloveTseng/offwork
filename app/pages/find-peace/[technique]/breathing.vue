@@ -24,8 +24,8 @@ if (!technique) {
 }
 
 useSeoMeta({
-  title: `${technique.name}呼吸中 | 健康生活 OFFWORK APP`,
-  ogTitle: `${technique.name}呼吸中 | 健康生活 OFFWORK APP`,
+  title: `${technique.name}練習中 | 健康生活 OFFWORK APP`,
+  ogTitle: `${technique.name}練習中 | 健康生活 OFFWORK APP`,
 });
 
 /* ──────────────────────────────────────────────
@@ -221,7 +221,7 @@ onUnmounted(() => {
     @click.self="toggleControls"
   >
     <h1
-      class="pointer-events-none relative z-10 mb-6 py-2.5 text-center text-xl font-bold text-white transition"
+      class="pointer-events-none relative z-10 mb-6 py-2.5 text-center text-xl font-bold text-neutral-900 transition"
       :class="showControls ? 'opacity-100' : 'opacity-0'"
     >
       {{ technique.name }}
@@ -237,13 +237,14 @@ onUnmounted(() => {
       {{ isRunning || isPaused ? phaseLabel : "" }}
     </p>
     <main>
-      <!-- 呼吸火山君。矮螢幕限制高度，雲圈才不會碰到倒數時間：圖片上方約 18% 是透明的 -->
+      <!-- 呼吸火山君。矮螢幕限制高度，雲圈才不會碰到倒數時間：圖片上方約 18% 是透明的；
+           桌面外框多一條 56px 的狀態列 -->
       <img
         src="/images/find-peace/calm-breathe/breathing-green-volcano.webp"
         width="1125"
         height="1710"
         alt="呼吸綠色火山君"
-        class="breathing-volcano | pointer-events-none absolute bottom-25.5 left-1/2 z-10 max-h-[calc((100%-227px)/0.82)] w-full max-w-97.75 -translate-x-1/2 object-contain object-bottom"
+        class="breathing-volcano | pointer-events-none absolute bottom-25.5 left-1/2 z-10 max-h-[calc((100%-227px)/0.82)] w-full max-w-97.75 -translate-x-1/2 object-contain object-bottom sm:max-h-[calc((100%-283px)/0.82)]"
         :class="{ 'is-full': isLungsFull }"
       />
       <!-- 背景呼吸圓圈 -->
@@ -256,7 +257,7 @@ onUnmounted(() => {
       ></div>
       <!-- 漸層色塊容器 -->
       <div
-        class="breathing-floor | pointer-events-none absolute bottom-0 z-10 h-80 w-full bg-linear-to-t from-secondary from-50% to-secondary/0 sm:rounded-b-[50px]"
+        class="breathing-floor | pointer-events-none absolute bottom-0 z-10 h-80 w-full bg-linear-to-t from-secondary from-50% to-secondary/0"
       >
         <!-- 吸氣吐氣容器 -->
         <div
@@ -270,7 +271,7 @@ onUnmounted(() => {
               :class="{ 'is-full': isLungsFull }"
             ></div>
           </div>
-          <p class="text-h4 font-bold text-white" aria-hidden="true">
+          <p class="text-h4 font-bold text-neutral-900" aria-hidden="true">
             <Transition name="breath-label" mode="out-in">
               <span :key="isPaused ? 'paused' : phaseIndex">
                 {{ phaseLabel }}
@@ -278,7 +279,7 @@ onUnmounted(() => {
                      放在同一個過渡元素內，換階段時文字與秒數才會一起切換 -->
                 <span
                   v-if="technique.showPhaseSeconds && !isPaused"
-                  class="ml-1 inline-block min-w-[1ch] text-white/70 tabular-nums"
+                  class="ml-1 inline-block min-w-[1ch] text-neutral-900/70 tabular-nums"
                 >
                   {{ phaseRemainingSec }}
                 </span>

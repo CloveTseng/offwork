@@ -154,12 +154,12 @@ const insetColors = computed(() => ({
 </script>
 
 <template>
-  <!-- 外層容器：桌面置中，小螢幕滿版 -->
+  <!-- 外層容器：桌面置中，小螢幕滿版。視窗比手機外框矮時縮短外框，底部選單才不會跑到畫面外 -->
   <div
     class="app-wrapper-parent h-dvh items-center-safe justify-center sm:flex sm:py-8"
   >
     <div
-      class="app-wrapper | relative h-full sm:h-203 sm:w-93.75"
+      class="app-wrapper | relative h-full sm:h-[clamp(640px,calc(100dvh-4rem),812px)] sm:w-93.75"
       :style="insetColors"
     >
       <div
@@ -167,7 +167,7 @@ const insetColors = computed(() => ({
       >
         <section
           ref="appContentRef"
-          class="app-content | relative size-full"
+          class="app-content | relative isolate size-full"
           :class="appContentScrollClass"
         >
           <!-- 狀態列（背景 class 由白名單切換） -->

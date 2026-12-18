@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
 
 test("寫到一半關掉編輯面板，草稿還在；按取消才清掉", async ({ page }) => {
   await page.goto("/mood");
@@ -75,11 +75,53 @@ test("四個分頁的底部選單在同一個高度", async ({ page }) => {
   expect(new Set(tops).size, tops.join()).toBe(1);
 });
 
-test("視窗太矮時，手機外框的上緣仍在畫面內", async ({ page }) => {
+test("沒有改過的草稿不留，離開頁面再回來新增會用當下的時間", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-12-16T10:00:00+08:00") });
+  await page.goto("/");
+  await page.getByRole("link", { name: "心情", exact: true }).click();
+  const add = page.getByRole("button", { name: "＋ 新增心情紀錄" });
+  await add.click();
+  const time = page.locator('input[type="time"]');
+  await expect(time).toHaveValue("10:00");
+  await page.goBack();
+  await expect(page).toHaveURL("/");
+  await page.clock.setSystemTime(new Date("2026-12-16T13:00:00+08:00"));
+  await page.getByRole("link", { name: "心情", exact: true }).click();
+  await add.click();
+  await expect(time).toHaveValue("13:00");
+});
+
+test("視窗太矮時，手機外框和裡面的按鈕都在畫面內", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 650 });
   await page.goto("/mood");
+  const bottomOf = async (locator: Locator) => {
+    const box = (await locator.boundingBox())!;
+    return box.y + box.height;
+  };
   const frame = await page.locator(".app-viewport").boundingBox();
   expect(frame!.y).toBeGreaterThanOrEqual(0);
+  expect(
+    await bottomOf(page.getByRole("navigation", { name: "主要頁面" })),
+  ).toBeLessThanOrEqual(650);
+  await page.goto("/my/target/sleep");
+  await page.getByRole("button", { name: /睡眠時長/ }).click();
+  const confirm = page.getByRole("button", { name: "確定" });
+  await expect.poll(() => bottomOf(confirm)).toBeLessThanOrEqual(650);
+});
+
+test("開著視窗時仍然看得到、關得掉儲存失敗的警告", async ({ page }) => {
+  await page.goto("/?openCeremony=true");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event("offwork:storage-error")),
+  );
+  const warning = page.getByText(/無法儲存資料/);
+  await expect(warning).toBeVisible();
+  await page.getByRole("button", { name: "關閉", exact: true }).click();
+  await expect(warning).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toBeVisible();
 });
 
 test("不存在的網址顯示中文說明，可以回首頁", async ({ page }) => {

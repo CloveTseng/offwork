@@ -137,7 +137,7 @@ onBeforeUnmount(() => {
         width="320"
         height="512"
         alt="大吼中紅色火山君"
-        class="pointer-events-none absolute bottom-26 left-1/2 z-0 w-full max-w-93.75 -translate-x-1/2"
+        class="pointer-events-none absolute bottom-26 left-1/2 z-0 max-h-[calc(100%-160px)] w-full max-w-93.75 -translate-x-1/2 object-contain object-bottom sm:max-h-[calc(100%-212px)]"
       />
     </picture>
     <!-- 音量計、停止按鈕 -->
@@ -181,7 +181,7 @@ onBeforeUnmount(() => {
       width="1125"
       height="1710"
       alt="準備大吼紅色火山君"
-      class="pointer-events-none absolute bottom-26 left-1/2 z-0 w-full max-w-93.75 -translate-x-1/2"
+      class="pointer-events-none absolute bottom-26 left-1/2 z-0 max-h-[calc(100%-160px)] w-full max-w-93.75 -translate-x-1/2 object-contain object-bottom sm:max-h-[calc(100%-212px)]"
     />
     <!-- 靜態音量圖片、開始按鈕 -->
     <div

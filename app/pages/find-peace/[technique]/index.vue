@@ -43,16 +43,16 @@ function selectMinutes(minutes) {
       <img
         src="/icons/white-left-arrow.svg"
         alt="返回"
-        class="h-10 w-12 py-2 pr-2 pl-4"
+        class="h-10 w-12 py-2 pr-2 pl-4 brightness-0"
       />
     </NuxtLink>
-    <!-- 呼吸火山君 -->
+    <!-- 呼吸火山君。矮螢幕限制高度，頭上的雲圈才不會被切掉：圖片上方約 18% 是透明的 -->
     <img
       src="/images/find-peace/calm-breathe/breathing-green-volcano.webp"
       width="1125"
       height="1710"
       alt="呼吸綠色火山君"
-      class="pointer-events-none absolute bottom-65 left-1/2 z-0 w-full max-w-86 -translate-x-1/2 sm:bottom-71"
+      class="pointer-events-none absolute bottom-65 left-1/2 z-0 max-h-[calc((100%-276px)/0.82)] w-full max-w-86 -translate-x-1/2 object-contain object-bottom sm:bottom-71 sm:max-h-[calc((100%-356px)/0.82)]"
     />
     <!-- 漸層裝飾色塊 -->
     <div

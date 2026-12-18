@@ -11,7 +11,7 @@ const latest = computed(() => items.value[0]);
 const open = ref(false),
   confirm = ref(false);
 // 寫到一半不小心關掉面板或離開頁面時留著草稿，再打開同一筆就能接著寫。
-// 按「取消」或儲存才清掉；沒有改過的也不留，下次新增才會用當下的時間
+// 按「取消」或儲存才清掉；沒有改過的草稿會重新產生（見 openDraft），才會用當下的時間
 interface Draft {
   key: string;
   item: JournalEntry;
@@ -21,10 +21,6 @@ interface Draft {
   bedtime: number | null;
 }
 const draft = useState<Draft | null>("journalDraft:" + props.kind, () => null);
-watch(open, (isOpen) => {
-  if (!isOpen && draft.value?.original === JSON.stringify(draft.value?.item))
-    draft.value = null;
-});
 const deleteId = ref("");
 const { bedtime, setBedtime } = useBedtime();
 const bedtimeError = ref("");
@@ -66,7 +62,10 @@ function openDraft(
     bedtime = null,
   }: Partial<Draft> & Pick<Draft, "item">,
 ) {
-  if (draft.value?.key !== key)
+  const kept = draft.value;
+  const isWritten =
+    kept?.key === key && kept.original !== JSON.stringify(kept.item);
+  if (!isWritten)
     draft.value = {
       key,
       item: { ...item, tags: [...item.tags] },
