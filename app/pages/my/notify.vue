@@ -178,10 +178,10 @@ useSeoMeta({
     </section>
 
     <div class="sticky inset-x-0 bottom-2 mt-auto">
-      <div class="mx-auto mb-[6px] size-[52px] p-[2.36px]">
+      <div class="mx-auto mb-1.5 size-13 p-[2.36px]">
         <!-- 新增通知 -->
         <button
-          class="flex h-full w-full items-center justify-center rounded-[100px] bg-primary"
+          class="flex h-full w-full items-center justify-center rounded-full bg-primary"
           :disabled="!ready"
           @click="createNotify"
         >
@@ -194,7 +194,7 @@ useSeoMeta({
           />
         </button>
       </div>
-      <LayoutBottomBar class="mt-[27px]" />
+      <LayoutBottomBar class="mt-6.75" />
       <!-- 時間設定bar -->
       <LayoutBottomSheet
         handleMarginBottom="mb-10"
@@ -203,22 +203,22 @@ useSeoMeta({
         :backdrop-fade="0.6"
       >
         <div
-          class="relative mx-auto flex max-h-[213.5px] min-h-[213.5px] max-w-[198.5px] justify-between px-5 py-[18px]"
+          class="relative mx-auto flex max-h-[213.5px] min-h-[213.5px] max-w-[198.5px] justify-between px-5 py-4.5"
         >
           <!-- 中間選中區塊 -->
           <div
-            class="pointer-events-none absolute left-0 right-0 top-1/2 z-20 h-[35px] -translate-y-1/2 rounded-[7px] bg-[#78788014]"
+            class="pointer-events-none absolute top-1/2 right-0 left-0 z-20 h-8.75 -translate-y-1/2 rounded-[7px] bg-[#78788014]"
           ></div>
           <!-- 時間區塊 -->
-          <div class="gradient-background rotate-x-50 flex w-full text-md">
+          <div class="gradient-background flex w-full text-md">
             <!-- ${tempHour - value + 1 > 0 ? 'origin-bottom' : 'origin-top'} -->
             <CommonInfiniteScroll
               :item-height="35"
               :item-counts="12"
               scroll-name="hourScroll"
               :default-value="tempHour"
-              scrollStyle="text-[#B2B2B2] mr-[40px] font-normal"
-              item-style="min-h-[35px] text-end"
+              scrollStyle="text-[#B2B2B2] mr-10 font-normal"
+              item-style="min-h-8.75 text-end"
               :is-number-format="false"
               zero-label="12"
               :is-rotate="true"
@@ -229,14 +229,14 @@ useSeoMeta({
               :item-counts="60"
               scroll-name="minScroll"
               :default-value="tempMin"
-              scrollStyle="text-[#B2B2B2] mr-[32px] font-normal"
-              item-style="min-h-[35px]"
+              scrollStyle="text-[#B2B2B2] mr-8 font-normal"
+              item-style="min-h-8.75"
               :is-rotate="true"
               @change-value="tempMin = $event"
             />
             <ul
               ref="isMorningRef"
-              class="scrollbar-hide flex snap-y flex-col gap-1 overflow-scroll py-[72px] text-[#B2B2B2]"
+              class="scrollbar-hide flex snap-y flex-col gap-1 overflow-scroll py-18 text-[#B2B2B2]"
               @scroll="handleIsMorningScroll"
             >
               <li
@@ -252,15 +252,15 @@ useSeoMeta({
             </ul>
           </div>
         </div>
-        <div class="mt-5 flex w-full gap-[10px]">
+        <div class="mt-5 flex w-full gap-2.5">
           <button
-            class="w-full rounded-[100px] bg-[#F1F1F1] px-6 py-3 font-bold"
+            class="w-full rounded-full bg-[#F1F1F1] px-6 py-3 font-bold"
             @click="cancelHandler"
           >
             取消
           </button>
           <button
-            class="w-full rounded-[100px] bg-primary px-6 py-3 font-bold"
+            class="w-full rounded-full bg-primary px-6 py-3 font-bold"
             @click="submitHandler"
           >
             確定
@@ -275,7 +275,7 @@ useSeoMeta({
     :show="notifyModal"
     @update:show="(show) => !show && closeNotifyModal()"
   >
-    <div class="min-w-[343px] rounded-2xl bg-neutral-950 px-4 py-5">
+    <div class="min-w-85.75 rounded-2xl bg-neutral-950 px-4 py-5">
       <div class="mb-3">
         <h2 class="mb-2 text-center text-md font-medium text-white">
           要啟用這筆提醒嗎？
@@ -291,13 +291,13 @@ useSeoMeta({
       <div class="mb-3 flex flex-col text-md font-bold text-neutral-950">
         <button
           @click="() => switchNotify(true)"
-          class="mb-2 w-full rounded-[100px] bg-primary px-6 py-3"
+          class="mb-2 w-full rounded-full bg-primary px-6 py-3"
         >
           啟用
         </button>
         <button
           @click="() => switchNotify(false)"
-          class="mb-2 w-full rounded-[100px] bg-white px-6 py-3"
+          class="mb-2 w-full rounded-full bg-white px-6 py-3"
         >
           現在不要
         </button>

@@ -91,7 +91,7 @@ onMounted(() => {
 watch(() => [props.level, props.totalSegments], drawProgressBar);
 </script>
 <template>
-  <div class="py-4.5 h-[60px] w-[98px]">
+  <div class="h-15 w-24.5">
     <canvas
       ref="progressBarCanvas"
       :width="CANVAS_WIDTH"

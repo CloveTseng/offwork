@@ -81,13 +81,13 @@ const handleDayClick = (day) => {
   <div class="size-auto bg-[#242426] p-4">
     <div class="flex items-center justify-between">
       <div class="flex items-center py-1">
-        <p class="text-nowrap text-[17px] font-semibold text-white">
+        <p class="text-[17px] font-semibold text-nowrap text-white">
           {{ title }}
         </p>
         <img
           src="/icons/analyze/green-next.svg"
           alt="green-next-button"
-          class="ms-1 h-[20px] p-1"
+          class="ms-1 h-5 p-1"
           loading="lazy"
         />
       </div>
@@ -117,16 +117,16 @@ const handleDayClick = (day) => {
         </button>
       </div>
     </div>
-    <div class="flex grid-cols-7 gap-x-[15px]">
+    <div class="flex grid-cols-7 gap-x-3.75">
       <div
         v-for="day in weeklyData"
         :key="day"
-        class="text-center font-semibold leading-snug text-[#EBEBF58C]"
+        class="text-center leading-snug font-semibold text-[#EBEBF58C]"
       >
         {{ day }}
       </div>
     </div>
-    <div class="grid grid-cols-7 gap-x-[1px] gap-y-2">
+    <div class="grid grid-cols-7 gap-x-px gap-y-2">
       <div
         v-for="(day, index) in days"
         :key="index"

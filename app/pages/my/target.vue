@@ -16,7 +16,7 @@ useSeoMeta({
   <main class="flex h-full flex-col">
     <!-- 功能列 -->
     <section
-      class="sticky flex items-center justify-between bg-[#29292DCC] px-4 py-3 backdrop-blur sm:top-[56px]"
+      class="sticky flex items-center justify-between bg-neutral-950/80 px-4 py-3 backdrop-blur-sm framed:top-14"
     >
       <NuxtLink to="/my">
         <img
@@ -42,12 +42,12 @@ useSeoMeta({
         class="mb-5 flex items-center justify-between font-bold text-white"
       >
         <h2 class="text-lg">{{ currentPage == "breath" ? "呼吸" : "睡眠" }}</h2>
-        <NuxtLink to="/my/notify" class="py-[9px] text-md font-bold"
+        <NuxtLink to="/my/notify" class="py-2.25 text-md font-bold"
           >通知設定</NuxtLink
         >
       </section>
       <!-- feedback box -->
-      <section class="flex gap-2 pb-[2px]">
+      <section class="flex gap-2 pb-0.5">
         <div class="size-20 shrink-0">
           <img
             src="/images/home/normal-circle.webp"
@@ -70,7 +70,7 @@ useSeoMeta({
             viewBox="0 0 17 16"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            class="absolute -left-4 top-[18px] h-[25px] w-5"
+            class="absolute top-4.5 -left-4 h-6.25 w-5"
           >
             <path
               d="M1.93107 9.81568C0.382573 9.10046 0.382572 6.89954 1.93107 6.18432L13.9114 0.650855C15.2367 0.0387299 16.75 1.00671 16.75 2.46654L16.75 13.5335C16.75 14.9933 15.2367 15.9613 13.9114 15.3491L1.93107 9.81568Z"

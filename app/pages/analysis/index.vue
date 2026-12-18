@@ -68,10 +68,10 @@ const dataCard = computed(() => [
 ]);
 </script>
 <template>
-  <div class="sticky top-0 z-50 sm:top-[56px]">
+  <div class="sticky top-0 z-50 framed:top-14">
     <!-- 功能列 -->
     <section
-      class="flex items-center justify-between bg-[#29292DCC] px-4 py-[10px] backdrop-blur-lg"
+      class="flex items-center justify-between bg-neutral-950/80 px-4 py-2.5 backdrop-blur-lg"
     >
       <NuxtLink to="/analyze">
         <img
@@ -132,7 +132,7 @@ const dataCard = computed(() => [
       <CardAnalyzeCard title="大吼關鍵字" charts="bubble" />
       <!-- nav -->
       <div class="sticky inset-x-0 bottom-2">
-        <LayoutBottomBar class="mb-2 mt-[27px]" />
+        <LayoutBottomBar class="mt-6.75 mb-2" />
       </div>
       <!-- bottomSheet -->
       <LayoutBottomSheet

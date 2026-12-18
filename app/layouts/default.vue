@@ -152,7 +152,7 @@ const statusBarBgClass = computed(() => {
   const statusBar = shellMeta.value.statusBar;
   if (statusBar === "transparent") return "bg-transparent";
   if (statusBar === "secondary") return "bg-secondary";
-  return "bg-[#29292DCC] backdrop-blur-lg";
+  return "bg-neutral-950/80 backdrop-blur-lg";
 });
 </script>
 
@@ -161,7 +161,7 @@ const statusBarBgClass = computed(() => {
   <div
     class="app-wrapper-parent h-dvh items-center justify-center sm:flex sm:py-8"
   >
-    <div class="app-wrapper | relative h-full sm:h-[812px] sm:w-[375px]">
+    <div class="app-wrapper | relative h-full sm:h-203 sm:w-93.75">
       <div
         class="app-viewport | relative size-full bg-neutral-950 sm:overflow-hidden sm:rounded-[50px]"
       >

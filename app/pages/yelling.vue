@@ -107,7 +107,7 @@ onBeforeUnmount(() => {
     <NuxtLink
       v-if="!isYelling"
       :to="{ path: '/', query: { openCeremony: 'true' } }"
-      class="absolute left-0 top-1/2 block -translate-y-1/2 py-2 pl-4 pr-2"
+      class="absolute top-1/2 left-0 block -translate-y-1/2 py-2 pr-2 pl-4"
     >
       <img
         src="/icons/white-left-arrow.svg"
@@ -125,13 +125,13 @@ onBeforeUnmount(() => {
       width="320"
       height="512"
       alt="大吼中紅色火山君"
-      class="pointer-events-none absolute bottom-[104px] left-1/2 z-0 w-full max-w-[375px] -translate-x-1/2"
+      class="pointer-events-none absolute bottom-26 left-1/2 z-0 w-full max-w-93.75 -translate-x-1/2"
     />
     <!-- 音量 Lottie、停止按鈕 -->
     <div
-      class="absolute bottom-0 left-1/2 z-10 flex w-full -translate-x-1/2 flex-col items-center bg-gradient-to-t from-neutral-950 from-40% to-[#29292D00] pt-8"
+      class="absolute bottom-0 left-1/2 z-10 flex w-full -translate-x-1/2 flex-col items-center bg-linear-to-t from-neutral-950 from-40% to-neutral-950/0 pt-8"
     >
-      <div class="mb-8 max-w-[259px]">
+      <div class="mb-8 max-w-64.75">
         <!-- 拿不到麥克風（沒有裝置、沒開權限、瀏覽器不支援）時播放原本的音量動畫；
              其餘情況顯示即時音量計，等待授權期間直條全暗，與開始前的畫面一致 -->
         <LazyLottie v-if="micStatus === 'unavailable'" name="yelling/volume" />
@@ -145,7 +145,7 @@ onBeforeUnmount(() => {
         }}
       </p>
       <!-- 停止按鈕 -->
-      <div class="mb-10 rounded-full border-[11px] border-[#C0C7DC33]">
+      <div class="mb-10 rounded-full border-11 border-[#C0C7DC33]">
         <NuxtLink
           :to="{ path: '/', query: { openFeelingBetter: 'true' } }"
           class="block rounded-full bg-neutral-950 p-6"
@@ -159,7 +159,7 @@ onBeforeUnmount(() => {
           />
         </NuxtLink>
       </div>
-      <LayoutBottomBar class="mb-2 mt-[27px]" />
+      <LayoutBottomBar class="mt-6.75 mb-2" />
     </div>
   </main>
   <!-- 準備大吼 -->
@@ -169,11 +169,11 @@ onBeforeUnmount(() => {
       width="1125"
       height="1710"
       alt="準備大吼紅色火山君"
-      class="pointer-events-none absolute bottom-[104px] left-1/2 z-0 w-full max-w-[375px] -translate-x-1/2"
+      class="pointer-events-none absolute bottom-26 left-1/2 z-0 w-full max-w-93.75 -translate-x-1/2"
     />
     <!-- 靜態音量圖片、開始按鈕 -->
     <div
-      class="absolute bottom-0 left-1/2 z-10 flex w-full -translate-x-1/2 flex-col items-center bg-gradient-to-t from-neutral-950 from-50% to-[#29292D00] pt-8"
+      class="absolute bottom-0 left-1/2 z-10 flex w-full -translate-x-1/2 flex-col items-center bg-linear-to-t from-neutral-950 from-50% to-neutral-950/0 pt-8"
     >
       <img
         src="/images/yelling/volume.webp"
@@ -183,7 +183,7 @@ onBeforeUnmount(() => {
         class="mb-8"
       />
       <!-- 開始按鈕 -->
-      <div class="mb-10 rounded-full border-[11px] border-[#C0C7DC33]">
+      <div class="mb-10 rounded-full border-11 border-[#C0C7DC33]">
         <button
           type="button"
           class="rounded-full bg-white p-6"
@@ -198,7 +198,7 @@ onBeforeUnmount(() => {
           />
         </button>
       </div>
-      <LayoutBottomBar class="mb-2 mt-[27px]" />
+      <LayoutBottomBar class="mt-6.75 mb-2" />
     </div>
   </main>
 </template>

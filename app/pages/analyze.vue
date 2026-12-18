@@ -191,7 +191,7 @@ const analyzeData = computed(() => {
       <!-- nav -->
       <div class="sticky inset-x-0 bottom-2">
         <LayoutNavBar />
-        <LayoutBottomBar class="mb-2 mt-[27px]" />
+        <LayoutBottomBar class="mt-6.75 mb-2" />
       </div>
     </main>
   </ClientOnly>

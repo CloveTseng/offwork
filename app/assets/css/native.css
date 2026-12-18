@@ -17,9 +17,6 @@ html.offwork-native .app-viewport {
   padding: 0;
   background: #29292d;
 }
-.offwork-native .app-content .sm\:top-\[56px\] {
-  top: 0;
-}
 
 .offwork-native .home-indicator {
   visibility: hidden;

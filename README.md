@@ -3,7 +3,7 @@
 ![OFFWORK](public/ogImage.webp)
 [![Nuxt.js](https://img.shields.io/badge/Nuxt.js-4.7.1-00DC82?logo=nuxt&logoColor=white)](https://nuxt.com/)
 [![Vue.js](https://img.shields.io/badge/Vue.js-3.5.47-4FC08D?logo=vuedotjs&logoColor=white)](https://vuejs.org/)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4.19-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.3.5-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![GSAP](https://img.shields.io/badge/GSAP-3.15.1-0AE448?logo=gsap&logoColor=white)](https://gsap.com/)
 [![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)](https://vercel.com/)
 

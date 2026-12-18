@@ -92,7 +92,7 @@ const chartData = computed(() => {
 </script>
 <template>
   <div
-    class="border-gradient gradient-card-border rounded-[32px] bg-neutral-900 px-6 py-5"
+    class="border-gradient gradient-card-border rounded-4xl bg-neutral-900 px-6 py-5"
   >
     <p class="text-xl font-bold text-white">大吼時段</p>
     <div v-if="!chartData" class="py-2 text-xs text-neutral-300">
@@ -112,7 +112,7 @@ const chartData = computed(() => {
         class="flex items-center gap-1"
       >
         <span
-          class="block h-[12px] w-[12px] rounded-sm"
+          class="block h-3 w-3 rounded-xs"
           :style="{ backgroundColor: color }"
         ></span
         ><span class="font-xxs text-[11px] text-neutral-300"

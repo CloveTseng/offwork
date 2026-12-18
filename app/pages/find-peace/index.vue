@@ -25,17 +25,17 @@ definePageMeta({
         <li v-for="technique in BREATHING_TECHNIQUES" :key="technique.id">
           <NuxtLink
             :to="`/find-peace/${technique.id}`"
-            class="gradient-card-border rounded-[32px]"
+            class="gradient-card-border rounded-4xl"
           >
             <article
-              class="flex items-center gap-5 rounded-[32px] bg-neutral-900 p-5"
+              class="flex items-center gap-5 rounded-4xl bg-neutral-900 p-5"
             >
               <img
                 :src="technique.image"
                 :alt="technique.name"
                 width="360"
                 height="301"
-                class="w-[120px]"
+                class="w-30"
               />
               <div>
                 <h2 class="mb-1 text-md font-bold text-white">
@@ -50,7 +50,7 @@ definePageMeta({
         </li>
       </ul>
     </nav>
-    <div class="sticky bottom-0 mt-auto pb-2 pt-[27px]">
+    <div class="sticky bottom-0 mt-auto pt-6.75 pb-2">
       <LayoutBottomBar />
     </div>
   </main>

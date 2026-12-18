@@ -68,7 +68,7 @@ const view = useTemplateRef("view");
         >
           <img
             :src="m.image"
-            class="size-[68px] shrink-0 rounded-full object-contain"
+            class="size-17 shrink-0 rounded-full object-contain"
             alt=""
           />
           <span

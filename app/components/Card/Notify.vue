@@ -82,11 +82,9 @@ const switchType = (type) => {
 };
 </script>
 <template>
-  <div class="gradient-card-border rounded-[32px] bg-neutral-900 pb-6 pt-5">
+  <div class="gradient-card-border rounded-4xl bg-neutral-900 pt-5 pb-6">
     <div class="px-6">
-      <div
-        class="flex min-h-[44px] items-center justify-between overflow-hidden"
-      >
+      <div class="flex min-h-11 items-center justify-between overflow-hidden">
         <button
           :class="`flex items-center gap-1 text-sm font-bold text-neutral-100 ${isOpenDetail ? '' : '-translate-x-6'} transition-transform duration-300`"
           @click="isOpen = true"
@@ -99,7 +97,7 @@ const switchType = (type) => {
               alt="編輯" /></span
           >{{ notify.type }}
         </button>
-        <button class="z-10 py-[10px]" @click="openDetail">
+        <button class="z-10 py-2.5" @click="openDetail">
           <img
             src="/icons/my/arrow-down-s-line.svg"
             width="24"
@@ -118,7 +116,7 @@ const switchType = (type) => {
             <h2 class="text-h5 font-medium">
               {{ timeText }}
             </h2>
-            <span class="mb-[3px] block h-fit text-xs font-normal">{{
+            <span class="mb-0.75 block h-fit text-xs font-normal">{{
               `${notify.isMorning ? "上午" : "下午"}`
             }}</span>
           </button>
@@ -142,17 +140,17 @@ const switchType = (type) => {
               }
             }
           "
-          :class="`h-8 w-14 rounded-[100px] ${notify.isNotify ? 'bg-alert-success' : 'bg-neutral-500'} relative z-10 p-[2px] transition-all duration-300 ease-in-out`"
+          :class="`h-8 w-14 rounded-full ${notify.isNotify ? 'bg-alert-success' : 'bg-neutral-500'} relative z-10 p-0.5 transition-all duration-300 ease-in-out`"
         >
           <span
-            :class="`block size-7 rounded-[100px] bg-white ${notify.isNotify ? 'translate-x-6 shadow-[0px_3px_1px_0px_#0000000F,0px_3px_8px_0px_#00000026,0px_0px_0px_1px_#0000000A]' : ''} transition-all duration-300 ease-in-out`"
+            :class="`block size-7 rounded-full bg-white ${notify.isNotify ? 'translate-x-6 shadow-[0px_3px_1px_0px_#0000000F,0px_3px_8px_0px_#00000026,0px_0px_0px_1px_#0000000A]' : ''} transition-all duration-300 ease-in-out`"
           ></span>
         </button>
       </div>
     </div>
 
     <div
-      :class="`${isOpenDetail ? 'pointer-events-auto z-50 -translate-y-0 opacity-100' : 'pointer-events-none -mb-[120px] -translate-y-6 opacity-0'} mt-6 px-4 transition-all duration-300`"
+      :class="`${isOpenDetail ? 'pointer-events-auto z-50 translate-y-0 opacity-100' : 'pointer-events-none -mb-30 -translate-y-6 opacity-0'} mt-6 px-4 transition-all duration-300`"
     >
       <div class="mb-2 flex items-center justify-between gap-[0.5px]">
         <div
@@ -161,7 +159,7 @@ const switchType = (type) => {
           :key="`${notify.id}-${item.value}`"
         >
           <label
-            :class="`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 cursor-pointer ${notify.days.includes(item.value) ? 'text-primary' : 'text-neutral-300'}`"
+            :class="`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 cursor-pointer ${notify.days.includes(item.value) ? 'text-primary' : 'text-neutral-300'}`"
             :for="`${notify.id}-${item.value}`"
             >{{ item.chinese }}</label
           >

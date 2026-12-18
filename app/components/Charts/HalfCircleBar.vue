@@ -80,7 +80,7 @@ onUnmounted(() => {
 </script>
 <template>
   <div class="relative z-0 my-5 flex flex-col items-center">
-    <svg viewBox="0 0 100 60" class="z-0 h-[142px] w-[250px]">
+    <svg viewBox="0 0 100 60" class="z-0 h-35.5 w-62.5">
       <path
         :d="pathD"
         fill="transparent"

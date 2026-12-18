@@ -15,11 +15,11 @@ const { isInBottomSheet } = toRefs(props);
 <template>
   <!-- 底部橫杠 -->
   <div
-    class="mx-auto h-[5px] rounded-full"
+    class="mx-auto h-1.25 rounded-full"
     :class="
       isInBottomSheet
         ? 'w-20 bg-neutral-850'
-        : 'home-indicator w-[134px] bg-neutral'
+        : 'home-indicator w-33.5 bg-neutral'
     "
   ></div>
 </template>

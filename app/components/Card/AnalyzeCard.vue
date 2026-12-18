@@ -44,7 +44,7 @@ watch(
   <NuxtLink
     :to="url || '#'"
     :class="{ 'pointer-events-none': !url || url === '#' }"
-    class="border-gradient gradient-card-border block min-w-[136px] rounded-[32px] bg-neutral-900 px-6 py-5 active:bg-neutral-1000"
+    class="border-gradient gradient-card-border block min-w-34 rounded-4xl bg-neutral-900 px-6 py-5 active:bg-neutral-1000"
   >
     <div>
       <div class="mb-3 flex items-center justify-between">
@@ -54,16 +54,16 @@ watch(
           </p>
           <div v-if="isUpStandard != undefined" class="ms-4 flex items-center">
             <div
-              :class="`me-1 ${isUpStandard ? 'bg-alert-success' : 'bg-accent'} size-[10px] rounded-full`"
+              :class="`me-1 ${isUpStandard ? 'bg-alert-success' : 'bg-accent'} size-2.5 rounded-full`"
             ></div>
             <p
-              :class="`text-sm font-bold leading-[1.6] ${isUpStandard ? 'text-alert-success' : 'text-accent'} `"
+              :class="`text-sm leading-[1.6] font-bold ${isUpStandard ? 'text-alert-success' : 'text-accent'} `"
             >
               {{ isUpStandard ? "尚可" : "過多" }}
             </p>
           </div>
         </div>
-        <div v-if="url && url !== '#'" class="self-center px-2 py-[6px]">
+        <div v-if="url && url !== '#'" class="self-center px-2 py-1.5">
           <img
             src="/icons/white-right-arrow.svg"
             width="8"

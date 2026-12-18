@@ -89,7 +89,7 @@ onMounted(() => {
         <code>?openDemoBottomSheet=true</code> → 這裡自動打開。 關閉時會自動從
         URL 移除該參數。
       </p>
-      <LayoutBottomBar class="mb-2 mt-[27px]" />
+      <LayoutBottomBar class="mt-6.75 mb-2" />
     </LayoutBottomSheet>
   </main>
 </template>

@@ -186,11 +186,11 @@ watch(showFeelingCalm, (open) => {
           : '/images/home/red-volcano.webp'
       "
       :alt="isRelieved ? '綠色火山君' : '紅色火山君'"
-      class="pointer-events-none absolute bottom-10 left-1/2 z-0 w-full max-w-[366px] -translate-x-1/2"
+      class="pointer-events-none absolute bottom-10 left-1/2 z-0 w-full max-w-91.5 -translate-x-1/2"
     />
     <!-- 漸層底色&導覽選單 -->
     <div
-      class="absolute bottom-0 left-1/2 z-10 w-full -translate-x-1/2 rounded-b-[50px] bg-gradient-to-t from-[#49B3DD] from-40% to-[#49B3DD00] px-4 pt-2"
+      class="absolute bottom-0 left-1/2 z-10 w-full -translate-x-1/2 rounded-b-[50px] bg-linear-to-t from-[#49B3DD] from-40% to-[#49B3DD00] px-4 pt-2"
     >
       <!-- 下班儀式 -->
       <div
@@ -198,7 +198,7 @@ watch(showFeelingCalm, (open) => {
       >
         <div class="flex flex-col gap-2">
           <NuxtLink
-            class="rounded-full bg-[#33333980] p-5 shadow-button backdrop-blur"
+            class="rounded-full bg-neutral-900/50 p-5 shadow-button backdrop-blur-sm"
             to="/mood"
             ><img
               src="/icons/home/mood.svg"
@@ -211,7 +211,7 @@ watch(showFeelingCalm, (open) => {
         <div class="flex flex-col gap-2">
           <button
             type="button"
-            class="rounded-full bg-[#33333980] p-5 shadow-button backdrop-blur"
+            class="rounded-full bg-neutral-900/50 p-5 shadow-button backdrop-blur-sm"
             @click="showCeremonyNav = true"
           >
             <img
@@ -225,7 +225,7 @@ watch(showFeelingCalm, (open) => {
         </div>
         <div class="flex flex-col gap-2">
           <NuxtLink
-            class="rounded-full bg-[#33333980] p-5 shadow-button backdrop-blur"
+            class="rounded-full bg-neutral-900/50 p-5 shadow-button backdrop-blur-sm"
             to="/sleep"
             ><img src="/icons/home/sleep.svg" width="29" height="28" alt="睡眠"
           /></NuxtLink>
@@ -234,7 +234,7 @@ watch(showFeelingCalm, (open) => {
       </div>
       <!-- 切換頁面 -->
       <LayoutNavBar />
-      <LayoutBottomBar class="mb-2 mt-[27px]" />
+      <LayoutBottomBar class="mt-6.75 mb-2" />
     </div>
   </main>
   <CeremonySheet v-model="showCeremonyNav" />
@@ -265,7 +265,7 @@ watch(showFeelingCalm, (open) => {
           <img
             src="/icons/timer.svg"
             alt="你釋放了 icon"
-            class="size-[52px] rounded-full bg-neutral-900 p-3"
+            class="size-13 rounded-full bg-neutral-900 p-3"
           />
           <div>
             <h4 class="mb-0.5 text-sm text-neutral-300">你釋放了</h4>
@@ -288,7 +288,7 @@ watch(showFeelingCalm, (open) => {
           <img
             src="/icons/voice.svg"
             alt="估算最高音量 icon"
-            class="size-[52px] rounded-full bg-neutral-900 p-3"
+            class="size-13 rounded-full bg-neutral-900 p-3"
           />
           <div>
             <h4 class="mb-0.5 text-sm text-neutral-300">估算最高音量</h4>
@@ -316,7 +316,7 @@ watch(showFeelingCalm, (open) => {
         前往分析
       </NuxtLink>
     </div>
-    <LayoutBottomBar class="mb-2 mt-[27px]" />
+    <LayoutBottomBar class="mt-6.75 mb-2" />
   </LayoutBottomSheet>
   <!-- 平靜點了嗎？ -->
   <LayoutBottomSheet
@@ -342,7 +342,7 @@ watch(showFeelingCalm, (open) => {
       <img
         src="/icons/timer.svg"
         alt="你呼吸了 icon"
-        class="size-[52px] rounded-full bg-neutral-900 p-3"
+        class="size-13 rounded-full bg-neutral-900 p-3"
       />
       <div>
         <h4 class="mb-0.5 text-sm text-neutral-300">你呼吸了</h4>
@@ -375,6 +375,6 @@ watch(showFeelingCalm, (open) => {
         前往分析
       </NuxtLink>
     </div>
-    <LayoutBottomBar class="mb-2 mt-[27px]" />
+    <LayoutBottomBar class="mt-6.75 mb-2" />
   </LayoutBottomSheet>
 </template>

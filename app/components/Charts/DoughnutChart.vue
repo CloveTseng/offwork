@@ -1,5 +1,5 @@
 <template>
-  <div class="relative h-[60px] w-[60px]">
+  <div class="relative h-15 w-15">
     <canvas ref="canvasRef" class="absolute inset-0"></canvas>
   </div>
 </template>

@@ -137,8 +137,8 @@ defineExpose({ open, close, sheetRef, backdropRef, handleRef });
     <Teleport to="#app-overlay-root">
       <!-- 外層鋪滿 app-wrapper；關閉時預設就不吃事件 -->
       <div
-        class="pointer-events-none absolute inset-0"
-        :class="{ 'pointer-events-auto': modelValue }"
+        class="absolute inset-0"
+        :class="modelValue ? 'pointer-events-auto' : 'pointer-events-none'"
       >
         <!-- Backdrop -->
         <transition name="backdrop" appear>
@@ -156,9 +156,9 @@ defineExpose({ open, close, sheetRef, backdropRef, handleRef });
           <nav
             v-if="modelValue"
             ref="sheetRef"
-            class="absolute inset-x-0 bottom-0 z-50 max-h-[96%] overflow-y-auto overscroll-contain rounded-t-[32px] bg-neutral-950"
+            class="absolute inset-x-0 bottom-0 z-50 max-h-[96%] overflow-y-auto overscroll-contain rounded-t-4xl bg-neutral-950"
             style="will-change: transform"
-            :class="hasBottomBar ? 'px-6 pt-5' : 'px-6 pb-10 pt-5'"
+            :class="hasBottomBar ? 'px-6 pt-5' : 'px-6 pt-5 pb-10'"
             role="dialog"
             aria-modal="true"
           >

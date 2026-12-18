@@ -80,7 +80,7 @@ const {
       </p>
       <p
         aria-live="polite"
-        class="mx-auto min-h-14 max-w-[280px] text-lg text-neutral-100"
+        class="mx-auto min-h-14 max-w-70 text-lg text-neutral-100"
       >
         {{
           state === "done"

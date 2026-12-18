@@ -43,7 +43,7 @@ function selectMinutes(minutes) {
       <img
         src="/icons/white-left-arrow.svg"
         alt="返回箭頭"
-        class="h-10 w-12 py-2 pl-4 pr-2"
+        class="h-10 w-12 py-2 pr-2 pl-4"
       />
     </NuxtLink>
     <!-- 呼吸火山君 -->
@@ -52,15 +52,15 @@ function selectMinutes(minutes) {
       width="1125"
       height="1710"
       alt="呼吸綠色火山君"
-      class="pointer-events-none absolute bottom-[260px] left-1/2 z-0 w-full max-w-[344px] -translate-x-1/2 sm:bottom-[284px]"
+      class="pointer-events-none absolute bottom-65 left-1/2 z-0 w-full max-w-86 -translate-x-1/2 sm:bottom-71"
     />
     <!-- 漸層裝飾色塊 -->
     <div
-      class="absolute bottom-[255px] left-0 z-10 h-[200px] w-full bg-gradient-to-t from-secondary to-[#5AB3D200] sm:bottom-[279px]"
+      class="absolute bottom-63.75 left-0 z-10 h-50 w-full bg-linear-to-t from-secondary to-secondary/0 sm:bottom-69.75"
     ></div>
     <!-- 呼吸法介紹&時間設定 -->
     <div
-      class="absolute bottom-0 left-1/2 z-20 w-full -translate-x-1/2 rounded-t-[32px] bg-neutral-950 px-8 pt-8 sm:rounded-b-[50px]"
+      class="absolute bottom-0 left-1/2 z-20 w-full -translate-x-1/2 rounded-t-4xl bg-neutral-950 px-8 pt-8 sm:rounded-b-[50px]"
     >
       <div class="mb-5">
         <h1 class="mb-2 text-h5 font-bold text-white">{{ technique.name }}</h1>
@@ -101,7 +101,7 @@ function selectMinutes(minutes) {
         />
         開始
       </NuxtLink>
-      <LayoutBottomBar class="mb-2 mt-[27px]" />
+      <LayoutBottomBar class="mt-6.75 mb-2" />
     </div>
   </section>
   <!-- 時間設定 Bottom Sheet -->

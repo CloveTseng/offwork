@@ -106,10 +106,10 @@ onUnmounted(() => {
       <!-- 如果使用 fixed 會黏到整個頁面，套用手機框框時會飛走，所以要用 sticky -->
       <!-- 使用 sticky 會佔據實際大小所以用負值 margin 讓他不佔空間 -->
       <!-- 使用 opacity 讓出現有效果感覺，不像使用 hidden 和 block -->
-      <!-- sm:top-[56px] 是防止 sticky 時會黏到手機上邊時間電量那邊 -->
+      <!-- framed:top-14 是防止 sticky 時會黏到手機上邊時間電量那邊 -->
 
       <section
-        :class="`${isIntersecting ? 'pointer-events-none opacity-0' : 'opacity-100'} sticky inset-x-0 top-0 z-50 -mb-[48px] flex min-h-[48px] items-center justify-between bg-neutral-950 transition-all duration-150 ease-linear sm:top-[56px]`"
+        :class="`${isIntersecting ? 'pointer-events-none opacity-0' : 'opacity-100'} sticky inset-x-0 top-0 z-50 -mb-12 flex min-h-12 items-center justify-between bg-neutral-950 transition-all duration-150 ease-linear framed:top-14`"
       >
         <div class="size-6 py-2 pr-2"></div>
         <p class="text-xl font-bold">我的</p>
@@ -127,7 +127,7 @@ onUnmounted(() => {
       <section :class="`mb-3 flex items-center bg-neutral-950 py-4`">
         <div ref="nav" :class="`flex items-center`">
           <div class="me-3">
-            <div class="size-[72px] rounded-full border border-primary p-1">
+            <div class="size-18 rounded-full border border-primary p-1">
               <div class="h-full w-full overflow-hidden rounded-full">
                 <img
                   src="/images/home/normal-circle.webp"
@@ -140,9 +140,7 @@ onUnmounted(() => {
           </div>
           <div class="">
             <h2 class="mb-2 text-lg font-bold">火山君</h2>
-            <p class="text-xs leading-[1rem] text-neutral-300">
-              紀錄保存在這台裝置
-            </p>
+            <p class="text-xs leading-4 text-neutral-300">紀錄保存在這台裝置</p>
           </div>
         </div>
 
@@ -182,7 +180,7 @@ onUnmounted(() => {
 
       <section
         v-if="haveData"
-        class="mb-3 rounded-3xl bg-neutral-900 px-6 pb-7 pt-4"
+        class="mb-3 rounded-3xl bg-neutral-900 px-6 pt-4 pb-7"
       >
         <div class="mb-1 flex items-center py-[9.5px]">
           <h2 class="text-lg font-bold">今天做了什麼？</h2>
@@ -209,11 +207,11 @@ onUnmounted(() => {
       </section>
       <button
         v-else
-        class="gradient-card-border relative mb-3 min-h-[112px] w-full overflow-hidden rounded-3xl bg-neutral px-6 py-[25.5px] text-start"
+        class="gradient-card-border relative mb-3 min-h-28 w-full overflow-hidden rounded-3xl bg-neutral px-6 py-[25.5px] text-start"
         :disabled="!ready"
         @click="showCeremonyNav = true"
       >
-        <div class="max-w-[207px]">
+        <div class="max-w-51.75">
           <h1 class="mb-1 text-lg font-bold text-alert-success">
             開始下班儀式
           </h1>
@@ -221,13 +219,12 @@ onUnmounted(() => {
             電腦要關機才不會當機，大腦也要下班才不會炸裂。
           </p>
         </div>
-        <div class="absolute -right-[39.49px] -top-5 z-10 w-[182.49px]">
+        <div class="absolute -top-5 right-[-39.49px] z-10 w-[182.49px]">
           <img
             src="/images/home/green-volcano.webp"
             width="1125"
             height="1710"
             alt="火山君"
-            class="mask-alpha"
           />
         </div>
       </button>
@@ -310,7 +307,7 @@ onUnmounted(() => {
       <!-- nav -->
       <div class="sticky inset-x-0 bottom-2">
         <LayoutNavBar />
-        <LayoutBottomBar class="mb-2 mt-[27px]" />
+        <LayoutBottomBar class="mt-6.75 mb-2" />
         <CeremonySheet v-model="showCeremonyNav" />
       </div>
     </div>

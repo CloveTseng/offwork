@@ -67,7 +67,7 @@ useSeoMeta({
   </section>
   <!-- 時間設定bar -->
   <div class="sticky inset-x-0 bottom-2 mt-auto">
-    <LayoutBottomBar class="mt-[27px]" v-if="!isOpen" />
+    <LayoutBottomBar class="mt-6.75" v-if="!isOpen" />
     <LayoutBottomSheet
       handleMarginBottom="mb-5"
       v-model="isOpen"
@@ -75,11 +75,11 @@ useSeoMeta({
       :backdrop-fade="0.6"
     >
       <div
-        class="relative mx-auto flex max-h-[200px] max-w-[185px] justify-between pb-[14px] pl-4 pr-4"
+        class="relative mx-auto flex max-h-50 max-w-46.25 justify-between pr-4 pb-3.5 pl-4"
       >
         <!-- 中間選中區塊 -->
         <div
-          class="pointer-events-none absolute left-0 right-0 top-[calc(50%-7px)] z-20 h-[35px] -translate-y-1/2 rounded-3xl bg-[#78788014]"
+          class="pointer-events-none absolute top-[calc(50%-7px)] right-0 left-0 z-20 h-8.75 -translate-y-1/2 rounded-3xl bg-[#78788014]"
         ></div>
         <!-- 時間區塊 -->
         <div class="gradient-background flex w-full justify-between text-md">
@@ -89,7 +89,7 @@ useSeoMeta({
             scroll-name="hourScroll"
             :default-value="currentHour"
             scrollStyle="text-[#B2B2B2]"
-            item-style="min-h-[38px]"
+            item-style="min-h-9.5"
             @change-value="
               (newValue) => {
                 tempHour = newValue;
@@ -103,7 +103,7 @@ useSeoMeta({
             scroll-name="hourScroll"
             :default-value="currentMin"
             scrollStyle="text-[#B2B2B2]"
-            item-style="min-h-[38px]"
+            item-style="min-h-9.5"
             @change-value="
               (newValue) => {
                 tempMin = newValue;
@@ -113,15 +113,15 @@ useSeoMeta({
           <p class="self-center text-h5 font-medium text-primary">分</p>
         </div>
       </div>
-      <div class="mt-5 flex w-full gap-[10px]">
+      <div class="mt-5 flex w-full gap-2.5">
         <button
-          class="w-full rounded-[100px] bg-[#F1F1F1] px-6 py-3 font-bold"
+          class="w-full rounded-full bg-[#F1F1F1] px-6 py-3 font-bold"
           @click="cancleHandler"
         >
           取消
         </button>
         <button
-          class="w-full rounded-[100px] bg-primary px-6 py-3 font-bold"
+          class="w-full rounded-full bg-primary px-6 py-3 font-bold"
           @click="submitHandler"
         >
           確定

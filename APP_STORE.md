@@ -33,7 +33,7 @@ No account is required. From Home, tap 記錄心情 to add a mood or 睡眠 to l
 
 ## 在 Mac 上接手
 
-目前以 iPhone 直向、iOS 15 以上為目標。先依 [Capacitor 8 環境說明](https://capacitorjs.com/docs/v8/ios) 和 [Apple 提交要求](https://developer.apple.com/news/upcoming-requirements/) 確認工具版本，使用 Xcode 26 與 iOS 26 SDK 或更新版本。
+目前以 iPhone 直向、iOS 16.4 以上為目標（Tailwind CSS 4 需要 Safari 16.4 以上）。先依 [Capacitor 8 環境說明](https://capacitorjs.com/docs/v8/ios) 和 [Apple 提交要求](https://developer.apple.com/news/upcoming-requirements/) 確認工具版本，使用 Xcode 26 與 iOS 26 SDK 或更新版本。
 
 ```sh
 npm ci

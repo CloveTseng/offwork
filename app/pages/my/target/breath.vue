@@ -44,7 +44,7 @@ useSeoMeta({
   </section>
   <!-- 時間設定bar -->
   <div class="sticky inset-x-0 bottom-2 mt-auto">
-    <LayoutBottomBar class="mt-[27px]" v-if="!isOpen" />
+    <LayoutBottomBar class="mt-6.75" v-if="!isOpen" />
     <LayoutBottomSheet
       handleMarginBottom="mb-5"
       v-model="isOpen"

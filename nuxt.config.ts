@@ -1,3 +1,4 @@
+import tailwindcss from "@tailwindcss/vite";
 import { BREATHING_TECHNIQUES } from "./app/utils/breathing";
 
 // 社群分享圖必須是絕對網址；換網域時設定環境變數 NUXT_PUBLIC_SITE_URL 即可
@@ -22,19 +23,9 @@ export default defineNuxtConfig({
   features: {
     inlineStyles: false,
   },
-  modules: ["@nuxt/fonts", "@nuxtjs/tailwindcss", "nuxt-lottie"],
-  tailwindcss: {
-    cssPath: "~/assets/css/tailwind.css",
-  },
-  // Nuxt 4.6 起以 ESM 規則解析 PostCSS 外掛，@nuxtjs/tailwindcss 自動加入的
-  // 目錄形式 `tailwindcss/nesting` 無法被載入（會被略過並出現 NUXT_B7027 警告），
-  // 因此關閉該項，改用明確的檔案路徑載入同一個外掛（需排在 tailwindcss 之前）
-  postcss: {
-    plugins: {
-      "tailwindcss/nesting": false,
-      "tailwindcss/nesting/index.js": {},
-    },
-  },
+  modules: ["@nuxt/fonts", "nuxt-lottie"],
+  // Tailwind 4：設計變數寫在 app/assets/css/tailwind.css 的 @theme，不再需要 tailwind.config.ts
+  vite: { plugins: [tailwindcss()] },
   app: {
     head: {
       viewport: "width=device-width, initial-scale=1, viewport-fit=cover",
@@ -85,5 +76,9 @@ export default defineNuxtConfig({
     ],
   },
 
-  css: ["~/assets/css/global.css", "~/assets/css/native.css"],
+  css: [
+    "~/assets/css/tailwind.css",
+    "~/assets/css/global.css",
+    "~/assets/css/native.css",
+  ],
 });

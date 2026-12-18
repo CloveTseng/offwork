@@ -83,11 +83,11 @@ const highest = computed(() =>
   <main class="space-y-4 px-4 pb-3 text-white">
     <JournalDate v-model="selectedDate" :today="today" />
     <section
-      class="gradient-card-border relative overflow-hidden rounded-[32px] p-5"
+      class="gradient-card-border relative overflow-hidden rounded-4xl p-5"
       :class="
         sleep
-          ? 'bg-gradient-to-br from-secondary-800 to-secondary-950'
-          : 'bg-gradient-to-br from-neutral to-neutral-900'
+          ? 'bg-linear-to-br from-secondary-800 to-secondary-950'
+          : 'bg-linear-to-br from-neutral to-neutral-900'
       "
     >
       <img
@@ -97,7 +97,7 @@ const highest = computed(() =>
             : '/images/home/normal-circle.webp'
         "
         alt=""
-        class="absolute right-4 top-5 size-[82px] rounded-full"
+        class="absolute top-5 right-4 size-20.5 rounded-full"
       />
       <div class="pr-20">
         <p class="text-sm text-white/80">
@@ -280,7 +280,7 @@ const highest = computed(() =>
       </div>
       <p
         v-if="r.note"
-        class="mt-3 whitespace-pre-wrap break-words text-sm text-neutral-100"
+        class="mt-3 text-sm wrap-break-word whitespace-pre-wrap text-neutral-100"
       >
         {{ r.note }}
       </p>
@@ -296,7 +296,7 @@ const highest = computed(() =>
         ><button class="py-2 text-primary" @click="edit(r)">編輯</button>
       </div>
     </article>
-    <div class="sticky bottom-0 bg-neutral-950 pb-2 pt-2">
+    <div class="sticky bottom-0 bg-neutral-950 pt-2 pb-2">
       <LayoutNavBar /><LayoutBottomBar class="mt-5" />
     </div>
     <LayoutBottomSheet v-model="open" has-bottom-bar

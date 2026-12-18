@@ -9,7 +9,7 @@ const props = defineProps({
 <template>
   <section class="grid grid-cols-2 gap-2">
     <div
-      class="border-gradient gradient-card-border rounded-[32px] bg-neutral-900 px-6 py-5"
+      class="border-gradient gradient-card-border rounded-4xl bg-neutral-900 px-6 py-5"
       v-for="data in dataCard"
       :key="data.id"
     >

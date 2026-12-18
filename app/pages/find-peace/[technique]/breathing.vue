@@ -132,7 +132,7 @@ onUnmounted(() => {
   >
     <button
       type="button"
-      class="absolute left-0 top-1/2 block -translate-y-1/2 py-2 pl-4 pr-2"
+      class="absolute top-1/2 left-0 block -translate-y-1/2 py-2 pr-2 pl-4"
     >
       <img
         src="/icons/white-left-arrow.svg"
@@ -153,7 +153,7 @@ onUnmounted(() => {
   <!-- 標題（永遠在洞口下方 20px） -->
   <h3
     v-if="showReveal"
-    class="reveal-title pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 text-center text-h4 font-bold text-white transition-transform duration-1000 ease-[cubic-bezier(0.6,0,0.4,1)]"
+    class="reveal-title pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 text-center text-h4 font-bold text-white transition-transform duration-1000 ease-breath"
     :class="{ 'reveal-slide': expandMask }"
     :style="{ '--dx': revealOffsetX, '--dy': revealOffsetY }"
   >
@@ -162,7 +162,7 @@ onUnmounted(() => {
   <!-- 倒數數字（永遠在 h3 下方 20px） -->
   <p
     v-if="showReveal"
-    class="reveal-count pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 text-center text-h1 font-bold text-alert-success transition-transform duration-1000 ease-[cubic-bezier(0.6,0,0.4,1)]"
+    class="reveal-count pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 text-center text-h1 font-bold text-alert-success transition-transform duration-1000 ease-breath"
     :class="{ 'reveal-slide': expandMask }"
     :style="{ '--dx': revealOffsetX, '--dy': revealOffsetY }"
   >
@@ -170,7 +170,7 @@ onUnmounted(() => {
   </p>
   <!-- 呼吸中內容（--breath-duration：目前階段的動畫秒數，由子元素的 transition 讀取） -->
   <section
-    class="content-origin h-full transform-gpu bg-secondary transition-transform duration-500 ease-[cubic-bezier(0.6,0,0.4,1)] sm:-mt-14 sm:pt-14"
+    class="content-origin h-full transform-gpu bg-secondary transition-transform duration-500 ease-breath sm:-mt-14 sm:pt-14"
     :class="[
       expandMask ? 'scale-100' : 'scale-[0.7]',
       { 'is-still': !isRunning },
@@ -183,8 +183,8 @@ onUnmounted(() => {
     @click.self="isGroupHover = !isGroupHover"
   >
     <h1
-      class="pointer-events-none relative z-10 mb-6 py-2.5 text-center text-xl font-bold text-white opacity-0 transition"
-      :class="{ 'opacity-100': isGroupHover }"
+      class="pointer-events-none relative z-10 mb-6 py-2.5 text-center text-xl font-bold text-white transition"
+      :class="isGroupHover ? 'opacity-100' : 'opacity-0'"
     >
       {{ technique.name }}
     </h1>
@@ -201,25 +201,25 @@ onUnmounted(() => {
         width="1125"
         height="1710"
         alt="呼吸綠色火山君"
-        class="breathing-volcano | pointer-events-none absolute bottom-[102px] left-1/2 z-10 w-full max-w-[391px] -translate-x-1/2"
+        class="breathing-volcano | pointer-events-none absolute bottom-25.5 left-1/2 z-10 w-full max-w-97.75 -translate-x-1/2"
         :class="{ 'is-full': isLungsFull }"
       />
       <!-- 背景呼吸圓圈 -->
       <div
-        class="breathing-circle | pointer-events-none absolute bottom-[290px] left-1/2 z-0 rounded-full bg-secondary-300"
+        class="breathing-circle | pointer-events-none absolute bottom-72.5 left-1/2 z-0 rounded-full bg-secondary-300"
         :class="[
-          expandMask ? 'size-[231px]' : 'size-0',
+          expandMask ? 'size-57.75' : 'size-0',
           { 'is-full': isLungsFull },
         ]"
       ></div>
       <!-- 漸層色塊容器 -->
       <div
-        class="pointer-events-none absolute bottom-0 z-10 h-[320px] w-full bg-gradient-to-t from-secondary from-50% to-[#5AB3D200] sm:rounded-b-[50px]"
+        class="pointer-events-none absolute bottom-0 z-10 h-80 w-full bg-linear-to-t from-secondary from-50% to-secondary/0 sm:rounded-b-[50px]"
       >
         <!-- 吸氣吐氣容器 -->
         <div
-          class="pointer-events-none absolute left-1/2 top-[131px] w-full max-w-[200px] -translate-x-1/2 text-center transition-all duration-300"
-          :class="{ 'top-[46px]': isGroupHover && expandMask }"
+          class="pointer-events-none absolute left-1/2 w-full max-w-50 -translate-x-1/2 text-center transition-all duration-300"
+          :class="isGroupHover && expandMask ? 'top-11.5' : 'top-32.75'"
         >
           <!-- 吸氣吐氣 -->
           <div class="mb-6 h-6 rounded-full bg-white/20">
@@ -236,7 +236,7 @@ onUnmounted(() => {
                      放在同一個過渡元素內，換階段時文字與秒數才會一起切換 -->
                 <span
                   v-if="technique.showPhaseSeconds"
-                  class="ml-1 inline-block min-w-[1ch] tabular-nums text-white/70"
+                  class="ml-1 inline-block min-w-[1ch] text-white/70 tabular-nums"
                 >
                   {{ phaseRemainingSec }}
                 </span>
@@ -246,10 +246,12 @@ onUnmounted(() => {
         </div>
         <!-- 暫停、停止容器 -->
         <div
-          class="pointer-events-none absolute top-40 flex w-full items-center justify-center gap-8 opacity-0 transition duration-300"
-          :class="{
-            'pointer-events-auto opacity-100': isGroupHover && expandMask,
-          }"
+          class="absolute top-40 flex w-full items-center justify-center gap-8 transition duration-300"
+          :class="
+            isGroupHover && expandMask
+              ? 'pointer-events-auto opacity-100'
+              : 'pointer-events-none opacity-0'
+          "
         >
           <img
             src="/icons/find-peace/calm-breathe/music.svg"
@@ -258,7 +260,7 @@ onUnmounted(() => {
             alt="音樂開關"
           />
           <!-- 暫停按鈕 -->
-          <div class="rounded-full border-[11px] border-[#C0C7DC33]">
+          <div class="rounded-full border-11 border-[#C0C7DC33]">
             <button
               type="button"
               class="rounded-full bg-white p-6"
@@ -286,7 +288,7 @@ onUnmounted(() => {
           </NuxtLink>
         </div>
         <LayoutBottomBar
-          class="absolute bottom-0 left-1/2 mb-2 mt-[27px] -translate-x-1/2"
+          class="absolute bottom-0 left-1/2 mt-6.75 mb-2 -translate-x-1/2"
         />
       </div>
     </main>
@@ -349,7 +351,9 @@ onUnmounted(() => {
 
 /* 文字的滑出動畫（保留你原來的 transform 視覺效果） */
 .reveal-slide {
-  transform: translate(-50%, 550px); /* 僅作離場位移，不影響定位邏輯 */
+  /* 用 translate 而不是 transform：Tailwind 4 的 -translate-x-1/2 也是 translate 屬性，
+     寫成 transform 兩者會疊加，文字會往左偏半個身位 */
+  translate: -50% 550px; /* 僅作離場位移，不影響定位邏輯 */
 }
 
 /* ===== 呼吸動畫 =====
