@@ -104,13 +104,17 @@ export const DEFAULT_BREATHING_MINUTES = 3;
 // 存在 localStorage，只能在瀏覽器端（onMounted 之後）讀寫。
 const TARGET_MINUTES_STORAGE_KEY = "breathingTargetMinutes";
 
+export function parseBreathingMinutes(saved: unknown) {
+  return BREATHING_MINUTE_OPTIONS.find((minutes) => minutes === saved) ?? null;
+}
+
 // 瀏覽器封鎖儲存空間（例如某些隱私模式）時 localStorage 會丟例外，
 // 這時退回預設值、不儲存，功能照常運作。
 export function readBreathingTargetMinutes() {
-  const saved = Number(deviceStore.read(TARGET_MINUTES_STORAGE_KEY));
-  return BREATHING_MINUTE_OPTIONS.includes(saved)
-    ? saved
-    : DEFAULT_BREATHING_MINUTES;
+  return (
+    parseBreathingMinutes(deviceStore.readJson(TARGET_MINUTES_STORAGE_KEY)) ??
+    DEFAULT_BREATHING_MINUTES
+  );
 }
 
 export function saveBreathingTargetMinutes(minutes: number) {

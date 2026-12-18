@@ -1,3 +1,4 @@
+import { parseBreathingMinutes } from "./breathing";
 import type { PracticeRecord } from "./practiceRecords";
 import { isSameDay } from "./practiceRecords";
 export const meditations = [
@@ -35,6 +36,23 @@ export const meditations = [
     cues: [""],
   },
 ];
+export interface MeditationSettings {
+  mode: string;
+  minutes: number;
+  bell: boolean;
+}
+/** 上次選的模式、時長和提示音 */
+export function parseMeditationSettings(
+  saved: unknown,
+): MeditationSettings | null {
+  if (!saved || typeof saved !== "object") return null;
+  const { mode, minutes, bell } = saved as Partial<MeditationSettings>;
+  return meditations.some((m) => m.id === mode) &&
+    parseBreathingMinutes(minutes) !== null &&
+    typeof bell === "boolean"
+    ? { mode: mode!, minutes: minutes!, bell }
+    : null;
+}
 export function meditationDay(records: PracticeRecord[], date: Date) {
   const sessions = records
     .filter((r) => r.type === "meditation" && isSameDay(r.startedAt, date))

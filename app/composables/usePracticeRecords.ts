@@ -45,5 +45,5 @@ export function usePracticeRecords() {
     onUnmounted(() => window.removeEventListener("storage", sync));
   }
 
-  return { records, isLoaded, save, remove };
+  return { records, isLoaded, load, save, remove };
 }

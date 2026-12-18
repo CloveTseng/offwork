@@ -2,7 +2,8 @@ import type { SQLiteDBConnection } from "@capacitor-community/sqlite";
 import { validEntry, type JournalEntry } from "../utils/journal";
 import type { deviceStore } from "../utils/storage";
 
-type Change = JournalEntry | string;
+/** 紀錄＝新增或更新，字串＝刪除這個 id，null＝全部刪除 */
+type Change = JournalEntry | string | null;
 const pendingKey = "pending:journal.rows";
 const upsert = (entry: JournalEntry) => ({
   statement:
@@ -18,19 +19,23 @@ function parseEntry(content: string) {
     return null;
   }
 }
-const operation = (change: Change) =>
-  typeof change === "string"
-    ? {
-        statement: "DELETE FROM journal_entries WHERE id = ?",
-        values: [change],
-      }
-    : upsert(change);
+function operation(change: Change) {
+  // 連讀不出來的壞資料列也一起刪掉
+  if (change === null)
+    return { statement: "DELETE FROM journal_entries", values: [] };
+  if (typeof change === "string")
+    return {
+      statement: "DELETE FROM journal_entries WHERE id = ?",
+      values: [change],
+    };
+  return upsert(change);
+}
 
 export async function connectJournal(
   db: Pick<SQLiteDBConnection, "execute" | "executeSet" | "query">,
   storage: Pick<typeof deviceStore, "read" | "save">,
   previous: string | null,
-  enqueue: (job: () => Promise<void>) => Promise<void>,
+  enqueue: (job: () => Promise<void>) => Promise<boolean>,
 ) {
   await db.execute(`CREATE TABLE IF NOT EXISTS journal_entries (
     seq INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE, day TEXT NOT NULL, kind TEXT NOT NULL, content TEXT NOT NULL
@@ -59,7 +64,7 @@ export async function connectJournal(
   const replay: unknown = JSON.parse(storage.read(pendingKey) ?? "[]");
   if (
     !Array.isArray(replay) ||
-    !replay.every((c) => typeof c === "string" || validEntry(c))
+    !replay.every((c) => c === null || typeof c === "string" || validEntry(c))
   )
     throw new Error("Invalid pending journal");
   if (replay.length) {
@@ -79,8 +84,8 @@ export async function connectJournal(
   }
   return {
     initial,
-    change(change: Change) {
-      pending.push(change);
+    change(...changes: Change[]) {
+      for (const change of changes) pending.push(change);
       checkpoint();
       return enqueue(async () => {
         const batch = pending.slice();

@@ -13,19 +13,13 @@ const history = computed(() =>
 const confirm = ref(false),
   deleting = ref(0);
 onMounted(() => {
-  const pref = deviceStore.readJson("meditationSettings");
-  if (pref && typeof pref === "object") {
-    if ("mode" in pref)
-      mode.value = meditations.find((m) => m.id === pref.mode) ?? mode.value;
-    if (
-      "minutes" in pref &&
-      typeof pref.minutes === "number" &&
-      BREATHING_MINUTE_OPTIONS.includes(pref.minutes)
-    )
-      minutes.value = pref.minutes;
-    if ("bell" in pref && typeof pref.bell === "boolean")
-      bell.value = pref.bell;
-  }
+  const saved = parseMeditationSettings(
+    deviceStore.readJson("meditationSettings"),
+  );
+  if (!saved) return;
+  mode.value = meditations.find((m) => m.id === saved.mode)!;
+  minutes.value = saved.minutes;
+  bell.value = saved.bell;
 });
 function start() {
   deviceStore.save(

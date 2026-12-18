@@ -20,14 +20,15 @@ export const PRACTICE_RECORDS_KEY = "practiceRecords";
 /** 最多保留幾筆，超過時丟掉最舊的 */
 export const MAX_RECORDS = 2000;
 
-function isPracticeRecord(value: unknown): value is PracticeRecord {
+export function isPracticeRecord(value: unknown): value is PracticeRecord {
   if (typeof value !== "object" || value === null) return false;
   const record = value as Record<string, unknown>;
   return (
     (record.type === "breathing" ||
       record.type === "yelling" ||
       record.type === "meditation") &&
-    Number.isFinite(record.startedAt) &&
+    typeof record.startedAt === "number" &&
+    Number.isFinite(new Date(record.startedAt).getTime()) &&
     Number.isSafeInteger(record.seconds) &&
     (record.seconds as number) > 0 &&
     (record.peakDb === undefined || Number.isFinite(record.peakDb))
