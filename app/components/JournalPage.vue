@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { JournalDraft } from "~/composables/useJournalDrafts";
 import type { JournalEntry } from "~/utils/journal";
 const props = defineProps<{ kind: JournalEntry["kind"] }>();
 const sleep = props.kind === "sleep";
@@ -12,20 +13,13 @@ const open = ref(false),
   confirm = ref(false);
 // 寫到一半不小心關掉面板或離開頁面時留著草稿，再打開同一筆就能接著寫。
 // 按「取消」或儲存才清掉；沒有改過的草稿會重新產生（見 openDraft），才會用當下的時間
-// 每一筆各留各的，打開別筆看一下不會蓋掉
-interface Draft {
-  item: JournalEntry;
-  original: string;
-  editing: boolean;
-  /** 按「我醒了」帶進來的就寢時間，存好後要清除 */
-  bedtime: number | null;
-}
-const drafts = useState<Record<string, Draft>>(
-  "journalDrafts:" + props.kind,
-  () => ({}),
-);
+const drafts = useJournalDrafts(props.kind);
 const draftKey = ref("");
 const draft = computed(() => drafts.value[draftKey.value]);
+// 編輯到一半，另一個分頁清除了全部資料
+watch(draft, (current) => {
+  if (!current) open.value = false;
+});
 const deleteId = ref("");
 const { bedtime, setBedtime } = useBedtime();
 const bedtimeError = ref("");
@@ -65,7 +59,7 @@ function openDraft(
     item,
     editing = false,
     bedtime = null,
-  }: Partial<Draft> & Pick<Draft, "item">,
+  }: Partial<JournalDraft> & Pick<JournalDraft, "item">,
 ) {
   const kept = drafts.value[key];
   const isWritten = kept && kept.original !== JSON.stringify(kept.item);

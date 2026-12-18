@@ -284,7 +284,11 @@ onUnmounted(() => {
             />
           </div>
         </NuxtLink>
-        <NuxtLink to="/support" class="mb-5 flex items-center text-xs font-bold"
+        <NuxtLink to="/my/data" class="mb-5 flex items-center text-xs font-bold"
+          >資料備份 <span class="ml-auto text-lg">›</span></NuxtLink
+        ><NuxtLink
+          to="/support"
+          class="mb-5 flex items-center text-xs font-bold"
           >使用說明與支援 <span class="ml-auto text-lg">›</span></NuxtLink
         ><NuxtLink to="/privacy" class="flex items-center">
           <div class="me-2">
