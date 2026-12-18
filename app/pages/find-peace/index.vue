@@ -16,7 +16,7 @@ definePageMeta({
   <!-- 內容不滿一頁時撐滿剩餘高度，讓底部橫杠貼齊畫面底部
        （扣掉 HeaderBar 48px；sm 以上再扣狀態列 56px） -->
   <main
-    class="flex min-h-[calc(100%-48px)] flex-col bg-neutral-950 px-4 pt-4 sm:min-h-[calc(100%-104px)]"
+    class="flex min-h-[calc(100%-48px)] flex-col bg-neutral-950 px-4 pt-4 framed:min-h-[calc(100%-104px)]"
   >
     <PeaceTabs />
     <!-- 各種呼吸法連結 -->

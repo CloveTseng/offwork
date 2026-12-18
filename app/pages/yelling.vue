@@ -127,6 +127,7 @@ onBeforeUnmount(() => {
   </h1>
   <!-- 大吼中 -->
   <main v-if="isYelling">
+    <!-- 矮螢幕限制高度，火焰才不會蓋到標題。動態圖上方約 13% 是透明的，靜態圖幾乎沒有 -->
     <picture>
       <source
         media="(prefers-reduced-motion: reduce)"
@@ -137,7 +138,7 @@ onBeforeUnmount(() => {
         width="320"
         height="512"
         alt="大吼中紅色火山君"
-        class="pointer-events-none absolute bottom-26 left-1/2 z-0 max-h-[calc(100%-160px)] w-full max-w-93.75 -translate-x-1/2 object-contain object-bottom sm:max-h-[calc(100%-212px)]"
+        class="pointer-events-none absolute bottom-26 left-1/2 z-0 max-h-[calc(100%-160px)] w-full max-w-93.75 -translate-x-1/2 object-contain object-bottom motion-safe:max-h-[calc((100%-160px)/0.87)] framed:max-h-[calc(100%-212px)] framed:motion-safe:max-h-[calc((100%-212px)/0.87)]"
       />
     </picture>
     <!-- 音量計、停止按鈕 -->
@@ -181,7 +182,7 @@ onBeforeUnmount(() => {
       width="1125"
       height="1710"
       alt="準備大吼紅色火山君"
-      class="pointer-events-none absolute bottom-26 left-1/2 z-0 max-h-[calc(100%-160px)] w-full max-w-93.75 -translate-x-1/2 object-contain object-bottom sm:max-h-[calc(100%-212px)]"
+      class="pointer-events-none absolute bottom-26 left-1/2 z-0 max-h-[calc(100%-160px)] w-full max-w-93.75 -translate-x-1/2 object-contain object-bottom framed:max-h-[calc(100%-212px)]"
     />
     <!-- 靜態音量圖片、開始按鈕 -->
     <div

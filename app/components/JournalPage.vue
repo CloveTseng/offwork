@@ -12,15 +12,20 @@ const open = ref(false),
   confirm = ref(false);
 // 寫到一半不小心關掉面板或離開頁面時留著草稿，再打開同一筆就能接著寫。
 // 按「取消」或儲存才清掉；沒有改過的草稿會重新產生（見 openDraft），才會用當下的時間
+// 每一筆各留各的，打開別筆看一下不會蓋掉
 interface Draft {
-  key: string;
   item: JournalEntry;
   original: string;
   editing: boolean;
   /** 按「我醒了」帶進來的就寢時間，存好後要清除 */
   bedtime: number | null;
 }
-const draft = useState<Draft | null>("journalDraft:" + props.kind, () => null);
+const drafts = useState<Record<string, Draft>>(
+  "journalDrafts:" + props.kind,
+  () => ({}),
+);
+const draftKey = ref("");
+const draft = computed(() => drafts.value[draftKey.value]);
 const deleteId = ref("");
 const { bedtime, setBedtime } = useBedtime();
 const bedtimeError = ref("");
@@ -51,7 +56,7 @@ function saved(date: Date) {
   discard();
 }
 function discard() {
-  draft.value = null;
+  delete drafts.value[draftKey.value];
   open.value = false;
 }
 function openDraft(
@@ -62,17 +67,16 @@ function openDraft(
     bedtime = null,
   }: Partial<Draft> & Pick<Draft, "item">,
 ) {
-  const kept = draft.value;
-  const isWritten =
-    kept?.key === key && kept.original !== JSON.stringify(kept.item);
+  const kept = drafts.value[key];
+  const isWritten = kept && kept.original !== JSON.stringify(kept.item);
   if (!isWritten)
-    draft.value = {
-      key,
+    drafts.value[key] = {
       item: { ...item, tags: [...item.tags] },
       original: JSON.stringify(item),
       editing,
       bedtime,
     };
+  draftKey.value = key;
   open.value = true;
 }
 function add() {
@@ -117,9 +121,9 @@ const highest = computed(() =>
 </script>
 <template>
   <!-- 內容不滿一頁時撐滿剩餘高度，底部選單才會和其他分頁在同一個位置
-       （扣掉 HeaderBar 48px；sm 以上再扣狀態列 56px） -->
+       （扣掉 HeaderBar 48px；桌面外框再扣狀態列 56px） -->
   <main
-    class="flex min-h-[calc(100%-48px)] flex-col gap-4 px-4 text-white sm:min-h-[calc(100%-104px)]"
+    class="flex min-h-[calc(100%-48px)] flex-col gap-4 px-4 text-white framed:min-h-[calc(100%-104px)]"
   >
     <div class="contents" :class="{ invisible: !isReady }">
       <JournalDate v-model="selectedDate" :today="today" />

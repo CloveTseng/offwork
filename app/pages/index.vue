@@ -195,7 +195,7 @@ watch(showFeelingCalm, (open) => {
           : '/images/home/red-volcano.webp'
       "
       :alt="isRelieved ? '綠色火山君' : '紅色火山君'"
-      class="pointer-events-none absolute bottom-10 left-1/2 z-0 max-h-[calc((100%-240px)/0.858)] w-full max-w-91.5 -translate-x-1/2 object-contain object-bottom sm:max-h-[calc((100%-296px)/0.858)]"
+      class="pointer-events-none absolute bottom-10 left-1/2 z-0 max-h-[calc((100%-240px)/0.858)] w-full max-w-91.5 -translate-x-1/2 object-contain object-bottom framed:max-h-[calc((100%-296px)/0.858)]"
     />
     <!-- 漸層底色&導覽選單 -->
     <div

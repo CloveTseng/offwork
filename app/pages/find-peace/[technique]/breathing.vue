@@ -167,7 +167,7 @@ onUnmounted(() => {
   <!-- 倒數時顯示的呼吸法標題，會隨著 expandMask 淡出 -->
   <NuxtLink
     :to="`/find-peace/${technique.id}`"
-    class="absolute top-0 z-20 block w-full py-2.5 text-center text-xl font-bold text-white transition duration-1000 sm:top-14"
+    class="absolute top-0 z-20 block w-full py-2.5 text-center text-xl font-bold text-white transition duration-1000 framed:top-14"
     :class="{ 'pointer-events-none opacity-0': expandMask }"
     :inert="expandMask"
   >
@@ -208,7 +208,7 @@ onUnmounted(() => {
   </p>
   <!-- 呼吸中內容（--breath-duration：目前階段的動畫秒數，由子元素的 transition 讀取） -->
   <section
-    class="content-origin h-full transform-gpu bg-secondary transition-transform duration-500 ease-breath sm:-mt-14 sm:pt-14"
+    class="content-origin h-full transform-gpu bg-secondary transition-transform duration-500 ease-breath framed:-mt-14 framed:pt-14"
     :class="[
       expandMask ? 'scale-100' : 'scale-[0.7]',
       { 'is-still': !isRunning },
@@ -244,7 +244,7 @@ onUnmounted(() => {
         width="1125"
         height="1710"
         alt="呼吸綠色火山君"
-        class="breathing-volcano | pointer-events-none absolute bottom-25.5 left-1/2 z-10 max-h-[calc((100%-227px)/0.82)] w-full max-w-97.75 -translate-x-1/2 object-contain object-bottom sm:max-h-[calc((100%-283px)/0.82)]"
+        class="breathing-volcano | pointer-events-none absolute bottom-25.5 left-1/2 z-10 max-h-[calc((100%-227px)/0.82)] w-full max-w-97.75 -translate-x-1/2 object-contain object-bottom framed:max-h-[calc((100%-283px)/0.82)]"
         :class="{ 'is-full': isLungsFull }"
       />
       <!-- 背景呼吸圓圈 -->

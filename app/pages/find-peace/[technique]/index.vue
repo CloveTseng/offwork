@@ -52,15 +52,15 @@ function selectMinutes(minutes) {
       width="1125"
       height="1710"
       alt="呼吸綠色火山君"
-      class="pointer-events-none absolute bottom-65 left-1/2 z-0 max-h-[calc((100%-276px)/0.82)] w-full max-w-86 -translate-x-1/2 object-contain object-bottom sm:bottom-71 sm:max-h-[calc((100%-356px)/0.82)]"
+      class="pointer-events-none absolute bottom-65 left-1/2 z-0 max-h-[calc((100%-276px)/0.82)] w-full max-w-86 -translate-x-1/2 object-contain object-bottom framed:bottom-71 framed:max-h-[calc((100%-356px)/0.82)]"
     />
     <!-- 漸層裝飾色塊 -->
     <div
-      class="absolute bottom-63.75 left-0 z-10 h-50 w-full bg-linear-to-t from-secondary to-secondary/0 sm:bottom-69.75"
+      class="absolute bottom-63.75 left-0 z-10 h-50 w-full bg-linear-to-t from-secondary to-secondary/0 framed:bottom-69.75"
     ></div>
     <!-- 呼吸法介紹&時間設定 -->
     <div
-      class="absolute bottom-0 left-1/2 z-20 w-full -translate-x-1/2 rounded-t-4xl bg-neutral-950 px-8 pt-8 sm:rounded-b-[50px]"
+      class="absolute bottom-0 left-1/2 z-20 w-full -translate-x-1/2 rounded-t-4xl bg-neutral-950 px-8 pt-8"
     >
       <div class="mb-5">
         <h1 class="mb-2 text-h5 font-bold text-white">{{ technique.name }}</h1>

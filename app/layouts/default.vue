@@ -205,11 +205,6 @@ const insetColors = computed(() => ({
 </template>
 
 <style scoped>
-/* 設定字型為思源黑體 */
-.app-viewport {
-  font-family: "Noto Sans TC", sans-serif;
-}
-
 @media (hover: none), (pointer: coarse) {
   .app-content {
     scrollbar-width: none;

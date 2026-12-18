@@ -12,6 +12,15 @@ test("寫到一半關掉編輯面板，草稿還在；按取消才清掉", async
   await page.getByRole("link", { name: "心情", exact: true }).click();
   await add.click();
   await expect(note).toHaveValue("寫到一半");
+  // 打開前一天的新增看一下，不會蓋掉今天寫到一半的內容
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "上一個" }).click();
+  await add.click();
+  await expect(note).toHaveValue("");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "下一個" }).click();
+  await add.click();
+  await expect(note).toHaveValue("寫到一半");
   await page.getByRole("button", { name: "取消" }).click();
   await add.click();
   await expect(note).toHaveValue("");

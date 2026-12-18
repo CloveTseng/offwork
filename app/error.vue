@@ -33,7 +33,7 @@ function recover() {
 
 <template>
   <main
-    class="error-page flex min-h-dvh flex-col items-center justify-center bg-neutral-950 px-8 py-10 text-center text-white"
+    class="flex min-h-dvh flex-col items-center justify-center bg-neutral-950 px-8 py-10 text-center text-white"
   >
     <img
       src="/images/home/normal-circle.webp"
@@ -53,9 +53,3 @@ function recover() {
     </button>
   </main>
 </template>
-
-<style scoped>
-.error-page {
-  font-family: "Noto Sans TC", sans-serif;
-}
-</style>
