@@ -34,8 +34,10 @@ const help = [
       <h2 class="mb-2 font-bold text-white">{{ question }}</h2>
       <p>{{ answer }}</p>
     </section>
-    <SupportContact /><NuxtLink class="block pb-8 text-primary" to="/privacy"
-      >隱私權政策 ›</NuxtLink
+    <SupportContact />
+    <NuxtLink class="block text-primary" to="/privacy">隱私權政策 ›</NuxtLink>
+    <NuxtLink class="block pb-8 text-primary" to="/licenses"
+      >開放原始碼授權 ›</NuxtLink
     >
   </main>
 </template>

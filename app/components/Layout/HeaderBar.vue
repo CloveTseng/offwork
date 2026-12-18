@@ -1,16 +1,7 @@
 <script setup>
-const props = defineProps({
+defineProps({
   backTo: { type: [String, Object], default: null },
   title: { type: String, required: true },
-});
-
-const emit = defineEmits(["right"]);
-
-// 有綁 @right 才顯示按鈕
-const i = getCurrentInstance();
-const showRight = computed(() => {
-  const vp = i?.vnode?.props || {};
-  return !!(vp.onRight || vp.onright); // 有綁 @right 才顯示
 });
 </script>
 
@@ -19,32 +10,12 @@ const showRight = computed(() => {
     <NuxtLink
       v-if="backTo"
       :to="backTo"
-      class="absolute left-0 top-1/2 -translate-y-1/2 py-2 pl-4 pr-2"
+      class="absolute top-1/2 left-0 -translate-y-1/2 py-2 pr-2 pl-4"
       aria-label="返回上一頁"
     >
-      <img
-        src="/icons/white-left-arrow.svg"
-        width="24"
-        height="24"
-        alt="返回 icon"
-      />
+      <img src="/icons/white-left-arrow.svg" width="24" height="24" alt="" />
     </NuxtLink>
 
     {{ title }}
-
-    <button
-      v-if="showRight"
-      type="button"
-      class="absolute right-0 top-1/2 -translate-y-1/2 py-2 pl-2 pr-4"
-      @click="emit('right')"
-      aria-label="右側按鈕動作"
-    >
-      <img
-        src="/icons/open-bottom-sheet.svg"
-        width="24"
-        height="24"
-        alt="開啟 Bottom Sheet"
-      />
-    </button>
   </h1>
 </template>

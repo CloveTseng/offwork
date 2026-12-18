@@ -5,7 +5,6 @@
  *  - 小螢幕有可能是 window 在捲動
  * ────────────────────────────────────────────── */
 const route = useRoute();
-const router = useRouter();
 const appContentRef = ref(null);
 const isClient = import.meta.client;
 
@@ -89,21 +88,9 @@ function removeGlobalListeners() {
 
 /* ──────────────────────────────────────────────
  * ④ Header Meta（每頁透過 definePageMeta 注入）
- *  - 右側按鈕：有宣告 header.right 才會在 template 綁 @right
  * ────────────────────────────────────────────── */
 const headerMeta = computed(() => route.meta?.header || null);
 const hasHeaderMeta = computed(() => !!headerMeta.value);
-
-/** 右側按鈕點擊：支援 to 或 openParam（合併進 query） */
-function handleHeaderRight() {
-  const m = headerMeta.value;
-  if (!m) return;
-  if (m.right?.to) return router.push(m.right.to);
-  if (m.right?.openParam) {
-    const q = { ...route.query, ...m.right.openParam };
-    return router.replace({ query: q });
-  }
-}
 
 /* ──────────────────────────────────────────────
  * ⑤ 生命週期 / HMR 清理
@@ -159,7 +146,7 @@ const statusBarBgClass = computed(() => {
 <template>
   <!-- 外層容器：桌面置中，小螢幕滿版 -->
   <div
-    class="app-wrapper-parent h-dvh items-center justify-center sm:flex sm:py-8"
+    class="app-wrapper-parent h-dvh items-center-safe justify-center sm:flex sm:py-8"
   >
     <div class="app-wrapper | relative h-full sm:h-203 sm:w-93.75">
       <div
@@ -177,16 +164,16 @@ const statusBarBgClass = computed(() => {
           >
             <div
               class="hidden grid-cols-3 items-center py-2.5 text-center sm:grid"
+              aria-hidden="true"
             >
               <span>{{ currentTime }}</span>
-              <img src="/dynamic-island.svg" alt="island" />
-              <img src="/status.svg" width="126" height="14" alt="status" />
+              <img src="/dynamic-island.svg" alt="" />
+              <img src="/status.svg" width="126" height="14" alt="" />
             </div>
             <LayoutHeaderBar
               v-if="hasHeaderMeta"
               :title="headerMeta.title"
               :back-to="headerMeta.backTo"
-              v-on="headerMeta.right ? { right: handleHeaderRight } : {}"
             />
           </header>
 

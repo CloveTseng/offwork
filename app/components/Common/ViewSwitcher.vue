@@ -1,27 +1,26 @@
-<script setup>
-const props = defineProps({
-  views: {
-    type: Object,
-    required: true
-  }
-})
-const emits = defineEmits(['update:view'])
-const activeViewKey = ref(props.views[0].key)
-const setActiveView = (key) => {
-  activeViewKey.value = key
-  emits('update:view', key)
-}
+<script setup lang="ts" generic="Key extends string">
+defineProps<{ views: { key: Key; label: string }[] }>();
+const active = defineModel<Key>({ required: true });
 </script>
+
 <template>
-  <section class="rounded-full bg-neutral-900 p-1 mx-4">
-    <ul class="grid grid-cols-4">
-      <li v-for="view in views" :key="view.key"
-      class="font-bold text-center py-1 rounded-full cursor-pointer transition duration-300 ease-in-out" 
-      :class="{'text-white rounded-full bg-neutral' : view.key === activeViewKey, 'text-neutral-500' : view.key !== activeViewKey}"
-      @click="setActiveView(view.key)"
-      >{{ view.label }}</li>
-    </ul>
-  </section>
+  <div
+    role="group"
+    aria-label="統計範圍"
+    class="mx-4 grid grid-cols-4 rounded-full bg-neutral-900 p-1"
+  >
+    <button
+      v-for="view in views"
+      :key="view.key"
+      type="button"
+      class="rounded-full py-1 text-center font-bold transition duration-300 ease-in-out"
+      :class="
+        view.key === active ? 'bg-neutral text-white' : 'text-neutral-300'
+      "
+      :aria-pressed="view.key === active"
+      @click="active = view.key"
+    >
+      {{ view.label }}
+    </button>
+  </div>
 </template>
-<style scoped>
-</style>

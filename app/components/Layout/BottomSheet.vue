@@ -1,12 +1,14 @@
 <script setup>
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
+  /** 給螢幕報讀器唸的視窗名稱 */
+  label: { type: String, required: true },
   hasBottomBar: { type: Boolean, default: false },
   handleMarginBottom: { type: String, default: "mb-6" },
   threshold: { type: Number, default: 0.3 }, // 拖過高度 30% 就關
   backdropFade: { type: Number, default: 0.6 }, // 拖曳時背板淡出比例
 });
-const emit = defineEmits(["update:modelValue", "open", "close"]);
+const emit = defineEmits(["update:modelValue"]);
 
 const sheetRef = ref(null);
 const handleRef = ref(null);
@@ -98,38 +100,11 @@ function onDragEnd() {
 function close() {
   emit("update:modelValue", false);
 }
-function open() {
-  emit("update:modelValue", true);
-}
-
-function onKeydown(e) {
-  if (e.key === "Escape") close();
-}
-
-// 監看開關：派發 open/close，加/移除 ESC 監聽
-watch(
-  () => props.modelValue,
-  (openNow) => {
-    if (!import.meta.client) return;
-    if (openNow) {
-      emit("open");
-      window.addEventListener("keydown", onKeydown);
-    } else {
-      emit("close");
-      window.removeEventListener("keydown", onKeydown);
-    }
-  },
-  { immediate: true },
-);
+useOverlay(() => props.modelValue, sheetRef, close);
 
 onUnmounted(() => {
-  if (import.meta.client) {
-    window.removeEventListener("pointermove", onDragMove);
-    window.removeEventListener("keydown", onKeydown);
-  }
+  window.removeEventListener("pointermove", onDragMove);
 });
-
-defineExpose({ open, close, sheetRef, backdropRef, handleRef });
 </script>
 
 <template>
@@ -153,14 +128,16 @@ defineExpose({ open, close, sheetRef, backdropRef, handleRef });
 
         <!-- Sheet -->
         <transition name="bottomsheets" appear>
-          <nav
+          <div
             v-if="modelValue"
             ref="sheetRef"
-            class="absolute inset-x-0 bottom-0 z-50 max-h-[96%] overflow-y-auto overscroll-contain rounded-t-4xl bg-neutral-950"
+            class="sheet absolute inset-x-0 bottom-0 z-50 max-h-[96%] overflow-y-auto overscroll-contain rounded-t-4xl bg-neutral-950 outline-none"
             style="will-change: transform"
             :class="hasBottomBar ? 'px-6 pt-5' : 'px-6 pt-5 pb-10'"
             role="dialog"
             aria-modal="true"
+            :aria-label="label"
+            tabindex="-1"
           >
             <LayoutBottomBar
               isInBottomSheet
@@ -170,7 +147,7 @@ defineExpose({ open, close, sheetRef, backdropRef, handleRef });
               @pointerdown="onDragStart"
             />
             <slot />
-          </nav>
+          </div>
         </transition>
       </div>
     </Teleport>

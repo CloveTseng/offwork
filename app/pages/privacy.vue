@@ -3,7 +3,7 @@ definePageMeta({ header: { title: "隱私權政策", backTo: "/my" } });
 useSeoMeta({ title: "隱私權政策 | OFFWORK" });
 </script>
 <template>
-  <main class="space-y-5 px-5 pb-12 pt-4 leading-7 text-neutral-200">
+  <main class="space-y-5 px-5 pt-4 pb-12 leading-7 text-neutral-200">
     <p class="text-sm text-neutral-300">OFFWORK ・ 2026 年 12 月 14 日更新</p>
     <p>
       使用 OFFWORK

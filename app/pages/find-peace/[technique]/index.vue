@@ -42,7 +42,7 @@ function selectMinutes(minutes) {
     <NuxtLink to="/find-peace" class="block py-1">
       <img
         src="/icons/white-left-arrow.svg"
-        alt="返回箭頭"
+        alt="返回"
         class="h-10 w-12 py-2 pr-2 pl-4"
       />
     </NuxtLink>
@@ -81,7 +81,7 @@ function selectMinutes(minutes) {
             src="/icons/green-down-arrow.svg"
             width="24"
             height="24"
-            alt="綠色下箭頭 icon"
+            alt=""
           />
         </span>
       </button>
@@ -93,12 +93,7 @@ function selectMinutes(minutes) {
         }"
         class="flex w-full items-center justify-center gap-1 rounded-full bg-alert-success py-3 text-center text-md font-bold text-neutral-950"
       >
-        <img
-          src="/icons/play-fill.svg"
-          width="25"
-          height="24"
-          alt="實心播放 icon"
-        />
+        <img src="/icons/play-fill.svg" width="25" height="24" alt="" />
         開始
       </NuxtLink>
       <LayoutBottomBar class="mt-6.75 mb-2" />
@@ -107,21 +102,24 @@ function selectMinutes(minutes) {
   <!-- 時間設定 Bottom Sheet -->
   <LayoutBottomSheet
     v-model="showTimeSetting"
+    label="呼吸時長"
     handleMarginBottom="mb-5"
     :threshold="0.3"
     :backdrop-fade="0.6"
   >
     <ul class="text-center text-white">
-      <li
-        v-for="minutes in BREATHING_MINUTE_OPTIONS"
-        :key="minutes"
-        class="cursor-pointer rounded-xl py-4 text-md font-bold transition hover:text-alert-success"
-        :class="{
-          'bg-neutral-900 text-alert-success': breathingMinutes === minutes,
-        }"
-        @click="selectMinutes(minutes)"
-      >
-        {{ minutes }} 分鐘
+      <li v-for="minutes in BREATHING_MINUTE_OPTIONS" :key="minutes">
+        <button
+          type="button"
+          class="w-full rounded-xl py-4 text-md font-bold transition hover:text-alert-success"
+          :class="{
+            'bg-neutral-900 text-alert-success': breathingMinutes === minutes,
+          }"
+          :aria-pressed="breathingMinutes === minutes"
+          @click="selectMinutes(minutes)"
+        >
+          {{ minutes }} 分鐘
+        </button>
       </li>
     </ul>
   </LayoutBottomSheet>

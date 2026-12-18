@@ -76,6 +76,9 @@
   --text-xxs: 0.688rem;
   --text-xxs--line-height: 1.6;
 
+  /* 使用者自己打的字：網頁字型只包含固定文案用到的字，混用會一個字一種字型 */
+  --font-system: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+
   /* 呼吸頁的縮放、位移與遮罩共用同一條曲線 */
   --ease-breath: cubic-bezier(0.6, 0, 0.4, 1);
 

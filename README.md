@@ -80,7 +80,6 @@ Windows 已安裝 Edge 的話，可以略過 Chromium 安裝步驟，在 PowerSh
 
 紀錄、筆記、目標和提醒設定都留在目前的瀏覽器，清除網站資料後就會消失。共用裝置上的其他使用者也能看到這些內容。網頁版只儲存提醒設定。Android 版可在授權後發送本機通知。
 
-
 ## Android 版
 
 使用 Capacitor 8、JDK 21 和 Android SDK 36。在 Windows 安裝建置工具並設定 JAVA_HOME、ANDROID_HOME 後，在專案根目錄執行

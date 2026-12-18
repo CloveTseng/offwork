@@ -111,10 +111,13 @@ const anchor = async (id: string) => {
   tempIsMorning.value = item.isMorning;
   isOpen.value = true;
   await nextTick();
-  const el = isMorningScrollbar.value;
-  if (el) el.scrollTop = item.isMorning ? 0 : el.scrollHeight - el.clientHeight;
+  scrollToHalf(item.isMorning);
 };
 
+const scrollToHalf = (isMorning: boolean) => {
+  const el = isMorningScrollbar.value;
+  if (el) el.scrollTop = isMorning ? 0 : el.scrollHeight - el.clientHeight;
+};
 const handleIsMorningScroll = () => {
   const el = isMorningScrollbar.value;
   if (el)
@@ -142,15 +145,15 @@ const submitHandler = () => {
 };
 
 useSeoMeta({
-  title: "我的 | 健康生活 OFFWORK APP",
-  ogTitle: "我的 | 健康生活 OFFWORK APP",
+  title: "通知 | 健康生活 OFFWORK APP",
+  ogTitle: "通知 | 健康生活 OFFWORK APP",
 });
 </script>
 <template>
   <main class="flex h-full flex-col">
     <!-- 功能列 -->
     <section class="flex items-center justify-between px-4 py-3">
-      <button @click="goBack">
+      <button type="button" @click="goBack">
         <img
           src="/icons/my/arrow-left-s-line.svg"
           width="24"
@@ -197,8 +200,9 @@ useSeoMeta({
       <LayoutBottomBar class="mt-6.75" />
       <!-- 時間設定bar -->
       <LayoutBottomSheet
-        handleMarginBottom="mb-10"
         v-model="isOpen"
+        label="提醒時間"
+        handleMarginBottom="mb-10"
         :threshold="0.3"
         :backdrop-fade="0.6"
       >
@@ -211,11 +215,10 @@ useSeoMeta({
           ></div>
           <!-- 時間區塊 -->
           <div class="gradient-background flex w-full text-md">
-            <!-- ${tempHour - value + 1 > 0 ? 'origin-bottom' : 'origin-top'} -->
             <CommonInfiniteScroll
               :item-height="35"
               :item-counts="12"
-              scroll-name="hourScroll"
+              label="時"
               :default-value="tempHour"
               scrollStyle="text-[#B2B2B2] mr-10 font-normal"
               item-style="min-h-8.75 text-end"
@@ -227,7 +230,7 @@ useSeoMeta({
             <CommonInfiniteScroll
               :item-height="35"
               :item-counts="60"
-              scroll-name="minScroll"
+              label="分"
               :default-value="tempMin"
               scrollStyle="text-[#B2B2B2] mr-8 font-normal"
               item-style="min-h-8.75"
@@ -240,14 +243,19 @@ useSeoMeta({
               @scroll="handleIsMorningScroll"
             >
               <li
-                :class="`self-center text-h5 font-normal ${tempIsMorning ? 'text-primary' : ''}`"
+                v-for="isMorning in [true, false]"
+                :key="String(isMorning)"
+                class="self-center text-h5 font-normal"
+                :class="{ 'text-primary': tempIsMorning === isMorning }"
               >
-                AM
-              </li>
-              <li
-                :class="`self-center text-h5 font-normal ${!tempIsMorning ? 'text-primary' : ''}`"
-              >
-                PM
+                <button
+                  type="button"
+                  :aria-label="isMorning ? '上午' : '下午'"
+                  :aria-pressed="tempIsMorning === isMorning"
+                  @click="scrollToHalf(isMorning)"
+                >
+                  {{ isMorning ? "AM" : "PM" }}
+                </button>
               </li>
             </ul>
           </div>
@@ -273,6 +281,7 @@ useSeoMeta({
        桌面預覽時遮罩才不會蓋到手機框外面；點遮罩會關閉視窗，不改變開關狀態 -->
   <CommonModal
     :show="notifyModal"
+    label="要啟用這筆提醒嗎？"
     @update:show="(show) => !show && closeNotifyModal()"
   >
     <div class="min-w-85.75 rounded-2xl bg-neutral-950 px-4 py-5">

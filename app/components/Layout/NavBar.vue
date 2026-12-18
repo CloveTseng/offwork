@@ -1,5 +1,5 @@
 <template>
-  <nav class="rounded-full bg-neutral-1000 p-3">
+  <nav aria-label="主要頁面" class="rounded-full bg-neutral-1000 p-3">
     <ul class="grid grid-cols-4 gap-1 text-center text-xs font-medium">
       <!-- 首頁 -->
       <li>
@@ -7,9 +7,9 @@
           to="/"
           class="flex flex-col items-center rounded-full py-1 transition hover:text-white"
           :class="
-            $route.path === '/' || ''
+            $route.path === '/'
               ? 'bg-neutral-900 text-white'
-              : 'text-neutral-500'
+              : 'text-neutral-400'
           "
         >
           <svg
@@ -35,7 +35,7 @@
           :class="
             $route.path === '/mood'
               ? 'bg-neutral-900 text-white'
-              : 'text-neutral-500'
+              : 'text-neutral-400'
           "
         >
           <svg
@@ -61,7 +61,7 @@
           :class="
             $route.path === '/analyze'
               ? 'bg-neutral-900 text-white'
-              : 'text-neutral-500'
+              : 'text-neutral-400'
           "
         >
           <svg
@@ -87,7 +87,7 @@
           :class="
             $route.path === '/my'
               ? 'bg-neutral-900 text-white'
-              : 'text-neutral-500'
+              : 'text-neutral-400'
           "
         >
           <svg

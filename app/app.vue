@@ -1,4 +1,11 @@
 <script setup lang="ts">
+// 同一個網站也能從 vercel.app 的網址打開，標明正式網址，搜尋引擎才不會當成兩個站
+const { siteUrl } = useRuntimeConfig().public;
+const route = useRoute();
+const pageUrl = computed(() => siteUrl + route.path);
+useHead({ link: [{ rel: "canonical", href: pageUrl }] });
+useSeoMeta({ ogUrl: pageUrl });
+
 const storageError = ref(false);
 function warn() {
   storageError.value = true;

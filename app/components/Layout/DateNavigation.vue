@@ -1,5 +1,5 @@
 <script setup>
-const props = defineProps({
+defineProps({
   dateText: {
     type: String,
     required: true,
@@ -11,9 +11,6 @@ const props = defineProps({
   },
 });
 const emits = defineEmits(["openModal", "prev", "next"]);
-const handleDateClick = () => {
-  emits("openModal");
-};
 </script>
 <template>
   <section class="flex items-center justify-between">
@@ -27,15 +24,16 @@ const handleDateClick = () => {
         src="/icons/white-left-arrow.svg"
         width="24"
         height="24"
-        alt="左箭頭"
+        alt=""
         loading="lazy"
       />
     </button>
     <button
-      class="rounded-full bg-neutral-900 px-4 py-2 text-center"
-      @click="handleDateClick"
+      type="button"
+      class="rounded-full bg-neutral-900 px-4 py-2 text-center text-[14px] leading-relaxed font-bold"
+      @click="emits('openModal')"
     >
-      <p class="text-[14px] font-bold leading-relaxed">{{ dateText }}</p>
+      <span class="sr-only">選擇日期，目前是</span><span>{{ dateText }}</span>
     </button>
     <button
       type="button"
@@ -50,7 +48,7 @@ const handleDateClick = () => {
         src="/icons/white-left-arrow.svg"
         width="24"
         height="24"
-        alt="右箭頭"
+        alt=""
         class="rotate-180"
         loading="lazy"
       />
@@ -59,10 +57,9 @@ const handleDateClick = () => {
         src="/icons/right-arrow.svg"
         width="24"
         height="24"
-        alt="右箭頭"
+        alt=""
         loading="lazy"
       />
     </button>
   </section>
 </template>
-<style scoped></style>

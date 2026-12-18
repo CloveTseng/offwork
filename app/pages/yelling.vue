@@ -12,7 +12,14 @@ definePageMeta({
   shell: { scrollable: false },
 });
 
+// 按下麥克風才會出現的動畫，先在背景下載，開始時才不會慢一拍
+const YELLING_IMAGE = "/images/yelling/yelling-red-volcano.webp";
+useHead({
+  link: [{ rel: "prefetch", as: "image", href: YELLING_IMAGE }],
+});
+
 const isYelling = ref(false);
+useKeepAwake(() => isYelling.value);
 
 // 麥克風音量：拿得到就顯示即時音量計並記錄最大分貝；
 // 沒有麥克風或使用者沒開權限時，維持原本單純播放動畫的方式
@@ -58,7 +65,7 @@ const startYelling = () => {
 
 // 結束大吼：補記時長，並存一筆練習紀錄。
 // 按停止與離開頁面都會呼叫，只處理第一次。
-const { add: addPracticeRecord } = usePracticeRecords();
+const { save: savePracticeRecord } = usePracticeRecords();
 let hasFinished = false;
 
 function finishYelling() {
@@ -80,7 +87,7 @@ function finishYelling() {
   const seconds = Math.floor((Date.now() - yellingStartMs.value) / 1000);
   // 不滿 1 秒不算一次練習
   if (seconds >= 1) {
-    addPracticeRecord({
+    savePracticeRecord({
       type: "yelling",
       startedAt: yellingStartMs.value,
       seconds,
@@ -113,29 +120,34 @@ onBeforeUnmount(() => {
         src="/icons/white-left-arrow.svg"
         width="24"
         height="24"
-        alt="返回箭頭"
+        alt="返回"
       />
     </NuxtLink>
     放聲大吼吧
   </h1>
   <!-- 大吼中 -->
   <main v-if="isYelling">
-    <img
-      src="/images/yelling/yelling-red-volcano.gif"
-      width="320"
-      height="512"
-      alt="大吼中紅色火山君"
-      class="pointer-events-none absolute bottom-26 left-1/2 z-0 w-full max-w-93.75 -translate-x-1/2"
-    />
-    <!-- 音量 Lottie、停止按鈕 -->
+    <picture>
+      <source
+        media="(prefers-reduced-motion: reduce)"
+        srcset="/images/yelling/before-yelling-red-volcano.webp"
+      />
+      <img
+        :src="YELLING_IMAGE"
+        width="320"
+        height="512"
+        alt="大吼中紅色火山君"
+        class="pointer-events-none absolute bottom-26 left-1/2 z-0 w-full max-w-93.75 -translate-x-1/2"
+      />
+    </picture>
+    <!-- 音量計、停止按鈕 -->
     <div
       class="absolute bottom-0 left-1/2 z-10 flex w-full -translate-x-1/2 flex-col items-center bg-linear-to-t from-neutral-950 from-40% to-neutral-950/0 pt-8"
     >
       <div class="mb-8 max-w-64.75">
-        <!-- 拿不到麥克風（沒有裝置、沒開權限、瀏覽器不支援）時播放原本的音量動畫；
-             其餘情況顯示即時音量計，等待授權期間直條全暗，與開始前的畫面一致 -->
-        <LazyLottie v-if="micStatus === 'unavailable'" name="yelling/volume" />
-        <YellingVolumeMeter v-else :db="micDb" />
+        <!-- 拿不到麥克風（沒有裝置、沒開權限、瀏覽器不支援）時直條自己起伏；
+             等待授權期間全暗，與開始前的畫面一致 -->
+        <YellingVolumeMeter :db="micStatus === 'unavailable' ? null : micDb" />
       </div>
       <p class="mb-2 text-sm text-neutral-300">
         {{
@@ -155,7 +167,7 @@ onBeforeUnmount(() => {
             src="/icons/yelling/stop-fill.svg"
             width="32"
             height="32"
-            alt="停止 icon"
+            alt="停止大吼"
           />
         </NuxtLink>
       </div>
@@ -179,7 +191,7 @@ onBeforeUnmount(() => {
         src="/images/yelling/volume.webp"
         width="259"
         height="67"
-        alt="音量圖片"
+        alt=""
         class="mb-8"
       />
       <!-- 開始按鈕 -->
@@ -194,7 +206,7 @@ onBeforeUnmount(() => {
             src="/icons/yelling/mic.svg"
             width="32"
             height="32"
-            alt="麥克風 icon"
+            alt="開始大吼"
           />
         </button>
       </div>

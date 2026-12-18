@@ -6,11 +6,6 @@ const currentPage = computed(() => {
   return pathSegments[pathSegments.length - 1] || "default";
 });
 const isOpen = ref(false);
-
-useSeoMeta({
-  title: "我的 | 健康生活 OFFWORK APP",
-  ogTitle: "我的 | 健康生活 OFFWORK APP",
-});
 </script>
 <template>
   <main class="flex h-full flex-col">
@@ -27,12 +22,12 @@ useSeoMeta({
       /></NuxtLink>
 
       <h1 class="text-xl font-bold text-white">目標</h1>
-      <button @click="isOpen = true">
+      <button type="button" @click="isOpen = true">
         <img
           src="/icons/my/arrow-up-down-fill.svg"
           width="24"
           height="24"
-          alt="設定"
+          alt="切換項目"
         />
       </button>
     </section>
@@ -53,7 +48,7 @@ useSeoMeta({
             src="/images/home/normal-circle.webp"
             width="240"
             height="240"
-            alt="綠色火山君"
+            alt=""
           />
         </div>
         <div class="relative rounded-3xl bg-alert-success px-5 py-4">
@@ -84,8 +79,9 @@ useSeoMeta({
     <NuxtPage />
 
     <LayoutBottomSheet
-      handleMarginBottom="mb-5"
       v-model="isOpen"
+      label="切換項目"
+      handleMarginBottom="mb-5"
       :threshold="0.3"
       :backdrop-fade="0.6"
     >

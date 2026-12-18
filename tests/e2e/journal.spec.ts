@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 });
 test("心情能新增、編輯、回顧和刪除，統計不顯示私人筆記", async ({ page }) => {
   await page.goto("/");
-  await page.getByAltText("紀錄心情").click();
+  await page.getByRole("link", { name: "記錄心情" }).click();
   await button(page, "＋ 新增心情紀錄").click();
   await button(page, "儲存紀錄").click();
   await expect(page.getByText(/先選一個/)).toBeVisible();
@@ -35,7 +35,7 @@ test("心情能新增、編輯、回顧和刪除，統計不顯示私人筆記",
 });
 test("跨夜睡眠與午睡計入同日，重疊無法存檔", async ({ page }) => {
   await page.goto("/");
-  await page.getByAltText("睡眠", { exact: true }).click();
+  await page.getByRole("link", { name: "睡眠", exact: true }).click();
   async function log(bed: string, time: string) {
     await button(page, "＋ 新增睡眠紀錄").click();
     await page.getByLabel("入睡時間").fill(bed);

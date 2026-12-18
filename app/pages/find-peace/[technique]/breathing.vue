@@ -25,17 +25,15 @@ useSeoMeta({
 });
 
 /* ──────────────────────────────────────────────
- * UI 互動（行為層）：模擬 group-hover，點下畫面顯示標題、操作按鈕
- * ────────────────────────────────────────────── */
-const isGroupHover = ref(false);
-
-/* ──────────────────────────────────────────────
  * 呼吸分鐘數（query；無效時 fallback 預設分鐘數）
  * ────────────────────────────────────────────── */
-const queryMinutes = Number(route.query.minutes);
-const breathingMinutes = BREATHING_MINUTE_OPTIONS.includes(queryMinutes)
-  ? Math.floor(queryMinutes)
-  : DEFAULT_BREATHING_MINUTES;
+// 這一頁是預先產生的，網址參數要等掛載後才拿得到，所以用 computed 而不是只讀一次
+const breathingMinutes = computed(() => {
+  const minutes = Number(route.query.minutes);
+  return BREATHING_MINUTE_OPTIONS.includes(minutes)
+    ? minutes
+    : DEFAULT_BREATHING_MINUTES;
+});
 
 /* ──────────────────────────────────────────────
  * 呼吸練習：倒數、吸／憋／吐階段、暫停、時長紀錄
@@ -53,9 +51,13 @@ const {
   start: startSession,
   togglePause,
   stop: stopSession,
-} = useBreathingSession(technique, breathingMinutes * 60, () => {
-  router.replace("/?openFeelingCalm");
-});
+} = useBreathingSession(
+  technique,
+  () => breathingMinutes.value * 60,
+  () => {
+    router.replace("/?openFeelingCalm");
+  },
+);
 
 // 格式化 MM:SS（分鐘至少 2 位）
 const displayTime = computed(() => {
@@ -64,11 +66,43 @@ const displayTime = computed(() => {
   return `${mm}:${ss}`;
 });
 
-const phaseLabel = computed(() => BREATH_PHASE_LABELS[phase.value.type]);
+const phaseLabel = computed(() =>
+  isPaused.value ? "已暫停" : BREATH_PHASE_LABELS[phase.value.type],
+);
 
 // 遮罩中心的偏移（相對於畫面中央 50%/50%）
 const revealOffsetX = ref("0px"); // 例：'16px' 或 '2vw'
 const revealOffsetY = ref("0px"); // 例：'24px' 或 '10vh'
+
+/* ──────────────────────────────────────────────
+ * 標題與操作按鈕：開始時先顯示幾秒再淡出，之後點畫面切換。
+ * 暫停中，或用鍵盤移到按鈕上時一律顯示
+ * ────────────────────────────────────────────── */
+const CONTROLS_PEEK_MS = 4000;
+const isControlsOpen = ref(false);
+const hasKeyboardFocus = ref(false);
+const showControls = computed(
+  () =>
+    expandMask.value &&
+    (isControlsOpen.value || isPaused.value || hasKeyboardFocus.value),
+);
+let controlsTimer = null;
+
+function peekControls() {
+  isControlsOpen.value = true;
+  clearTimeout(controlsTimer);
+  controlsTimer = setTimeout(() => {
+    isControlsOpen.value = false;
+  }, CONTROLS_PEEK_MS);
+}
+function toggleControls() {
+  clearTimeout(controlsTimer);
+  isControlsOpen.value = !isControlsOpen.value;
+}
+function handlePauseClick() {
+  togglePause();
+  if (isRunning.value) peekControls();
+}
 
 /* ──────────────────────────────────────────────
  * 前置倒數（3 → 2 → 1 → 揭露 → 開始）
@@ -104,6 +138,7 @@ function startPreRoll() {
       showReveal.value = false;
 
       startSession();
+      peekControls();
     }
   }, 1000);
 }
@@ -116,6 +151,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  clearTimeout(controlsTimer);
   if (preTimer) {
     clearInterval(preTimer);
     preTimer = null;
@@ -129,18 +165,16 @@ onUnmounted(() => {
     :to="`/find-peace/${technique.id}`"
     class="absolute top-0 z-20 block w-full py-2.5 text-center text-xl font-bold text-white transition duration-1000 sm:top-14"
     :class="{ 'pointer-events-none opacity-0': expandMask }"
+    :inert="expandMask"
   >
-    <button
-      type="button"
-      class="absolute top-1/2 left-0 block -translate-y-1/2 py-2 pr-2 pl-4"
-    >
+    <span class="absolute top-1/2 left-0 block -translate-y-1/2 py-2 pr-2 pl-4">
       <img
         src="/icons/white-left-arrow.svg"
         width="24"
         height="24"
-        alt="返回箭頭"
+        alt="返回"
       />
-    </button>
+    </span>
     {{ technique.name }}
   </NuxtLink>
   <!-- 一開始的倒數、mask 動畫 -->
@@ -180,28 +214,32 @@ onUnmounted(() => {
       '--dy': revealOffsetY,
       '--breath-duration': `${transitionSec}s`,
     }"
-    @click.self="isGroupHover = !isGroupHover"
+    @click.self="toggleControls"
   >
     <h1
       class="pointer-events-none relative z-10 mb-6 py-2.5 text-center text-xl font-bold text-white transition"
-      :class="isGroupHover ? 'opacity-100' : 'opacity-0'"
+      :class="showControls ? 'opacity-100' : 'opacity-0'"
     >
       {{ technique.name }}
     </h1>
     <!-- 倒數分鐘數 -->
     <p
-      class="pointer-events-none relative z-20 text-center text-h2 font-bold text-white"
+      class="pointer-events-none relative z-20 text-center text-h2 font-bold text-neutral-900"
     >
       {{ displayTime }}
     </p>
+    <!-- 換階段時唸出「吸氣」「憋氣」「吐氣」；不含每秒變動的數字，才不會一直打斷 -->
+    <p class="sr-only" aria-live="assertive">
+      {{ isRunning || isPaused ? phaseLabel : "" }}
+    </p>
     <main>
-      <!-- 呼吸火山君 -->
+      <!-- 呼吸火山君。矮螢幕限制高度，雲圈才不會碰到倒數時間：圖片上方約 18% 是透明的 -->
       <img
         src="/images/find-peace/calm-breathe/breathing-green-volcano.webp"
         width="1125"
         height="1710"
         alt="呼吸綠色火山君"
-        class="breathing-volcano | pointer-events-none absolute bottom-25.5 left-1/2 z-10 w-full max-w-97.75 -translate-x-1/2"
+        class="breathing-volcano | pointer-events-none absolute bottom-25.5 left-1/2 z-10 max-h-[calc((100%-227px)/0.82)] w-full max-w-97.75 -translate-x-1/2 object-contain object-bottom"
         :class="{ 'is-full': isLungsFull }"
       />
       <!-- 背景呼吸圓圈 -->
@@ -219,7 +257,7 @@ onUnmounted(() => {
         <!-- 吸氣吐氣容器 -->
         <div
           class="pointer-events-none absolute left-1/2 w-full max-w-50 -translate-x-1/2 text-center transition-all duration-300"
-          :class="isGroupHover && expandMask ? 'top-11.5' : 'top-32.75'"
+          :class="showControls ? 'top-11.5' : 'top-32.75'"
         >
           <!-- 吸氣吐氣 -->
           <div class="mb-6 h-6 rounded-full bg-white/20">
@@ -228,43 +266,40 @@ onUnmounted(() => {
               :class="{ 'is-full': isLungsFull }"
             ></div>
           </div>
-          <h2 class="text-h4 font-bold text-white">
+          <p class="text-h4 font-bold text-white" aria-hidden="true">
             <Transition name="breath-label" mode="out-in">
-              <span :key="phaseIndex">
+              <span :key="isPaused ? 'paused' : phaseIndex">
                 {{ phaseLabel }}
                 <!-- 該階段剩餘秒數（有憋氣或吸吐不等長的呼吸法才顯示）。
                      放在同一個過渡元素內，換階段時文字與秒數才會一起切換 -->
                 <span
-                  v-if="technique.showPhaseSeconds"
+                  v-if="technique.showPhaseSeconds && !isPaused"
                   class="ml-1 inline-block min-w-[1ch] text-white/70 tabular-nums"
                 >
                   {{ phaseRemainingSec }}
                 </span>
               </span>
             </Transition>
-          </h2>
+          </p>
         </div>
         <!-- 暫停、停止容器 -->
         <div
           class="absolute top-40 flex w-full items-center justify-center gap-8 transition duration-300"
           :class="
-            isGroupHover && expandMask
+            showControls
               ? 'pointer-events-auto opacity-100'
               : 'pointer-events-none opacity-0'
           "
+          :inert="!expandMask"
+          @focusin="hasKeyboardFocus = $event.target.matches(':focus-visible')"
+          @focusout="hasKeyboardFocus = false"
         >
-          <img
-            src="/icons/find-peace/calm-breathe/music.svg"
-            width="53"
-            height="53"
-            alt="音樂開關"
-          />
           <!-- 暫停按鈕 -->
           <div class="rounded-full border-11 border-[#C0C7DC33]">
             <button
               type="button"
               class="rounded-full bg-white p-6"
-              @click="togglePause"
+              @click="handlePauseClick"
             >
               <img
                 :src="
@@ -272,7 +307,7 @@ onUnmounted(() => {
                     ? '/icons/play-fill.svg'
                     : '/icons/find-peace/calm-breathe/pause.svg'
                 "
-                :alt="isPaused ? '繼續 icon' : '暫停 icon'"
+                :alt="isPaused ? '繼續' : '暫停'"
                 class="size-8"
               />
             </button>
@@ -283,7 +318,7 @@ onUnmounted(() => {
               src="/icons/find-peace/calm-breathe/stop.svg"
               width="53"
               height="53"
-              alt="停止 icon"
+              alt="結束練習"
             />
           </NuxtLink>
         </div>

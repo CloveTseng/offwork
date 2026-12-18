@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { JournalEntry } from "~/utils/journal";
-const props = defineProps<{ entry: JournalEntry; editing: boolean }>();
+// 直接編輯上層保管的草稿，面板關掉再打開時內容還在
+const item = defineModel<JournalEntry>({ required: true });
+defineProps<{ editing: boolean }>();
 const emit = defineEmits<{ cancel: []; saved: [date: Date] }>();
-const item = ref({ ...props.entry, tags: [...props.entry.tags] });
 const sleep = item.value.kind === "sleep";
 const words = sleep ? qualities : feelings;
 const { save } = useJournal();
@@ -106,11 +107,12 @@ function submit() {
           :key="tag"
           class="rounded-full px-4 py-2 text-sm"
           :aria-pressed="item.tags.includes(tag)"
-          :class="
+          :class="[
             item.tags.includes(tag)
               ? 'bg-primary text-neutral-950'
-              : 'bg-neutral-900'
-          "
+              : 'bg-neutral-900',
+            { 'font-system': !moodTags.includes(tag) },
+          ]"
           @click="toggle(tag)"
         >
           {{ tag }}
@@ -147,7 +149,7 @@ function submit() {
       />
     </label>
     <div
-      class="sticky bottom-0 bg-neutral-950 pb-[max(12px,env(safe-area-inset-bottom))] pt-3"
+      class="sticky bottom-0 bg-neutral-950 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]"
     >
       <p v-if="error" class="mb-2 text-sm text-orange-300" role="alert">
         {{ error }}
@@ -183,6 +185,7 @@ textarea {
   padding: 12px;
   min-height: 48px;
   color: white;
+  font-family: var(--font-system);
   font-size: 16px;
 }
 input:focus,

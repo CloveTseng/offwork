@@ -6,6 +6,7 @@ const showCeremonyNav = defineModel<boolean>({ required: true });
   <!-- 下班了，也讓腦袋收工吧！ -->
   <LayoutBottomSheet
     v-model="showCeremonyNav"
+    label="下班儀式"
     hasBottomBar
     :threshold="0.3"
     :backdrop-fade="0.6"
@@ -24,7 +25,7 @@ const showCeremonyNav = defineModel<boolean>({ required: true });
               src="/images/home/eruption.webp"
               width="360"
               height="300"
-              alt="感覺有點煩"
+              alt=""
               class="w-30"
             />
             <div>
@@ -35,7 +36,7 @@ const showCeremonyNav = defineModel<boolean>({ required: true });
                   src="/icons/right-arrow.svg"
                   width="24"
                   height="24"
-                  alt="右箭頭"
+                  alt=""
                 />
               </p>
             </div>
@@ -49,7 +50,7 @@ const showCeremonyNav = defineModel<boolean>({ required: true });
               src="/images/home/breath.webp"
               width="360"
               height="300"
-              alt="想找回平靜"
+              alt=""
               class="w-30"
             />
             <div>
@@ -60,7 +61,7 @@ const showCeremonyNav = defineModel<boolean>({ required: true });
                   src="/icons/right-arrow.svg"
                   width="24"
                   height="24"
-                  alt="右箭頭"
+                  alt=""
                 />
               </p>
             </div>

@@ -1,16 +1,12 @@
 <script setup lang="ts">
-const ready = ref(false);
-onMounted(() => {
-  ready.value = true;
-});
 definePageMeta({ header: { title: "找回平靜", backTo: "/" } });
 useSeoMeta({ title: "冥想 | OFFWORK" });
 const active = ref(false);
 const mode = ref(meditations[0]!);
 const minutes = ref(3),
   bell = ref(true);
-const { today, selectedDate } = usePracticeDate(useRoute().query.date);
-const { records, removeMeditation } = usePracticeRecords();
+const { today, selectedDate, isReady } = usePracticeDate();
+const { records, remove } = usePracticeRecords();
 const history = computed(() =>
   meditationDay(records.value, selectedDate.value),
 );
@@ -117,13 +113,16 @@ const view = useTemplateRef("view");
         </p>
         <button
           class="mt-4 w-full rounded-full bg-primary py-3 font-bold text-neutral-950"
-          :disabled="!ready"
+          :disabled="!isReady"
           @click="start"
         >
           開始冥想
         </button>
       </div>
-      <section class="space-y-4 rounded-[28px] bg-neutral-900 p-4">
+      <section
+        class="space-y-4 rounded-[28px] bg-neutral-900 p-4"
+        :class="{ invisible: !isReady }"
+      >
         <h2 class="font-bold">冥想紀錄</h2>
         <JournalDate v-model="selectedDate" :today="today" />
         <p class="text-center text-sm text-primary">
@@ -157,7 +156,10 @@ const view = useTemplateRef("view");
           </button>
         </div>
       </section>
-      <ConfirmRemoval v-model="confirm" @confirm="removeMeditation(deleting)" />
+      <ConfirmRemoval
+        v-model="confirm"
+        @confirm="remove('meditation', deleting)"
+      />
       <LayoutBottomBar class="mt-6" />
     </template>
   </main>

@@ -21,7 +21,7 @@ const current = computed(() => isSameDay(selected.value, props.today));
   >
     回到今天
   </button>
-  <CommonModal v-model:show="open"
+  <CommonModal v-model:show="open" label="選擇日期"
     ><CommonCalendar
       :selected="selected"
       :max="today"

@@ -1,11 +1,8 @@
-<script setup>
-defineProps({
+<script setup lang="ts">
+defineProps<{
   /** 火山君說的話 */
-  message: {
-    type: String,
-    default: "還好嗎？你似乎壓力很大，吼一吼有沒有比較舒服啊～",
-  },
-});
+  message: string;
+}>();
 </script>
 <template>
   <section>
@@ -16,7 +13,7 @@ defineProps({
             src="/images/home/normal-circle.webp"
             width="240"
             height="240"
-            alt="綠色火山君"
+            alt=""
             class="scale-100 object-top"
             loading="lazy"
           />
@@ -32,4 +29,3 @@ defineProps({
     </div>
   </section>
 </template>
-<style scoped></style>

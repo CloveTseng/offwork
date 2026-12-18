@@ -32,7 +32,7 @@ definePageMeta({
             >
               <img
                 :src="technique.image"
-                :alt="technique.name"
+                alt=""
                 width="360"
                 height="301"
                 class="w-30"

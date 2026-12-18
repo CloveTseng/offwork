@@ -20,7 +20,7 @@ const anchor = async () => {
   await nextTick(); // 等待 DOM 更新
 };
 
-const cancleHandler = () => {
+const cancelHandler = () => {
   isOpen.value = false;
 };
 const submitHandler = () => {
@@ -31,8 +31,8 @@ const submitHandler = () => {
 };
 
 useSeoMeta({
-  title: "我的 | 健康生活 OFFWORK APP",
-  ogTitle: "我的 | 健康生活 OFFWORK APP",
+  title: "睡眠目標 | 健康生活 OFFWORK APP",
+  ogTitle: "睡眠目標 | 健康生活 OFFWORK APP",
 });
 </script>
 <template>
@@ -58,7 +58,7 @@ useSeoMeta({
           src="/icons/my/arrow-left-s-line.svg"
           width="24"
           height="24"
-          alt="睡眠"
+          alt=""
           class="rotate-180"
         />
       </div>
@@ -69,8 +69,9 @@ useSeoMeta({
   <div class="sticky inset-x-0 bottom-2 mt-auto">
     <LayoutBottomBar class="mt-6.75" v-if="!isOpen" />
     <LayoutBottomSheet
-      handleMarginBottom="mb-5"
       v-model="isOpen"
+      label="睡眠時長"
+      handleMarginBottom="mb-5"
       :threshold="0.3"
       :backdrop-fade="0.6"
     >
@@ -86,7 +87,7 @@ useSeoMeta({
           <CommonInfiniteScroll
             :item-height="38"
             :item-counts="24"
-            scroll-name="hourScroll"
+            label="時"
             :default-value="currentHour"
             scrollStyle="text-[#B2B2B2]"
             item-style="min-h-9.5"
@@ -100,7 +101,7 @@ useSeoMeta({
           <CommonInfiniteScroll
             :item-height="38"
             :item-counts="60"
-            scroll-name="hourScroll"
+            label="分"
             :default-value="currentMin"
             scrollStyle="text-[#B2B2B2]"
             item-style="min-h-9.5"
@@ -116,7 +117,7 @@ useSeoMeta({
       <div class="mt-5 flex w-full gap-2.5">
         <button
           class="w-full rounded-full bg-[#F1F1F1] px-6 py-3 font-bold"
-          @click="cancleHandler"
+          @click="cancelHandler"
         >
           取消
         </button>

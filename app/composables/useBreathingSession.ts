@@ -1,3 +1,4 @@
+import type { MaybeRefOrGetter } from "vue";
 import type { BreathingTechnique } from "~/utils/breathing";
 
 type SessionStatus = "idle" | "running" | "paused" | "finished";
@@ -14,18 +15,20 @@ const TICK_MS = 100;
  * - 倒數：總時長扣掉「實際進行」的時間，暫停期間不計
  * - 階段：依呼吸法的 phases 循環；暫停後繼續會從吸氣重新開始
  * - 時長紀錄：每秒寫入 sessionStorage，結束／離開頁面時再補寫一次
- * - 練習紀錄：結束／離開頁面時存一筆到 localStorage（見 usePracticeRecords）
+ * - 練習紀錄：暫停、結束、離開頁面時存到 localStorage（見 usePracticeRecords）。
+ *   同一次練習只有一筆，繼續後再停下來會更新它，所以 App 在背景被系統關掉也不會漏記
  */
 export function useBreathingSession(
   technique: BreathingTechnique,
-  totalSeconds: number,
+  totalSeconds: MaybeRefOrGetter<number>,
   onFinish: () => void,
 ) {
   const { phases } = technique;
   const cycleMs = phases.reduce((sum, phase) => sum + phase.seconds * 1000, 0);
 
   const status = ref<SessionStatus>("idle");
-  const remainingSec = ref(totalSeconds);
+  let total = toValue(totalSeconds);
+  const remainingSec = ref(total);
   const phaseIndex = ref(0);
   const phaseRemainingSec = ref(phases[0]!.seconds);
   /** 畫面過渡到目前階段目標狀態所需的秒數；憋氣或靜止時為 0 */
@@ -38,7 +41,17 @@ export function useBreathingSession(
   let timer: ReturnType<typeof setInterval> | null = null;
   let startedAt = 0; // 練習開始的時間戳，存紀錄用
 
-  const { add: addPracticeRecord } = usePracticeRecords();
+  const { save: savePracticeRecord } = usePracticeRecords();
+
+  // 預先產生的頁面要等掛載後才拿得到網址上的分鐘數，開始前都還能更新總時長
+  watch(
+    () => toValue(totalSeconds),
+    (seconds) => {
+      if (status.value !== "idle") return;
+      total = seconds;
+      remainingSec.value = seconds;
+    },
+  );
 
   const phase = computed(() => phases[phaseIndex.value]!);
   const isRunning = computed(() => status.value === "running");
@@ -58,7 +71,7 @@ export function useBreathingSession(
 
   function writeElapsed() {
     if (!import.meta.client) return;
-    const sec = Math.min(totalSeconds, Math.floor(activeMs() / 1000));
+    const sec = Math.min(total, Math.floor(activeMs() / 1000));
     if (sec === lastWrittenSec) return;
     lastWrittenSec = sec;
     sessionStore.save(ELAPSED_STORAGE_KEY, String(sec));
@@ -74,7 +87,7 @@ export function useBreathingSession(
   function tick() {
     const segmentMs = performance.now() - segmentStartMs;
     const elapsedSec = Math.floor((activeBeforeMs + segmentMs) / 1000);
-    remainingSec.value = Math.max(0, totalSeconds - elapsedSec);
+    remainingSec.value = Math.max(0, total - elapsedSec);
     writeElapsed();
 
     if (remainingSec.value <= 0) {
@@ -129,14 +142,14 @@ export function useBreathingSession(
     }
     status.value = next;
     writeElapsed();
-    if (next === "finished") saveRecord();
+    saveRecord();
   }
 
-  /** 練習結束時存一筆紀錄（不滿 1 秒不算） */
+  /** 存下目前進行的時間（不滿 1 秒不算） */
   function saveRecord() {
-    const seconds = Math.min(totalSeconds, Math.floor(activeBeforeMs / 1000));
+    const seconds = Math.min(total, Math.floor(activeBeforeMs / 1000));
     if (seconds < 1) return;
-    addPracticeRecord({
+    savePracticeRecord({
       type: "breathing",
       startedAt,
       seconds,
@@ -173,13 +186,21 @@ export function useBreathingSession(
   }
 
   function pauseIfHidden() {
-    if (document.hidden && isRunning.value) togglePause();
+    if (document.hidden) leave();
   }
-  onMounted(() => document.addEventListener("visibilitychange", pauseIfHidden));
+  function leave() {
+    if (isRunning.value) togglePause();
+  }
+  onMounted(() => {
+    document.addEventListener("visibilitychange", pauseIfHidden);
+    window.addEventListener("pagehide", leave);
+  });
   onUnmounted(() => {
     document.removeEventListener("visibilitychange", pauseIfHidden);
+    window.removeEventListener("pagehide", leave);
     stop();
   });
+  useKeepAwake(() => isRunning.value);
 
   return {
     remainingSec,

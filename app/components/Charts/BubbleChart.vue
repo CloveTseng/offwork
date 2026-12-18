@@ -6,7 +6,7 @@ defineProps<{ keywords: { word: string; count: number }[] }>();
     <span
       v-for="({ word, count }, i) in keywords"
       :key="word"
-      class="grid max-w-full place-content-center break-all rounded-full px-3 text-center font-bold text-neutral-950"
+      class="grid max-w-full place-content-center rounded-full px-3 text-center font-bold break-all text-neutral-950"
       :class="
         i === 0
           ? 'min-h-20 min-w-20 bg-primary text-lg'

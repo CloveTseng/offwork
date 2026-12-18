@@ -49,15 +49,17 @@ const sleepButton = computed(() => {
     isUpStandard: reached,
   };
 });
-// 大吼：超過每日上限時沿用設計稿的「5 次以上」寫法
+// 大吼：超過每日上限用紅色，和分析頁的「過多」一致
 const yellingButton = computed(() => {
   const count = todaySummary.value.yellingCount;
-  const isOverLimit = count > YELLING_DAILY_LIMIT;
+  let color = "text-neutral-300";
+  if (count)
+    color = count > YELLING_DAILY_LIMIT ? "text-accent" : "text-alert-success";
   return {
     title: "大吼",
-    data: String(isOverLimit ? YELLING_DAILY_LIMIT : count),
-    unit: isOverLimit ? "次以上" : "次",
-    color: count ? "text-alert-success" : "text-neutral-300",
+    data: String(count),
+    unit: "次",
+    color,
     url: "/analysis",
   };
 });
@@ -97,8 +99,6 @@ onUnmounted(() => {
   observer.disconnect();
 });
 </script>
-<!-- <div class="w-6"></div>
-<h1 class="text-xl font-bold text-white">我的</h1> -->
 <template>
   <main class="bg-neutral-950">
     <div class="px-4 pt-4 text-white">
@@ -112,7 +112,7 @@ onUnmounted(() => {
         :class="`${isIntersecting ? 'pointer-events-none opacity-0' : 'opacity-100'} sticky inset-x-0 top-0 z-50 -mb-12 flex min-h-12 items-center justify-between bg-neutral-950 transition-all duration-150 ease-linear framed:top-14`"
       >
         <div class="size-6 py-2 pr-2"></div>
-        <p class="text-xl font-bold">我的</p>
+        <h1 class="text-xl font-bold">我的</h1>
         <div class="py-2 pl-2">
           <NuxtLink to="/support">
             <img
@@ -133,7 +133,7 @@ onUnmounted(() => {
                   src="/images/home/normal-circle.webp"
                   width="240"
                   height="240"
-                  alt="綠色火山君"
+                  alt=""
                 />
               </div>
             </div>
@@ -208,13 +208,14 @@ onUnmounted(() => {
       <button
         v-else
         class="gradient-card-border relative mb-3 min-h-28 w-full overflow-hidden rounded-3xl bg-neutral px-6 py-[25.5px] text-start"
+        :class="{ invisible: !ready }"
         :disabled="!ready"
         @click="showCeremonyNav = true"
       >
         <div class="max-w-51.75">
-          <h1 class="mb-1 text-lg font-bold text-alert-success">
+          <h2 class="mb-1 text-lg font-bold text-alert-success">
             開始下班儀式
-          </h1>
+          </h2>
           <p class="text-xs text-neutral-300">
             電腦要關機才不會當機，大腦也要下班才不會炸裂。
           </p>
@@ -224,7 +225,7 @@ onUnmounted(() => {
             src="/images/home/green-volcano.webp"
             width="1125"
             height="1710"
-            alt="火山君"
+            alt=""
           />
         </div>
       </button>
@@ -269,16 +270,17 @@ onUnmounted(() => {
               src="/icons/my/alarm-add-fill.svg"
               width="22"
               height="22"
-              alt="通知"
+              alt=""
             />
           </div>
           <p class="text-xs font-bold">通知</p>
-          <div to="/my/notify" class="ms-auto">
+          <div class="ms-auto">
             <img
               src="/icons/my/arrowRight.svg"
               width="17"
               height="17"
-              class="size-6 text-sm font-bold"
+              alt=""
+              class="size-6"
             />
           </div>
         </NuxtLink>
@@ -299,7 +301,8 @@ onUnmounted(() => {
               src="/icons/my/arrowRight.svg"
               width="17"
               height="17"
-              class="size-6 text-sm font-bold"
+              alt=""
+              class="size-6"
             />
           </div>
         </NuxtLink>

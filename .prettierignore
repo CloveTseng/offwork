@@ -1,0 +1,8 @@
+.nuxt
+.output
+android
+ios
+public
+design
+package-lock.json
+*.json
