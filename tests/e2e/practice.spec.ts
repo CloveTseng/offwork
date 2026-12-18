@@ -15,6 +15,8 @@ test("直接開啟或重新整理呼吸練習，時長照網址上的分鐘數",
   await page.goto("/find-peace/box-breathe/breathing?minutes=1");
   await expect(page.getByText("01:00", { exact: true })).toBeVisible();
   await page.goto("/find-peace/box-breathe/breathing?minutes=10");
+  // Nuxt 接管頁面時會把網址參數拿掉幾毫秒再放回去，等畫面更新後再重新整理
+  await expect(page.getByText("10:00", { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText("10:00", { exact: true })).toBeVisible();
   await page.goto("/find-peace/box-breathe/breathing?minutes=999");
