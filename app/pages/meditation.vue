@@ -6,12 +6,6 @@ const mode = ref(meditations[0]!);
 const minutes = ref(3),
   bell = ref(true);
 const { today, selectedDate, isReady } = usePracticeDate();
-const { records, remove } = usePracticeRecords();
-const history = computed(() =>
-  meditationDay(records.value, selectedDate.value),
-);
-const confirm = ref(false),
-  deleting = ref(0);
 onMounted(() => {
   const saved = parseMeditationSettings(
     deviceStore.readJson("meditationSettings"),
@@ -113,46 +107,13 @@ const view = useTemplateRef("view");
           開始冥想
         </button>
       </div>
-      <section
-        class="space-y-4 rounded-[28px] bg-neutral-900 p-4"
-        :class="{ invisible: !isReady }"
-      >
-        <h2 class="font-bold">冥想紀錄</h2>
-        <JournalDate v-model="selectedDate" :today="today" />
-        <p class="text-center text-sm text-primary">
-          {{
-            history.sessions.length
-              ? history.sessions.length +
-                " 次 ・ 共 " +
-                elapsedText(history.seconds)
-              : "這天還沒有冥想紀錄"
-          }}
-        </p>
-        <div
-          class="flex items-center gap-3 border-t border-neutral pt-3 text-sm"
-          v-for="r in history.sessions"
-          :key="r.startedAt"
-        >
-          <span class="text-neutral-300">{{
-            clockText(new Date(r.startedAt))
-          }}</span><strong>{{
-            meditations.find((m) => m.id === r.techniqueId)?.name ?? "冥想"
-          }}</strong
-          ><span>{{ elapsedText(r.seconds) }}</span
-          ><button
-            class="ml-auto py-2 text-neutral-300"
-            @click="
-              deleting = r.startedAt;
-              confirm = true;
-            "
-          >
-            刪除
-          </button>
-        </div>
-      </section>
-      <ConfirmRemoval
-        v-model="confirm"
-        @confirm="remove('meditation', deleting)"
+      <PracticeHistory
+        v-model="selectedDate"
+        type="meditation"
+        name="冥想"
+        :items="meditations"
+        :today="today"
+        :is-ready="isReady"
       />
       <LayoutBottomBar class="mt-6" />
     </template>

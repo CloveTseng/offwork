@@ -6,6 +6,7 @@ const currentPage = computed(() => {
   return pathSegments[pathSegments.length - 1] || "default";
 });
 const isOpen = ref(false);
+const goBack = useGoBack(() => "/my");
 </script>
 <template>
   <main class="flex h-full flex-col">
@@ -13,13 +14,14 @@ const isOpen = ref(false);
     <section
       class="sticky flex items-center justify-between bg-neutral-950/80 px-4 py-3 backdrop-blur-sm framed:top-14"
     >
-      <NuxtLink to="/my">
+      <button type="button" @click="goBack">
         <img
           src="/icons/my/arrow-left-s-line.svg"
           width="24"
           height="24"
           alt="返回"
-      /></NuxtLink>
+        />
+      </button>
 
       <h1 class="text-xl font-bold text-white">目標</h1>
       <button type="button" @click="isOpen = true">
@@ -89,6 +91,7 @@ const isOpen = ref(false);
         <li>
           <NuxtLink
             :class="`block w-full rounded-xl px-6 py-4 text-center ${currentPage == 'breath' ? 'bg-neutral-900 text-primary' : ''}`"
+            replace
             to="/my/target/breath"
             @click="isOpen = false"
           >
@@ -98,6 +101,7 @@ const isOpen = ref(false);
         <li>
           <NuxtLink
             :class="`block w-full rounded-xl px-6 py-4 text-center ${currentPage == 'sleep' ? 'bg-neutral-900 text-primary' : ''}`"
+            replace
             to="/my/target/sleep"
             @click="isOpen = false"
           >

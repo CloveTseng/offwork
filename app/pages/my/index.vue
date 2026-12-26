@@ -15,7 +15,9 @@ const todaySummary = useTodaySummary();
 const today = useToday();
 const { day, goal } = useDailyJournal(today);
 const { records } = usePracticeRecords();
-const meditation = computed(() => meditationDay(records.value, today.value));
+const meditation = computed(() =>
+  practiceDay(records.value, "meditation", today.value),
+);
 const haveData = computed(
   () =>
     todaySummary.value.hasPractice ||
@@ -77,7 +79,7 @@ const breathingButton = computed(() => {
     data: String(minutes),
     unit: "分",
     color,
-    url: "/analyze",
+    url: minutes ? "/find-peace#records" : "/find-peace",
     isUpStandard: minutes ? isReached : undefined,
   };
 });
@@ -113,13 +115,14 @@ onUnmounted(() => {
       >
         <div class="size-6 py-2 pr-2"></div>
         <h1 class="text-xl font-bold">我的</h1>
-        <div class="py-2 pl-2">
-          <NuxtLink to="/support">
+        <!-- 看不見時不能用鍵盤按到 -->
+        <div class="py-2 pl-2" :inert="isIntersecting">
+          <NuxtLink to="/my/settings">
             <img
               src="/icons/my/setting.svg"
               width="25"
               height="25"
-              alt="使用說明與支援"
+              alt="設定"
             />
           </NuxtLink>
         </div>
@@ -145,12 +148,12 @@ onUnmounted(() => {
         </div>
 
         <div class="ms-auto p-2">
-          <NuxtLink to="/support">
+          <NuxtLink to="/my/settings">
             <img
               src="/icons/my/setting.svg"
               width="25"
               height="25"
-              alt="使用說明與支援"
+              alt="設定"
             />
           </NuxtLink>
         </div>
@@ -198,7 +201,7 @@ onUnmounted(() => {
               data: String(meditation.sessions.length),
               unit: '次',
               color: meditation.seconds ? 'text-primary' : 'text-neutral-300',
-              url: '/meditation',
+              url: meditation.seconds ? '/meditation#records' : '/meditation',
             }"
           />
           <CardButton :cardButton="breathingButton" />
