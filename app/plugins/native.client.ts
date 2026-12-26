@@ -42,13 +42,8 @@ export default defineNuxtPlugin(async (nuxt) => {
   await LocalNotifications.addListener(
     "localNotificationActionPerformed",
     ({ notification }) => {
-      const screen = notification.extra?.screen;
-      if (screen === "sleep" || screen === "ceremony")
-        void mounted.then(() => {
-          void router.push(
-            screen === "sleep" ? "/sleep" : "/?openCeremony=true",
-          );
-        });
+      const path = reminderPath(notification.extra?.screen);
+      if (path) void mounted.then(() => openReminder(router, path));
     },
   );
   await App.addListener("resume", refresh);

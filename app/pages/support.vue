@@ -1,5 +1,7 @@
 <script setup lang="ts">
-definePageMeta({ header: { title: "使用說明與支援", backTo: "/my" } });
+definePageMeta({
+  header: { title: "使用說明與支援", backTo: "/my", usePrevious: true },
+});
 useSeoMeta({ title: "使用說明與支援 | OFFWORK" });
 const help = [
   [
@@ -16,7 +18,7 @@ const help = [
   ],
   [
     "為什麼沒有收到提醒？",
-    "網頁版只能保存設定。手機版請到「我的 → 通知」開啟提醒、選擇星期，再檢查系統通知權限和專注模式。",
+    "網頁版要開著網頁並允許瀏覽器通知。手機瀏覽器不支援，或想在關掉網頁後也收到，請到「我的 → 通知」開啟提醒、選擇星期，再點「加入行事曆」。手機版請到「我的 → 通知」開啟提醒、選擇星期，再檢查系統通知權限和專注模式。",
   ],
   [
     "大吼練習沒有音量數字？",

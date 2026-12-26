@@ -1,5 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { exportFile, removeBackupFiles } from "~/lib/backupFile";
+import { canNotify } from "~/lib/webReminders";
 import type { Backup } from "~/utils/backup";
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -60,10 +61,16 @@ export function useBackup() {
     return { ...result, isBlocked };
   }
 
-  /** App 第一次匯入提醒時還沒有通知權限，要先問。回傳通知是不是被擋住 */
+  /**
+   * App 第一次匯入提醒時還沒有通知權限，要先問。網頁版由通知頁詢問。
+   * 回傳通知是不是還不能用
+   */
   async function turnOnReminders() {
     let isBlocked = false;
-    if (Capacitor.isNativePlatform() && readReminders().some((r) => r.isNotify))
+    const isOn = readReminders().some((r) => r.isNotify);
+    if (isOn && !Capacitor.isNativePlatform())
+      isBlocked = !canNotify() || Notification.permission !== "granted";
+    else if (isOn)
       try {
         const { LocalNotifications } =
           await import("@capacitor/local-notifications");

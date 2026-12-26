@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import extra from "~/assets/licenses/extra.json";
 
-definePageMeta({ header: { title: "開放原始碼授權", backTo: "/support" } });
+definePageMeta({
+  header: { title: "開放原始碼授權", backTo: "/support", usePrevious: true },
+});
 useSeoMeta({ title: "開放原始碼授權 | OFFWORK" });
 
 interface License {

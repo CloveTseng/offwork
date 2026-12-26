@@ -7,8 +7,8 @@ import {
   elapsedText,
   type JournalEntry,
 } from "../../app/utils/journal";
-import { meditationDay } from "../../app/utils/meditation";
 import {
+  practiceDay,
   summarizeDay,
   type PracticeRecord,
 } from "../../app/utils/practiceRecords";
@@ -75,13 +75,14 @@ test("冥想統計排除其他練習與其他日期", () => {
     startedAt: date.getTime(),
     seconds: 61,
   };
-  const { sessions, seconds } = meditationDay(
+  const { sessions, seconds } = practiceDay(
     [
       m,
       { ...m, seconds: 59 },
       { ...m, type: "yelling" },
       { ...m, startedAt: m.startedAt - 1 },
     ],
+    "meditation",
     date,
   );
   expect(sessions).toHaveLength(2);

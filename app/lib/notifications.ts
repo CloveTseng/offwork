@@ -1,38 +1,39 @@
-import type { Reminder } from "../utils/reminders";
+import {
+  REMINDER_CONTENT,
+  WEEKDAYS,
+  reminderHour,
+  type Reminder,
+} from "../utils/reminders";
 import type {
   LocalNotificationSchema,
   LocalNotificationsPlugin,
   Weekday,
 } from "@capacitor/local-notifications";
-const days = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 export function planNotifications(
   items: Reminder[],
 ): LocalNotificationSchema[] {
   const result: LocalNotificationSchema[] = [];
   for (const item of items) {
     if (!item.isNotify) continue;
-    const sleep = item.type === "睡眠";
+    const { title, body, screen } = REMINDER_CONTENT[item.type];
     for (const day of item.days) {
-      const weekday = days.indexOf(day) + 1;
+      const weekday = WEEKDAYS.indexOf(day) + 1;
       if (!weekday) continue;
       result.push({
         id: 10000 + result.length,
-        title: sleep ? "準備睡了嗎？" : "下班了，也讓腦袋收工吧！",
-        body: sleep
-          ? "記下今天開始休息的時間。"
-          : "留幾分鐘給自己，挑個喜歡的下班儀式。",
-        extra: { screen: sleep ? "sleep" : "ceremony" },
+        title,
+        body,
+        extra: { screen },
         // iOS 沒給 sound 就不會出聲；找不到這個檔名時兩個平台都會用系統預設音
         sound: "default",
         isExactNotification: false,
         schedule: {
           // Android 螢幕關著時也喚醒手機送出，時間仍由系統決定，不需要精準鬧鐘權限。
-          // 外掛 8.3.1 只有每次重新排程後的第一次會喚醒；之後每週重複的那幾次，
-          // 要等使用者開過 App 才會再喚醒（上游已在 main 修正，等 8.x 版）
+          // 每週重複的那幾次要外掛 8.3.2 以上才會喚醒
           allowWhileIdle: true,
           on: {
             weekday: weekday as Weekday,
-            hour: (item.hour % 12) + (item.isMorning ? 0 : 12),
+            hour: reminderHour(item),
             minute: item.min,
             second: 0,
           },

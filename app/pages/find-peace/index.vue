@@ -10,6 +10,7 @@ definePageMeta({
     title: "找回平靜",
   },
 });
+const { today, selectedDate, isReady } = usePracticeDate();
 </script>
 
 <template>
@@ -50,6 +51,15 @@ definePageMeta({
         </li>
       </ul>
     </nav>
+    <PracticeHistory
+      v-model="selectedDate"
+      class="mt-4"
+      type="breathing"
+      name="呼吸"
+      :items="BREATHING_TECHNIQUES"
+      :today="today"
+      :is-ready="isReady"
+    />
     <div class="sticky bottom-0 mt-auto pt-6.75 pb-2">
       <LayoutBottomBar />
     </div>

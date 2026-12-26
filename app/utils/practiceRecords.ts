@@ -167,6 +167,18 @@ export function summarizeDay(
   };
 }
 
+/** 某一種練習當天的每一筆（最新在前）和總秒數 */
+export function practiceDay(
+  records: PracticeRecord[],
+  type: PracticeRecord["type"],
+  date: Date,
+) {
+  const sessions = records
+    .filter((r) => r.type === type && isSameDay(r.startedAt, date))
+    .sort((a, b) => b.startedAt - a.startedAt);
+  return { sessions, seconds: sessions.reduce((sum, r) => sum + r.seconds, 0) };
+}
+
 /** 爆發指數（首頁與分析頁共用）：當天做過練習就降溫到 30％，否則 70％ */
 export function burstIndexOf(summary: DaySummary) {
   return summary.hasPractice ? 30 : 70;

@@ -1,6 +1,4 @@
 import { parseBreathingMinutes } from "./breathing";
-import type { PracticeRecord } from "./practiceRecords";
-import { isSameDay } from "./practiceRecords";
 export const meditations = [
   {
     id: "unwind",
@@ -52,10 +50,4 @@ export function parseMeditationSettings(
     typeof bell === "boolean"
     ? { mode: mode!, minutes: minutes!, bell }
     : null;
-}
-export function meditationDay(records: PracticeRecord[], date: Date) {
-  const sessions = records
-    .filter((r) => r.type === "meditation" && isSameDay(r.startedAt, date))
-    .sort((a, b) => b.startedAt - a.startedAt);
-  return { sessions, seconds: sessions.reduce((sum, r) => sum + r.seconds, 0) };
 }

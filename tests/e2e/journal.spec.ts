@@ -101,7 +101,9 @@ test("冥想在背景暫停，完成後只保存一次，能刪除", async ({ pa
   await page.reload();
   await expect(page.getByText("1 次 ・ 共 01:00")).toBeVisible();
   await page.goto("/my");
-  await expect(page.locator('a[href="/meditation"]')).toContainText("1");
+  await expect(page.locator('a[href="/meditation#records"]')).toContainText(
+    "1",
+  );
   await page.goto("/analyze");
   await expect(page.locator('a[href^="/meditation"]')).toContainText("01:00");
   await page.getByText("冥想", { exact: true }).click();

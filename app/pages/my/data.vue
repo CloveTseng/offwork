@@ -2,7 +2,9 @@
 import { Capacitor } from "@capacitor/core";
 import type { Backup, ImportPlan } from "~/utils/backup";
 
-definePageMeta({ header: { title: "資料備份", backTo: "/my" } });
+definePageMeta({
+  header: { title: "資料備份", backTo: "/my", usePrevious: true },
+});
 useSeoMeta({ title: "資料備份 | OFFWORK" });
 
 const { journal, practice, exportAll, readFile, plan, importAll, clearAll } =
@@ -102,7 +104,9 @@ function startImport() {
       return (
         `已加入${importText(done)}。` +
         (done.isBlocked
-          ? "通知權限沒有開啟，提醒不會響，請到系統設定允許。"
+          ? isNative.value
+            ? "通知權限沒有開啟，提醒不會響，請到系統設定允許。"
+            : "這個瀏覽器還不能通知你，請到「我的 → 通知」完成設定。"
           : "")
       );
     },

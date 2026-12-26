@@ -2,9 +2,9 @@
 
 ![OFFWORK](public/ogImage.webp)
 [![Nuxt.js](https://img.shields.io/badge/Nuxt.js-4.7.1-00DC82?logo=nuxt&logoColor=white)](https://nuxt.com/)
-[![Vue.js](https://img.shields.io/badge/Vue.js-3.5.47-4FC08D?logo=vuedotjs&logoColor=white)](https://vuejs.org/)
+[![Vue.js](https://img.shields.io/badge/Vue.js-3.5.48-4FC08D?logo=vuedotjs&logoColor=white)](https://vuejs.org/)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.3.5-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Capacitor](https://img.shields.io/badge/Capacitor-8.7.1-119EFF?logo=capacitor&logoColor=white)](https://capacitorjs.com/)
+[![Capacitor](https://img.shields.io/badge/Capacitor-8.7.2-119EFF?logo=capacitor&logoColor=white)](https://capacitorjs.com/)
 [![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)](https://vercel.com/)
 
 > 丟掉煩惱，讓腦袋準時下班
@@ -87,7 +87,7 @@ Windows 已安裝 Edge 的話，可以略過 Chromium 安裝步驟，在 PowerSh
 
 - **備份**　到「我的 → 資料備份」匯出。匯入只會加入裝置上沒有的紀錄，已有的紀錄和設定不會改變。備份是沒有加密的 JSON 檔，格式寫在 `app/utils/backup.ts`。
 
-紀錄、筆記、目標和提醒設定都留在目前的瀏覽器，清除網站資料後就會消失。共用裝置上的其他使用者也能看到這些內容。網頁版只儲存提醒設定。手機版可在授權後發送本機通知。
+紀錄、筆記、目標和提醒設定都留在目前的瀏覽器，清除網站資料後就會消失。共用裝置上的其他使用者也能看到這些內容。網頁版開著時會用瀏覽器通知提醒，也能把提醒匯出成行事曆檔（.ics），關掉網頁後由行事曆提醒。手機版可在授權後發送本機通知。
 
 呼吸、冥想和大吼進行中會讓螢幕保持亮著，暫停或結束後恢復原本的自動鎖定。
 

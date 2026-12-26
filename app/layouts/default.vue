@@ -187,6 +187,7 @@ const insetColors = computed(() => ({
               v-if="hasHeaderMeta"
               :title="headerMeta.title"
               :back-to="headerMeta.backTo"
+              :use-previous="headerMeta.usePrevious"
             />
           </header>
 

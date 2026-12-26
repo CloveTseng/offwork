@@ -54,7 +54,7 @@ const volcanoMessage = computed(() => {
     : "這天沒有練習紀錄。";
 });
 
-// 點進各頁時帶著目前選的日期
+// 點進各頁時帶著目前選的日期。呼吸和冥想頁的紀錄在下方，有紀錄時加上 #records 直接捲過去
 const dateQuery = computed(() =>
   isToday.value ? "" : "?date=" + toDateParam(selectedDate.value),
 );
@@ -91,7 +91,7 @@ const breathingCard = computed(() => {
       id: 4,
       title: "呼吸",
       comment: "尚無紀錄，點一下開始呼吸",
-      url: "/find-peace",
+      url: "/find-peace" + dateQuery.value,
     };
   }
   const target = breathingTargetMinutes.value;
@@ -101,7 +101,7 @@ const breathingCard = computed(() => {
     data: minutes,
     unit: `分鐘 / ${target}分鐘`,
     comment: isToday.value ? "今日 / 目標" : "當日 / 目標",
-    url: "/find-peace",
+    url: "/find-peace" + dateQuery.value + "#records",
     charts: "doughnut",
     chartProps: {
       percentage,
@@ -111,7 +111,7 @@ const breathingCard = computed(() => {
 });
 
 const meditation = computed(() =>
-  meditationDay(records.value, selectedDate.value),
+  practiceDay(records.value, "meditation", selectedDate.value),
 );
 const analyzeData = computed(() => {
   const suffix = dateQuery.value;
@@ -152,7 +152,7 @@ const analyzeData = computed(() => {
     {
       id: 5,
       title: "冥想",
-      url: "/meditation" + suffix,
+      url: "/meditation" + suffix + (seconds ? "#records" : ""),
       data: seconds ? elapsedText(seconds) : undefined,
       unit: seconds ? "分：秒" : undefined,
       comment: seconds
