@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { JournalDraft } from "~/composables/useJournalDrafts";
+import type { JournalDraft } from "~/utils/journalDrafts";
 import type { JournalEntry } from "~/utils/journal";
 const props = defineProps<{ kind: JournalEntry["kind"] }>();
 const sleep = props.kind === "sleep";
@@ -43,6 +43,20 @@ function wake() {
     bedtime: start.getTime(),
   });
 }
+function clearBedtime() {
+  // 「我醒了」寫到一半的內容改放到新增紀錄，起點清除後才打得開
+  const key = "wake:" + bedtime.value?.getTime();
+  const kept = drafts.value[key];
+  if (kept && isWritten(kept)) {
+    const newKey = "new:" + kept.item.date;
+    const other = drafts.value[newKey];
+    if (!other || !isWritten(other))
+      drafts.value[newKey] = { ...kept, bedtime: null };
+  }
+  delete drafts.value[key];
+  setBedtime(null);
+  bedtimeError.value = "";
+}
 function saved(date: Date) {
   if (draft.value?.bedtime && draft.value.bedtime === bedtime.value?.getTime())
     setBedtime(null);
@@ -62,10 +76,10 @@ function openDraft(
   }: Partial<JournalDraft> & Pick<JournalDraft, "item">,
 ) {
   const kept = drafts.value[key];
-  const isWritten = kept && kept.original !== JSON.stringify(kept.item);
-  if (!isWritten)
+  if (!kept || !isWritten(kept))
     drafts.value[key] = {
       item: { ...item, tags: [...item.tags] },
+      customTag: "",
       original: JSON.stringify(item),
       editing,
       bedtime,
@@ -79,12 +93,16 @@ function add() {
 function edit(entry: JournalEntry) {
   openDraft("edit:" + entry.id, { item: entry, editing: true });
 }
+function removeEntry() {
+  remove(deleteId.value);
+  delete drafts.value["edit:" + deleteId.value];
+}
 function blankEntry(): JournalEntry {
   const now = new Date();
   const bed = new Date(now.getTime() - 8 * 3600000);
   return {
     kind: props.kind,
-    id: crypto.getRandomValues(new Uint32Array(4)).join("-"),
+    id: randomId(),
     date: toDateParam(selectedDate.value),
     time: isToday.value ? clockText(now) : sleep ? "07:00" : "18:00",
     bed: sleep ? (isToday.value ? clockText(bed) : "23:00") : undefined,
@@ -100,7 +118,9 @@ const week = computed(() =>
     const value = sleep
       ? d.minutes
       : d.moods.reduce((sum, r) => sum + r.score, 0) / (d.moods.length || 1);
-    return { date, value };
+    const text = value ? (sleep ? value / 60 : value).toFixed(1) : "—";
+    const label = value ? text + (sleep ? " 小時" : " 分") : "沒有紀錄";
+    return { date, value, text, label };
   }),
 );
 const mean = computed(() => {
@@ -208,10 +228,7 @@ const highest = computed(() =>
             <div class="flex gap-3">
               <button
                 class="flex-1 py-3 text-neutral-200"
-                @click="
-                  setBedtime(null);
-                  bedtimeError = '';
-                "
+                @click="clearBedtime"
               >
                 清除起點
               </button>
@@ -239,17 +256,12 @@ const highest = computed(() =>
           <button
             v-for="d in week"
             :key="d.date.getTime()"
-            :aria-label="toDateParam(d.date)"
+            :aria-label="`${d.date.getMonth() + 1}/${d.date.getDate()}，${d.label}`"
+            :aria-current="isSameDay(d.date, selectedDate) ? 'date' : undefined"
             class="flex flex-col items-center gap-2 text-xxs text-neutral-300"
             @click="selectedDate = d.date"
           >
-            <span>{{
-              d.value
-                ? sleep
-                  ? (d.value / 60).toFixed(1)
-                  : d.value.toFixed(1)
-                : "—"
-            }}</span>
+            <span>{{ d.text }}</span>
             <span
               class="flex h-14 w-3 items-end overflow-hidden rounded-full bg-neutral"
               ><span
@@ -350,9 +362,10 @@ const highest = computed(() =>
     ><JournalEditor
       v-if="draft"
       v-model="draft.item"
+      v-model:custom-tag="draft.customTag"
       :editing="draft.editing"
       @cancel="discard"
       @saved="saved"
   /></LayoutBottomSheet>
-  <ConfirmRemoval v-model="confirm" @confirm="remove(deleteId)" />
+  <ConfirmRemoval v-model="confirm" @confirm="removeEntry" />
 </template>

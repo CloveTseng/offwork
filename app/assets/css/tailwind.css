@@ -124,6 +124,17 @@
   }
 }
 
+/* 選時間的滾輪：上下兩端淡出 */
+@utility wheel-fade {
+  mask: linear-gradient(
+    180deg,
+    #b2b2b24d 0%,
+    #b2b2b2 25%,
+    #b2b2b2 75%,
+    #b2b2b24d 100%
+  );
+}
+
 @utility scrollbar-hide {
   /* 隱藏 scrollbar */
   scrollbar-width: none;

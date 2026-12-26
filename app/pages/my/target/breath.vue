@@ -11,16 +11,13 @@ const changeMin = (min: number) => {
 onMounted(() => {
   currentMin.value = readBreathingTargetMinutes();
 });
-useSeoMeta({
-  title: "呼吸目標 | 健康生活 OFFWORK APP",
-  ogTitle: "呼吸目標 | 健康生活 OFFWORK APP",
-});
+usePageTitle("呼吸目標");
 </script>
 <template>
   <section class="px-4">
     <button
       class="gradient-card-border w-full rounded-3xl bg-neutral-900 px-6 py-5"
-      @click.stop="isOpen = true"
+      @click="isOpen = true"
     >
       <div class="mb-3 flex items-center justify-between gap-1">
         <div class="flex items-baseline gap-1 text-alert-success">
@@ -45,13 +42,7 @@ useSeoMeta({
   <!-- 時間設定bar -->
   <div class="sticky inset-x-0 bottom-2 mt-auto">
     <LayoutBottomBar class="mt-6.75" v-if="!isOpen" />
-    <LayoutBottomSheet
-      v-model="isOpen"
-      label="呼吸時長"
-      handleMarginBottom="mb-5"
-      :threshold="0.3"
-      :backdrop-fade="0.6"
-    >
+    <LayoutBottomSheet v-model="isOpen" label="呼吸時長" handle-class="pb-5">
       <ul class="text-md text-white">
         <li v-for="value in timeList" :key="value">
           <button

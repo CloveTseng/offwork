@@ -67,7 +67,7 @@
 
 ## 執行測試
 
-執行 `npm run typecheck` 檢查型別，`npm test` 跑單元測試，`npm run format` 整理格式。推送到 `main` 或開 PR 時，GitHub Actions 會跑同一套檢查和瀏覽器測試。
+執行 `npm run typecheck` 檢查型別，`npm test` 跑單元測試，`npm run format` 整理格式。推送到 `main` 或開 PR 時，GitHub Actions 會跑同一套檢查，用 Chromium 和 WebKit 各跑一次瀏覽器測試，並編譯 Android 和 iOS 專案。Dependabot 每週檢查套件更新。
 
 瀏覽器測試會啟動本機正式版，改完程式後要先重新建置。
 
@@ -77,7 +77,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Windows 已安裝 Edge 的話，可以略過 Chromium 安裝步驟，在 PowerShell 設定 `$env:PLAYWRIGHT_CHANNEL="msedge"` 再跑測試。
+Windows 已安裝 Edge 的話，可以略過 Chromium 安裝步驟，在 PowerShell 設定 `$env:PLAYWRIGHT_CHANNEL="msedge"` 再跑測試。要用 Safari 的引擎測試，先執行 `npx playwright install webkit`，再設定 `$env:PLAYWRIGHT_BROWSER="webkit"`。
 
 ## 下班後怎麼用
 
@@ -110,4 +110,4 @@ Android 版把紀錄和設定存入本機 SQLite，沒有另外加密。寫入�
 
 執行 `npm run ios:sync` 產生靜態頁面並同步到 iOS 專案。Mac 上再執行 `npm run ios:open` 開啟 Xcode。iOS 與 Android 共用本機 SQLite 和通知邏輯，網頁版仍使用瀏覽器儲存空間。
 
-[上架文案、客服信箱設定與實機測試清單](APP_STORE.md)
+[兩個平台的上架文案、客服信箱設定與實機測試清單](APP_STORE.md)

@@ -38,8 +38,3 @@ export function readSleepTarget() {
 export function saveSleepTarget(target: SleepTarget) {
   deviceStore.save(STORAGE_KEY, JSON.stringify(target));
 }
-
-/** 換算成小時（取到小數一位），例如 7 時 30 分 → 7.5 */
-export function sleepTargetInHours(target: SleepTarget) {
-  return Math.round((target.hours + target.minutes / 60) * 10) / 10;
-}

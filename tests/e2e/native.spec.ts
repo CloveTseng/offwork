@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, setHidden, test } from "./test";
 import { mockNative } from "./mockNative";
 for (const platform of ["ios", "android"]) {
   test(
@@ -25,11 +25,29 @@ for (const platform of ["ios", "android"]) {
       ).toBe("5");
       await expect
         .poll(() => page.evaluate(() => sessionStorage.getItem("sqlWrite")))
-        .toContain("reminders");
+        .toContain('["reminders",');
       await page.getByRole("switch").first().click();
       await expect
         .poll(() => page.evaluate(() => sessionStorage.getItem("scheduled")))
         .toBe("0");
+      // 拒絕權限後 App 會重新排程一次，不能把原因蓋掉
+      await page.evaluate(() => Reflect.set(window, "denyNotifications", true));
+      await page.getByRole("switch").first().click();
+      await page.getByText("啟用", { exact: true }).click();
+      const denied = page.getByText("請先到系統設定允許 OFFWORK 傳送通知。");
+      await expect(denied).toBeVisible();
+      await page.evaluate(() =>
+        window.dispatchEvent(new Event("offwork:reminders")),
+      );
+      await setHidden(page, false);
+      await page.waitForTimeout(200);
+      await expect(denied).toBeVisible();
+      // 去系統設定允許後回來，提示就消失
+      await page.evaluate(() =>
+        Reflect.set(window, "denyNotifications", false),
+      );
+      await setHidden(page, false);
+      await expect(denied).toHaveCount(0);
       await page.evaluate(() => Reflect.get(window, "fireSleep")());
       await expect(page).toHaveURL(/\/sleep$/);
     },

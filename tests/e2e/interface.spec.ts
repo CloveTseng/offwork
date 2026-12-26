@@ -1,4 +1,4 @@
-import { test, expect, type Locator } from "@playwright/test";
+import { test, expect, type Locator } from "./test";
 
 test("寫到一半關掉編輯面板，草稿還在；按取消才清掉", async ({ page }) => {
   await page.goto("/mood");

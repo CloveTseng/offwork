@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 const isOpen = ref(false);
 // 睡眠時長：存在 localStorage，「我的」頁面的睡眠目標也讀同一份
 const currentMin = ref(DEFAULT_SLEEP_TARGET.minutes);
@@ -12,12 +12,10 @@ onMounted(() => {
   currentMin.value = saved.minutes;
 });
 
-// 定位時間bar
-const anchor = async () => {
+const openSheet = () => {
   tempHour.value = currentHour.value;
   tempMin.value = currentMin.value;
-  isOpen.value = true; // 先打開 BottomSheet
-  await nextTick(); // 等待 DOM 更新
+  isOpen.value = true;
 };
 
 const cancelHandler = () => {
@@ -30,16 +28,13 @@ const submitHandler = () => {
   isOpen.value = false;
 };
 
-useSeoMeta({
-  title: "睡眠目標 | 健康生活 OFFWORK APP",
-  ogTitle: "睡眠目標 | 健康生活 OFFWORK APP",
-});
+usePageTitle("睡眠目標");
 </script>
 <template>
   <section class="px-4">
     <button
       class="gradient-card-border w-full rounded-3xl bg-neutral-900 px-6 py-5"
-      @click.stop="anchor"
+      @click="openSheet"
     >
       <div class="mb-3 flex items-center justify-between gap-1">
         <div
@@ -68,13 +63,7 @@ useSeoMeta({
   <!-- 時間設定bar -->
   <div class="sticky inset-x-0 bottom-2 mt-auto">
     <LayoutBottomBar class="mt-6.75" v-if="!isOpen" />
-    <LayoutBottomSheet
-      v-model="isOpen"
-      label="睡眠時長"
-      handleMarginBottom="mb-5"
-      :threshold="0.3"
-      :backdrop-fade="0.6"
-    >
+    <LayoutBottomSheet v-model="isOpen" label="睡眠時長" handle-class="pb-5">
       <div
         class="relative mx-auto flex max-h-50 max-w-46.25 justify-between pr-4 pb-3.5 pl-4"
       >
@@ -83,7 +72,7 @@ useSeoMeta({
           class="pointer-events-none absolute top-[calc(50%-7px)] right-0 left-0 z-20 h-8.75 -translate-y-1/2 rounded-3xl bg-[#78788014]"
         ></div>
         <!-- 時間區塊 -->
-        <div class="gradient-background flex w-full justify-between text-md">
+        <div class="flex w-full justify-between text-md wheel-fade">
           <CommonInfiniteScroll
             :item-height="38"
             :item-counts="24"
@@ -131,15 +120,3 @@ useSeoMeta({
     </LayoutBottomSheet>
   </div>
 </template>
-
-<style scoped>
-.gradient-background {
-  mask: linear-gradient(
-    180deg,
-    #b2b2b24d 0%,
-    #b2b2b2 25%,
-    #b2b2b2 75%,
-    #b2b2b24d 100%
-  );
-}
-</style>

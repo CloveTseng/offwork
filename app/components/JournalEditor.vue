@@ -2,12 +2,12 @@
 import type { JournalEntry } from "~/utils/journal";
 // 直接編輯上層保管的草稿，面板關掉再打開時內容還在
 const item = defineModel<JournalEntry>({ required: true });
+const customTag = defineModel<string>("customTag", { required: true });
 defineProps<{ editing: boolean }>();
 const emit = defineEmits<{ cancel: []; saved: [date: Date] }>();
 const sleep = item.value.kind === "sleep";
 const words = sleep ? qualities : feelings;
 const { save } = useJournal();
-const custom = ref("");
 const error = ref("");
 const options = computed(() => [...new Set([...moodTags, ...item.value.tags])]);
 const range = computed(() =>
@@ -23,9 +23,16 @@ function toggle(tag: string) {
   else error.value = "最多選 5 個關鍵字。";
 }
 function addTag() {
-  const tag = custom.value.trim();
+  const tag = customTag.value.trim();
   if (tag && !item.value.tags.includes(tag)) toggle(tag);
-  if (item.value.tags.includes(tag)) custom.value = "";
+  if (item.value.tags.includes(tag)) customTag.value = "";
+}
+function onTagEnter(event: KeyboardEvent) {
+  // 用注音等輸入法選字時也會按 Enter，這時不能加入。
+  // Safari 選字的 Enter 沒有 isComposing，只能用 keyCode 229 判斷
+  if (event.isComposing || event.keyCode === 229) return;
+  event.preventDefault();
+  addTag();
 }
 function submit() {
   error.value = "";
@@ -120,11 +127,11 @@ function submit() {
       </div>
       <div class="flex items-end gap-2">
         <input
-          v-model="custom"
+          v-model="customTag"
           aria-label="自訂關鍵字"
           placeholder="其他關鍵字"
           maxlength="10"
-          @keydown.enter.prevent="addTag"
+          @keydown.enter="onTagEnter"
         /><button
           type="button"
           class="shrink-0 rounded-full bg-neutral px-4 py-3 text-sm"

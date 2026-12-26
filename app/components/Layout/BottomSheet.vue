@@ -1,166 +1,100 @@
-<script setup>
-const props = defineProps({
-  modelValue: { type: Boolean, default: false },
+<script setup lang="ts">
+/** 拖過高度的多少比例就關 */
+const CLOSE_RATIO = 0.3;
+/** 拖到底時背板淡出的比例 */
+const BACKDROP_FADE = 0.6;
+
+const isOpen = defineModel<boolean>({ default: false });
+const { hasBottomBar = false, handleClass = "pb-6" } = defineProps<{
   /** 給螢幕報讀器唸的視窗名稱 */
-  label: { type: String, required: true },
-  hasBottomBar: { type: Boolean, default: false },
-  handleMarginBottom: { type: String, default: "mb-6" },
-  threshold: { type: Number, default: 0.3 }, // 拖過高度 30% 就關
-  backdropFade: { type: Number, default: 0.6 }, // 拖曳時背板淡出比例
+  label: string;
+  hasBottomBar?: boolean;
+  /** 把手和內容的間距；這一塊都能拖 */
+  handleClass?: string;
+}>();
+
+const sheet = useTemplateRef("sheet");
+const close = () => {
+  isOpen.value = false;
+};
+useOverlay(() => isOpen.value, sheet, close);
+
+/* 往下拖把手關閉。位移交給 CSS 變數，放開後彈回或滑出都由下面的 transition 處理 */
+const isDragging = ref(false);
+const dragY = ref(0);
+let startY = 0;
+let height = 1;
+watch(isOpen, (open) => {
+  if (open) dragY.value = 0;
 });
-const emit = defineEmits(["update:modelValue"]);
-
-const sheetRef = ref(null);
-const handleRef = ref(null);
-const backdropRef = ref(null);
-
-const dragging = ref(false);
-const startY = ref(0);
-const translateY = ref(0);
-const sheetHeight = ref(0);
-const backdropOpacity = ref(1);
-
-function getClientY(e) {
-  // 兼容 touch / pointer
-  return "touches" in e ? (e.touches?.[0]?.clientY ?? 0) : e.clientY;
+function startDrag(event: PointerEvent) {
+  if (event.button !== 0) return;
+  (event.currentTarget as Element).setPointerCapture(event.pointerId);
+  startY = event.clientY;
+  height = sheet.value!.offsetHeight;
+  isDragging.value = true;
 }
-
-function onDragStart(e) {
-  // 滑鼠僅左鍵
-  if (e.pointerType === "mouse" && e.button !== 0) return;
-  const el = sheetRef.value;
-  if (!el) return;
-
-  dragging.value = true;
-  startY.value = getClientY(e);
-  sheetHeight.value = el.getBoundingClientRect().height;
-  translateY.value = 0;
-
-  el.style.transition = "none";
-  handleRef.value?.setPointerCapture?.(e.pointerId);
-
-  window.addEventListener("pointermove", onDragMove, { passive: false });
-  window.addEventListener("pointerup", onDragEnd, { once: true });
-  window.addEventListener("pointercancel", onDragEnd, { once: true });
+function drag(event: PointerEvent) {
+  if (isDragging.value) dragY.value = Math.max(0, event.clientY - startY);
 }
-
-function onDragMove(e) {
-  if (!dragging.value) return;
-  const el = sheetRef.value;
-  if (!el) return;
-
-  const y = getClientY(e);
-  const dy = Math.max(0, y - startY.value); // 只允許往下
-  translateY.value = dy;
-
-  el.style.transform = `translateY(${dy}px)`;
-  const progress = Math.min(1, dy / sheetHeight.value);
-  // 1 → 1 - fade；例如 fade=0.6 時，最低 0.4
-  backdropOpacity.value = 1 - progress * props.backdropFade;
-
-  e.preventDefault(); // 避免頁面捲動
+function endDrag() {
+  if (!isDragging.value) return;
+  isDragging.value = false;
+  if (dragY.value > height * CLOSE_RATIO) close();
+  else dragY.value = 0;
 }
-
-function onDragEnd() {
-  const el = sheetRef.value;
-  if (!el) return;
-
-  dragging.value = false;
-  window.removeEventListener("pointermove", onDragMove);
-
-  const thresholdPx = sheetHeight.value * props.threshold;
-  if (translateY.value > thresholdPx) {
-    // 超過門檻：收合 + 關閉
-    if (backdropRef.value) {
-      backdropRef.value.style.transition = "opacity 200ms ease-in";
-      backdropOpacity.value = 0;
-    }
-    el.style.transition = "transform 200ms ease-in";
-    el.style.transform = `translateY(${sheetHeight.value}px)`;
-    const done = () => {
-      el.removeEventListener("transitionend", done);
-      emit("update:modelValue", false);
-      translateY.value = 0;
-      backdropOpacity.value = 1;
-    };
-    el.addEventListener("transitionend", done);
-  } else {
-    // 沒超過：彈回頂部
-    el.style.transition = "transform 200ms ease-out";
-    el.style.transform = "translateY(0)";
-    const back = () => {
-      el.removeEventListener("transitionend", back);
-      el.style.transition = "";
-      backdropOpacity.value = 1;
-    };
-    el.addEventListener("transitionend", back);
-  }
-}
-
-function close() {
-  emit("update:modelValue", false);
-}
-useOverlay(() => props.modelValue, sheetRef, close);
-
-onUnmounted(() => {
-  window.removeEventListener("pointermove", onDragMove);
-});
+const backdropOpacity = computed(
+  () => 1 - Math.min(1, dragY.value / height) * BACKDROP_FADE,
+);
 </script>
 
 <template>
   <ClientOnly>
     <Teleport to="#app-overlay-root">
-      <!-- 外層鋪滿 app-wrapper；關閉時預設就不吃事件 -->
-      <div
-        class="absolute inset-0"
-        :class="modelValue ? 'pointer-events-auto' : 'pointer-events-none'"
-      >
-        <!-- Backdrop -->
-        <transition name="backdrop" appear>
+      <Transition name="backdrop" appear>
+        <div
+          v-if="isOpen"
+          class="backdrop pointer-events-auto absolute inset-0 z-40 bg-[#16161699]"
+          :style="{ '--backdrop-opacity': backdropOpacity }"
+          @click="close"
+        ></div>
+      </Transition>
+      <Transition name="sheet" appear>
+        <div
+          v-if="isOpen"
+          ref="sheet"
+          class="sheet pointer-events-auto absolute inset-x-0 bottom-0 z-50 max-h-[96%] overflow-y-auto overscroll-contain rounded-t-4xl bg-neutral-950 px-6 outline-none"
+          :class="{ 'pb-10': !hasBottomBar, 'is-dragging': isDragging }"
+          :style="{ '--drag-y': `${dragY}px` }"
+          role="dialog"
+          aria-modal="true"
+          :aria-label="label"
+          tabindex="-1"
+        >
           <div
-            v-if="modelValue"
-            ref="backdropRef"
-            class="backdrop-layer absolute inset-0 z-40 bg-[#16161699]"
-            :style="{ '--drag': String(backdropOpacity) }"
-            @click="close"
-          ></div>
-        </transition>
-
-        <!-- Sheet -->
-        <transition name="bottomsheets" appear>
-          <div
-            v-if="modelValue"
-            ref="sheetRef"
-            class="sheet absolute inset-x-0 bottom-0 z-50 max-h-[96%] overflow-y-auto overscroll-contain rounded-t-4xl bg-neutral-950 outline-none"
-            style="will-change: transform"
-            :class="hasBottomBar ? 'px-6 pt-5' : 'px-6 pt-5 pb-10'"
-            role="dialog"
-            aria-modal="true"
-            :aria-label="label"
-            tabindex="-1"
+            class="-mx-6 cursor-grab touch-none pt-5 select-none active:cursor-grabbing"
+            :class="handleClass"
+            @pointerdown="startDrag"
+            @pointermove="drag"
+            @pointerup="endDrag"
+            @pointercancel="endDrag"
           >
-            <LayoutBottomBar
-              isInBottomSheet
-              ref="handleRef"
-              class="cursor-grab touch-none select-none active:cursor-grabbing"
-              :class="handleMarginBottom"
-              @pointerdown="onDragStart"
-            />
-            <slot />
+            <div class="mx-auto h-1.25 w-20 rounded-full bg-neutral-850"></div>
           </div>
-        </transition>
-      </div>
+          <button type="button" class="overlay-close" @click="close">
+            關閉視窗
+          </button>
+          <slot />
+        </div>
+      </Transition>
     </Teleport>
   </ClientOnly>
 </template>
 
 <style scoped>
-/* 讓 backdrop 的最終不透明度 = var(--drag)（拖曳時會變）*/
-.backdrop-layer {
-  opacity: var(--drag, 1);
+.backdrop {
+  opacity: var(--backdrop-opacity);
 }
-
-/* Backdrop：淡入淡出 */
 .backdrop-enter-active,
 .backdrop-leave-active {
   transition: opacity 0.3s ease;
@@ -170,13 +104,32 @@ onUnmounted(() => {
   opacity: 0;
 }
 
-/* Sheet：自下而上滑入 */
-.bottomsheets-enter-active,
-.bottomsheets-leave-active {
+.sheet {
+  transform: translateY(var(--drag-y));
+  transition: transform 0.2s ease-out;
+  will-change: transform;
+}
+/* 放開後關閉時要滑出去，不能沿用拖曳中的設定 */
+.sheet.is-dragging:not(.sheet-leave-active) {
+  transition: none;
+}
+/* 關閉動畫還沒跑完，就能點後面的頁面 */
+.backdrop-leave-active,
+.sheet-leave-active {
+  pointer-events: none;
+}
+.sheet-enter-active,
+.sheet-leave-active {
   transition: transform 0.3s ease-in;
 }
-.bottomsheets-enter-from,
-.bottomsheets-leave-to {
+.sheet-enter-from,
+.sheet-leave-to {
   transform: translateY(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    transition: none;
+  }
 }
 </style>

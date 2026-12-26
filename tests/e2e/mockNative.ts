@@ -58,7 +58,10 @@ export function mockNative(os: string) {
           values: [{ name: "breathingTargetMinutes", content: "10" }],
         };
       if (m === "run")
-        sessionStorage.setItem("sqlWrite", JSON.stringify(o.values));
+        sessionStorage.setItem(
+          "sqlWrite",
+          (sessionStorage.getItem("sqlWrite") ?? "") + JSON.stringify(o.values),
+        );
       if (m === "schedule")
         sessionStorage.setItem("scheduled", String(o.notifications.length));
       if (m === "cancelAll") sessionStorage.setItem("scheduled", "0");

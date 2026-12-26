@@ -27,7 +27,7 @@ export default defineNuxtPlugin(async (nuxt) => {
       message: "無法開啟本機資料庫，請重新啟動 OFFWORK。",
     });
   }
-  const sync = notificationSync(LocalNotifications, (message) => {
+  const sync = notificationSync(LocalNotifications, platform, (message) => {
     status.value = message;
   });
   const refresh = () => {
@@ -51,9 +51,10 @@ export default defineNuxtPlugin(async (nuxt) => {
     await App.addListener("backButton", ({ canGoBack }) => {
       if (document.querySelector('[role="dialog"]'))
         window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+      // 在首頁就離開 App，不要一頁一頁退回之前看過的頁面
+      else if (router.currentRoute.value.path === "/") void App.minimizeApp();
       else if (canGoBack) router.back();
-      else if (router.currentRoute.value.path !== "/") void router.replace("/");
-      else void App.minimizeApp();
+      else void router.replace("/");
     });
   nuxt.hook("app:mounted", refresh);
 });

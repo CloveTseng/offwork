@@ -5,7 +5,7 @@ const props = withDefaults(
     label: string;
     itemHeight: number;
     itemCounts: number;
-    defaultValue?: number;
+    defaultValue: number;
     scrollStyle?: string;
     itemStyle?: string;
     isNumberFormat?: boolean;
@@ -14,7 +14,6 @@ const props = withDefaults(
     zeroLabel?: string;
   }>(),
   {
-    defaultValue: 0,
     scrollStyle: "",
     itemStyle: "",
     isNumberFormat: true,

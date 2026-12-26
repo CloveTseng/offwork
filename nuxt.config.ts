@@ -70,7 +70,12 @@ export default defineNuxtConfig({
       htmlAttrs: {
         lang: "zh-Hant",
       },
+      link: [
+        { rel: "manifest", href: "/manifest.webmanifest" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      ],
       meta: [
+        { name: "theme-color", content: "#29292d" },
         {
           name: "description",
           content: `丟掉煩惱，讓腦袋準時下班。用 OFFWORK 啟動你的下班人生。`,

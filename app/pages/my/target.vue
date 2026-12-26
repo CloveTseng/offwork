@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 const route = useRoute();
 // 獲取當前的子路由
 const currentPage = computed(() => {
@@ -77,16 +77,9 @@ const goBack = useGoBack(() => "/my");
         </div>
       </section>
     </div>
-    <!-- 按鈕 -->
     <NuxtPage />
 
-    <LayoutBottomSheet
-      v-model="isOpen"
-      label="切換項目"
-      handleMarginBottom="mb-5"
-      :threshold="0.3"
-      :backdrop-fade="0.6"
-    >
+    <LayoutBottomSheet v-model="isOpen" label="切換項目" handle-class="pb-5">
       <ul class="text-md text-white">
         <li>
           <NuxtLink

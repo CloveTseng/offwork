@@ -4,6 +4,28 @@ type Layer = { close: () => void };
 // 目前開著的視窗，最後一個在最上層。只在瀏覽器端寫入。
 const layers: Layer[] = [];
 
+// Safari 點按鈕時不會把焦點移過去，所以另外記下剛才點的是哪一個
+let clicked: { element: HTMLElement; at: number } | null = null;
+if (import.meta.client)
+  window.addEventListener(
+    "click",
+    ({ target, timeStamp }) => {
+      const element =
+        target instanceof Element &&
+        target.closest<HTMLElement>("a, button, [tabindex]");
+      clicked = element ? { element, at: timeStamp } : null;
+    },
+    { capture: true },
+  );
+/** 是誰打開視窗的，關閉後焦點要回到那裡 */
+function findTrigger() {
+  const focused = document.activeElement;
+  if (focused instanceof HTMLElement && focused !== document.body)
+    return focused;
+  const isRecent = clicked && performance.now() - clicked.at < 1000;
+  return isRecent ? clicked!.element : null;
+}
+
 const pageContent = () => document.querySelector<HTMLElement>(".app-content");
 function onKeydown(event: KeyboardEvent) {
   // Android 的返回鍵也會轉成 Escape（見 plugins/native.client.ts）
@@ -22,10 +44,10 @@ export function useOverlay(
   close: () => void,
 ) {
   const layer: Layer = { close };
-  let trigger: Element | null = null;
+  let trigger: HTMLElement | null = null;
 
   function enter() {
-    trigger = document.activeElement;
+    trigger = findTrigger();
     if (!layers.length) window.addEventListener("keydown", onKeydown);
     layers.push(layer);
     const content = pageContent();
@@ -40,8 +62,7 @@ export function useOverlay(
     window.removeEventListener("keydown", onKeydown);
     const content = pageContent();
     if (content) content.inert = false;
-    if (trigger instanceof HTMLElement && trigger.isConnected)
-      trigger.focus({ preventScroll: true });
+    if (trigger?.isConnected) trigger.focus({ preventScroll: true });
   }
 
   onMounted(() => {

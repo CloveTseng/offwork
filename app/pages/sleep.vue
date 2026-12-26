@@ -1,5 +1,5 @@
 <script setup lang="ts">
 definePageMeta({ header: { backTo: "/", title: "睡眠紀錄" } });
-useSeoMeta({ title: "睡眠紀錄 | OFFWORK" });
+usePageTitle("睡眠紀錄");
 </script>
 <template><JournalPage kind="sleep" /></template>

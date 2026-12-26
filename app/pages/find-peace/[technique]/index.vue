@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 definePageMeta({
   shell: { scrollable: false, statusBar: "secondary" },
 });
@@ -16,12 +16,8 @@ if (!technique) {
   });
 }
 
-useSeoMeta({
-  title: `${technique.name} | 健康生活 OFFWORK APP`,
-  ogTitle: `${technique.name} | 健康生活 OFFWORK APP`,
-});
+usePageTitle(technique.name);
 
-// 控制 Buttom Sheets (時間設定) 顯示狀態
 const showTimeSetting = ref(false);
 
 // 你想呼吸多久？（預設帶入「我的 → 目標」設定的呼吸時長）
@@ -32,14 +28,14 @@ onMounted(() => {
 
 const goBack = useGoBack(() => "/find-peace");
 
-function selectMinutes(minutes) {
+function selectMinutes(minutes: number) {
   breathingMinutes.value = minutes;
   showTimeSetting.value = false;
 }
 </script>
 
 <template>
-  <section class="h-full bg-secondary">
+  <main class="h-full bg-secondary">
     <!-- 返回按鈕 -->
     <button type="button" class="block py-1" @click="goBack">
       <img
@@ -100,14 +96,12 @@ function selectMinutes(minutes) {
       </NuxtLink>
       <LayoutBottomBar class="mt-6.75 mb-2" />
     </div>
-  </section>
+  </main>
   <!-- 時間設定 Bottom Sheet -->
   <LayoutBottomSheet
     v-model="showTimeSetting"
     label="呼吸時長"
-    handleMarginBottom="mb-5"
-    :threshold="0.3"
-    :backdrop-fade="0.6"
+    handle-class="pb-5"
   >
     <ul class="text-center text-white">
       <li v-for="minutes in BREATHING_MINUTE_OPTIONS" :key="minutes">

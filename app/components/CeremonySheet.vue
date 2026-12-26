@@ -4,13 +4,7 @@ const showCeremonyNav = defineModel<boolean>({ required: true });
 
 <template>
   <!-- 下班了，也讓腦袋收工吧！ -->
-  <LayoutBottomSheet
-    v-model="showCeremonyNav"
-    label="下班儀式"
-    hasBottomBar
-    :threshold="0.3"
-    :backdrop-fade="0.6"
-  >
+  <LayoutBottomSheet v-model="showCeremonyNav" label="下班儀式" hasBottomBar>
     <div class="mb-6 text-center">
       <h3 class="mb-2 text-xl font-bold text-white">
         下班了，也讓腦袋收工吧！

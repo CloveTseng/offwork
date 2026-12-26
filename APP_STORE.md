@@ -42,6 +42,7 @@ xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'generic/plat
 npm run ios:open
 ```
 
+- [ ] 第一次解析套件後，把 `ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` 提交進版本控制，之後每台 Mac 才會用同樣的原生套件版本。
 - [ ] 確認 Swift Package Manager 可解析 SQLite、App、Local Notifications、Keep Awake、Filesystem 和 Share。在 Signing & Capabilities 選 Team，確認能註冊沿用的 `dev.clovetseng.offwork`。若需更名，先核對 Android 識別碼，分開設定 iOS 的 Bundle ID，並與 App Store Connect 核對。確認版本 1.0.0，每次重新上傳都要遞增 build。
 - [ ] 用小螢幕和有動態島的 iPhone 測試頂端、底部、鍵盤與深色啟動畫面。開飛航模式冷啟動，新增、編輯、刪除心情和跨夜睡眠，強制關閉後重開確認資料。測試冥想切背景、拒絕麥克風、收音中離開頁面。把自動鎖定設成 30 秒，確認呼吸和冥想途中螢幕不會關掉，並在靜音模式下確認冥想提示音有沒有出來。
 - [ ] 在「我的 → 資料備份」匯出，存到「檔案」App，清除全部資料後再匯入，確認紀錄、目標和提醒都回來。換一支沒允許過通知的手機匯入開啟中的提醒，確認會先詢問通知權限。
@@ -49,3 +50,38 @@ npm run ios:open
 - [ ] Archive 後產生 Privacy Report，核對主程式及各 SDK 的隱私清單、必要 API 理由與實際網路流量。依[資料收集定義](https://developer.apple.com/app-store/app-privacy-details/)填答，另查客服信件處理方式。SQLite 未啟用資料庫加密，仍須核對 SQLCipher 是否連結，依[出口合規說明](https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance/)判定是否需文件。
 - [ ] 確認名稱、圖像、字型和音效的發行權，填寫年齡分級、版權、定價和地區。用正式版本依[截圖規格](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)重拍首頁、心情、睡眠、呼吸、冥想和我的，使用示範資料。
 - [ ] 在 Organizer 執行 Validate App，確認簽署和發行帳號後再上傳 TestFlight。完成實機回歸測試、公開頁面與聯絡方式檢查後才送審。
+
+## 上架 Google Play
+
+需要 JDK 21 和 Android SDK 36。第一次上架前先產生上傳金鑰，檔案和密碼要另外備份，遺失時只能向 Google 申請重設。
+
+```sh
+keytool -genkeypair -v -keystore android/upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+```
+
+在 `android/keystore.properties` 寫入下面四行。這個檔案和 `.jks` 都已設定不進版本控制，不要提交，也不要貼到 issue 或 PR。
+
+```properties
+storeFile=upload.jks
+storePassword=
+keyAlias=upload
+keyPassword=
+```
+
+產生要上傳的檔案，輸出在 `android/app/build/outputs/bundle/release/app-release.aab`。沒有 `keystore.properties` 時也會編譯，但檔案沒有簽署，Google Play 不會接受。
+
+```sh
+npm ci
+npm run android:sync
+cd android
+./gradlew bundleRelease
+```
+
+- [ ] 每次上傳前遞增 `android/app/build.gradle` 的 `versionCode`，`versionName` 和 iOS 版本一致。
+- [ ] 使用 Play 應用程式簽署。先發布到內部測試，從 Play 商店安裝後再測。
+- [ ] 「資料安全性」表單依實際流量填寫：紀錄只存在手機上，沒有帳號、廣告或分析工具，麥克風只在手機上估算音量。隱私權政策使用上方網址，並說明麥克風用途。
+- [ ] 用 Android 7、13 和最新版各測一次。確認狀態列與底部手勢列不擋內容、返回鍵會先關視窗、在首頁會離開 App。WebView 低於 111 時要看到更新說明。
+- [ ] 允許通知後鎖定螢幕，連續兩週確認同一個提醒都會響。在提醒時間剛過、通知還沒出現時打開 App，確認那次提醒仍會送達。
+- [ ] 重開機、換時區後再打開 App，確認提醒時間正確。
+- [ ] 匯出備份、清除全部資料再匯入，確認內容都回來。
+- [ ] 用正式版本拍攝截圖，填寫內容分級、目標年齡層和健康類應用程式聲明。

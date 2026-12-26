@@ -9,6 +9,8 @@ const keys = [
   "breathingTargetMinutes",
   "meditationSettings",
   "reminders",
+  "journalDrafts",
+  "scheduledReminders",
 ];
 type DB = Pick<SQLiteDBConnection, "execute" | "query" | "run">;
 export async function connectStore(

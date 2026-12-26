@@ -174,13 +174,7 @@ function switchType(type: Reminder["type"]) {
     item="提醒"
     @confirm="emit('deleteNotify', notify.id)"
   />
-  <LayoutBottomSheet
-    v-model="isOpen"
-    label="提醒類型"
-    handleMarginBottom="mb-5"
-    :threshold="0.3"
-    :backdrop-fade="0.6"
-  >
+  <LayoutBottomSheet v-model="isOpen" label="提醒類型" handle-class="pb-5">
     <ul>
       <li v-for="type in TYPES" :key="type">
         <button

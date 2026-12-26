@@ -6,7 +6,7 @@ import {
   notificationSync,
   planNotifications,
 } from "../../app/lib/notifications";
-import { readReminders } from "../../app/utils/reminders";
+import { WEEKDAYS, readReminders } from "../../app/utils/reminders";
 function setup() {
   const sql = new DatabaseSync(":memory:");
   const db = {
@@ -75,12 +75,15 @@ test("SQLite 寫入失敗保留待寫資料，重啟能恢復", async () => {
 });
 const item = { ...readReminders()[0]!, isNotify: true };
 test("依星期排程並轉換午夜、中午及下午", () => {
-  const plan = planNotifications([
-    { ...item, hour: 0, isMorning: true, days: ["sun"] },
-    { ...item, hour: 0, days: ["tue"] },
-    { ...item, days: ["sat"] },
-    ...readReminders(),
-  ]);
+  const plan = planNotifications(
+    [
+      { ...item, hour: 0, isMorning: true, days: ["sun"] },
+      { ...item, hour: 0, days: ["tue"] },
+      { ...item, days: ["sat"] },
+      ...readReminders(),
+    ],
+    "android",
+  );
   expect(
     plan.map((n) => [n.schedule?.on?.weekday, n.schedule?.on?.hour]),
   ).toEqual([
@@ -93,15 +96,75 @@ test("依星期排程並轉換午夜、中午及下午", () => {
   // iOS 沒有 sound 就不會出聲；Android 沒有 allowWhileIdle 的話，排程後第一次也不會喚醒手機
   expect(plan.every((n) => n.sound && n.schedule?.allowWhileIdle)).toBe(true);
 });
-test("拒絕權限時不排程，重新開啟再排程，關閉時清除", async () => {
-  const api = {
-    cancelAll: vi.fn(async () => {}),
-    checkPermissions: vi.fn(async () => ({ display: "granted" as const })),
-    areEnabled: vi.fn(async () => ({ value: true })),
-    schedule: vi.fn(async () => ({ notifications: [] })),
-  };
+test("設定相同的提醒只排一次；iPhone 把每天的合併成一則", () => {
+  const daily = { ...item, days: WEEKDAYS };
+  const items = [daily, { ...daily, id: "copy" }, { ...item, days: ["mon"] }];
+  expect(planNotifications(items, "android")).toHaveLength(7);
+  const plan = planNotifications([daily, { ...daily, id: "copy" }], "ios");
+  expect(plan.map((n) => n.schedule?.on)).toEqual([
+    { hour: 18, minute: 0, second: 0 },
+  ]);
+});
+const mockApi = () => ({
+  cancelAll: vi.fn(async () => {}),
+  checkPermissions: vi.fn(async () => ({ display: "granted" as const })),
+  requestPermissions: vi.fn(async () => ({ display: "granted" as const })),
+  areEnabled: vi.fn(async () => ({ value: true })),
+  schedule: vi.fn(async (_: { notifications: unknown[] }) => ({
+    notifications: [],
+  })),
+});
+test("iPhone 只關掉通知中心時照樣排程，最多排 64 則並提醒使用者", async () => {
+  const api = mockApi();
+  api.areEnabled.mockResolvedValue({ value: false });
   const report = vi.fn();
-  const sync = notificationSync(api, report);
+  const items = Array.from({ length: 11 }, (_, min) => ({
+    ...item,
+    id: String(min),
+    min,
+    days: WEEKDAYS.slice(0, 6),
+  }));
+  await notificationSync(api, "ios", report)(items);
+  expect(api.schedule.mock.calls[0]![0].notifications).toHaveLength(64);
+  expect(report).toHaveBeenLastCalledWith(expect.stringContaining("太多"));
+});
+test("Android 剛過提醒時間打開 App，不會取消還沒送出的提醒", async () => {
+  const saved = new Map<string, string>();
+  vi.stubGlobal("window", {
+    localStorage: {
+      getItem: (key: string) => saved.get(key) ?? null,
+      setItem: (key: string, value: string) => saved.set(key, value),
+      removeItem: (key: string) => saved.delete(key),
+    },
+  });
+  vi.useFakeTimers();
+  try {
+    // 2026-12-25 是星期五
+    vi.setSystemTime(new Date(2026, 11, 25, 9));
+    const api = mockApi();
+    const open = () => notificationSync(api, "android", vi.fn());
+    await open()([item]);
+    vi.setSystemTime(new Date(2026, 11, 25, 18, 3));
+    await open()([item]);
+    expect(api.cancelAll).toHaveBeenCalledTimes(1);
+    // 其他天的仍然重排，App 被強制停止後才會恢復
+    const { notifications } = api.schedule.mock.calls[1]![0];
+    expect(notifications).toHaveLength(item.days.length - 1);
+    // 真的改了設定，或已經過了送出的時間，就照常重新排程
+    await open()([{ ...item, min: 30 }]);
+    expect(api.cancelAll).toHaveBeenCalledTimes(2);
+    vi.setSystemTime(new Date(2026, 11, 25, 21));
+    await open()([{ ...item, min: 30 }]);
+    expect(api.cancelAll).toHaveBeenCalledTimes(3);
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
+});
+test("拒絕權限時不排程，重新開啟再排程，關閉時清除", async () => {
+  const api = mockApi();
+  const report = vi.fn();
+  const sync = notificationSync(api, "android", report);
   api.areEnabled.mockResolvedValueOnce({ value: false });
   await sync([item]);
   expect(api.schedule).not.toHaveBeenCalled();

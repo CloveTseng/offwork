@@ -11,6 +11,27 @@ body {
   font-family: "Noto Sans TC", sans-serif;
 }
 
+/* 給螢幕報讀器和鍵盤用的關閉鈕：平常看不到，取得焦點時才顯示 */
+.overlay-close {
+  position: absolute;
+  z-index: 10;
+}
+.overlay-close:not(:focus-visible) {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.overlay-close:focus-visible {
+  top: 12px;
+  right: 16px;
+  border-radius: 999px;
+  background: #44434a;
+  padding: 6px 16px;
+  color: white;
+}
+
 /* 文字輸入欄位要能選取與編輯（Safari 在 user-select: none 底下會無法輸入） */
 input,
 textarea,
