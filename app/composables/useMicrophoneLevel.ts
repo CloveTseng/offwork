@@ -102,8 +102,13 @@ export function useMicrophoneLevel() {
       analyser = audioContext.createAnalyser();
       analyser.fftSize = 2048;
       audioContext.createMediaStreamSource(stream).connect(analyser);
-      await audioContext.resume();
+      // 有些瀏覽器不讓它啟動時會一直沒有回應，等一下就好，不能卡住大吼的計時
+      await Promise.race([
+        audioContext.resume(),
+        new Promise((resolve) => setTimeout(resolve, 1000)),
+      ]);
       if (request !== generation || !analyser) return;
+      if (audioContext.state !== "running") throw new Error("Audio suspended");
       samples = new Float32Array(analyser.fftSize);
       status.value = "active";
       measure();

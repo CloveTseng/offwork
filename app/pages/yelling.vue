@@ -45,22 +45,29 @@ function writeYellingElapsed() {
   sessionStore.save("yellingTimeElapsed", String(elapsed));
 }
 
-const startYelling = () => {
+const startYelling = async () => {
   hasFinished = false;
   isYelling.value = true;
-  if (!import.meta.client) return;
-
-  // 初始化大吼計時
-  yellingStartMs.value = Date.now();
+  yellingStartMs.value = null;
   sessionStore.save("yellingTimeElapsed", "0"); // 先清成 0
   sessionStore.save("yellingPeakDb", null);
+
+  // 要求麥克風權限（瀏覽器規定要在點擊事件內呼叫）
+  await startMic();
+  // 等待授權時已經按停止或離開。停止後又重新開始的話，這裡會是新的一次在等待，也不能動
+  if (
+    hasFinished ||
+    yellingStartMs.value !== null ||
+    !["active", "unavailable"].includes(micStatus.value)
+  )
+    return;
+
+  // 授權有結果才開始計時，看授權說明的時間不算在大吼裡
+  yellingStartMs.value = Date.now();
 
   // 每秒更新一次
   if (yellingTimer) clearInterval(yellingTimer);
   yellingTimer = window.setInterval(writeYellingElapsed, 1000);
-
-  // 要求麥克風權限（瀏覽器規定要在點擊事件內呼叫）
-  startMic();
 };
 
 // 結束大吼：補記時長，並存一筆練習紀錄。
@@ -73,8 +80,13 @@ function finishYelling() {
     clearInterval(yellingTimer);
     yellingTimer = null;
   }
-  if (yellingStartMs.value === null || hasFinished) return;
+  if (hasFinished) return;
   hasFinished = true;
+  // 還在等待授權，沒有真的開始
+  if (yellingStartMs.value === null) {
+    stopMic();
+    return;
+  }
 
   writeYellingElapsed();
 
@@ -154,13 +166,19 @@ onBeforeUnmount(() => {
         {{
           micStatus === "unavailable"
             ? "未使用麥克風，僅顯示動畫"
-            : "音量為估算值"
+            : micStatus === "active"
+              ? "音量為估算值"
+              : "等待麥克風授權，還沒開始計時"
         }}
       </p>
       <!-- 停止按鈕 -->
       <div class="mb-10 rounded-full border-11 border-[#C0C7DC33]">
         <NuxtLink
-          :to="{ path: '/', query: { openFeelingBetter: 'true' } }"
+          :to="
+            yellingStartMs === null
+              ? '/'
+              : { path: '/', query: { openFeelingBetter: 'true' } }
+          "
           class="block rounded-full bg-neutral-950 p-6"
           @click="finishYelling()"
         >

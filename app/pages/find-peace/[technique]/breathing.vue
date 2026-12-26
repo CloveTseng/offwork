@@ -12,6 +12,7 @@ definePageMeta({
  * ────────────────────────────────────────────── */
 const route = useRoute();
 const router = useRouter();
+const goBack = useGoBack(() => `/find-peace/${technique.id}`);
 
 // 依路由參數取得呼吸法；不存在就顯示 404（fatal 的說明見同資料夾 index.vue）
 const technique = getBreathingTechnique(route.params.technique);
@@ -165,11 +166,12 @@ onUnmounted(() => {
 
 <template>
   <!-- 倒數時顯示的呼吸法標題，會隨著 expandMask 淡出 -->
-  <NuxtLink
-    :to="`/find-peace/${technique.id}`"
+  <button
+    type="button"
     class="absolute top-0 z-20 block w-full py-2.5 text-center text-xl font-bold text-white transition duration-1000 framed:top-14"
     :class="{ 'pointer-events-none opacity-0': expandMask }"
     :inert="expandMask"
+    @click="goBack"
   >
     <span class="absolute top-1/2 left-0 block -translate-y-1/2 py-2 pr-2 pl-4">
       <img
@@ -180,7 +182,7 @@ onUnmounted(() => {
       />
     </span>
     {{ technique.name }}
-  </NuxtLink>
+  </button>
   <!-- 一開始的倒數、mask 動畫 -->
   <div
     v-if="showReveal"
@@ -318,7 +320,8 @@ onUnmounted(() => {
             </button>
           </div>
           <!-- 停止（直接結束並回到首頁） -->
-          <NuxtLink to="/?openFeelingCalm" @click="stopSession()">
+          <!-- 用 replace：這一頁一打開就會倒數，留在瀏覽紀錄裡的話，按返回會自己開始新的練習 -->
+          <NuxtLink replace to="/?openFeelingCalm" @click="stopSession()">
             <img
               src="/icons/find-peace/calm-breathe/stop.svg"
               width="53"

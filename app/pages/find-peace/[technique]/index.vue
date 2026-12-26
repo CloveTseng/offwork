@@ -30,6 +30,8 @@ onMounted(() => {
   breathingMinutes.value = readBreathingTargetMinutes();
 });
 
+const goBack = useGoBack(() => "/find-peace");
+
 function selectMinutes(minutes) {
   breathingMinutes.value = minutes;
   showTimeSetting.value = false;
@@ -39,13 +41,13 @@ function selectMinutes(minutes) {
 <template>
   <section class="h-full bg-secondary">
     <!-- 返回按鈕 -->
-    <NuxtLink to="/find-peace" class="block py-1">
+    <button type="button" class="block py-1" @click="goBack">
       <img
         src="/icons/white-left-arrow.svg"
         alt="返回"
         class="h-10 w-12 py-2 pr-2 pl-4 brightness-0"
       />
-    </NuxtLink>
+    </button>
     <!-- 呼吸火山君。矮螢幕限制高度，頭上的雲圈才不會被切掉：圖片上方約 18% 是透明的 -->
     <img
       src="/images/find-peace/calm-breathe/breathing-green-volcano.webp"
