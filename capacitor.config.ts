@@ -18,6 +18,8 @@ const config: CapacitorConfig = {
       iconColor: "#A4CD44",
     },
   },
-  android: { allowMixedContent: false },
+  // 樣式需要 Chrome 111 以上，太舊的 WebView 改顯示說明，不要讓使用者看到空白畫面
+  android: { allowMixedContent: false, minWebViewVersion: 111 },
+  server: { errorPath: "webview-update.html" },
 };
 export default config;
