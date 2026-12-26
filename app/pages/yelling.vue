@@ -1,12 +1,9 @@
-<script setup>
+<script setup lang="ts">
 const ready = ref(false);
 onMounted(() => {
   ready.value = true;
 });
-useSeoMeta({
-  title: "大吼 | 健康生活 OFFWORK APP",
-  ogTitle: "大吼 | 健康生活 OFFWORK APP",
-});
+usePageTitle("大吼");
 
 definePageMeta({
   shell: { scrollable: false },
@@ -31,13 +28,13 @@ const {
   stop: stopMic,
 } = useMicrophoneLevel();
 
-// 新增：大吼開始時間與計時器
-const yellingStartMs = ref(null);
-let yellingTimer = null;
+// 大吼開始時間與計時器
+const yellingStartMs = ref<number | null>(null);
+let yellingTimer: number | null = null;
 
 // 把「已經過秒數」寫入 sessionStorage
 function writeYellingElapsed() {
-  if (!import.meta.client || yellingStartMs.value === null) return;
+  if (yellingStartMs.value === null) return;
   const elapsed = Math.max(
     0,
     Math.floor((Date.now() - yellingStartMs.value) / 1000),
@@ -66,7 +63,6 @@ const startYelling = async () => {
   yellingStartMs.value = Date.now();
 
   // 每秒更新一次
-  if (yellingTimer) clearInterval(yellingTimer);
   yellingTimer = window.setInterval(writeYellingElapsed, 1000);
 };
 
@@ -91,8 +87,11 @@ function finishYelling() {
   writeYellingElapsed();
 
   // 最大分貝：沒有收到麥克風音量時不記錄，首頁會顯示「--」
-  const hasPeak = micStatus.value === "active" && micPeakDb.value !== null;
-  const peakDb = hasPeak ? Math.round(micPeakDb.value) : undefined;
+  const peakDb =
+    micStatus.value === "active" && micPeakDb.value !== null
+      ? Math.round(micPeakDb.value)
+      : undefined;
+  const hasPeak = peakDb !== undefined;
   if (hasPeak) sessionStore.save("yellingPeakDb", String(peakDb));
   stopMic();
 

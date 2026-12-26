@@ -70,7 +70,6 @@ export function useBreathingSession(
   }
 
   function writeElapsed() {
-    if (!import.meta.client) return;
     const sec = Math.min(total, Math.floor(activeMs() / 1000));
     if (sec === lastWrittenSec) return;
     lastWrittenSec = sec;

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, records, setHidden, test } from "./test";
 test("提醒取消、啟用、切換星期與重新載入", async ({ page }) => {
   await page.goto("/my/notify");
   const switches = page.getByRole("switch");
@@ -65,9 +65,7 @@ test("沒有麥克風時仍能大吼，結束只存一次", async ({ page }) => 
   );
   await page.getByAltText("停止大吼").click();
   await page.waitForURL("**/?openFeelingBetter*");
-  const list = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem("practiceRecords") ?? "[]"),
-  );
+  const list = await records(page);
   expect(list).toHaveLength(1);
   expect(list[0].peakDb).toBeUndefined();
 });
@@ -76,13 +74,7 @@ test("呼吸練習切到背景會暫停", async ({ page }) => {
   await page.waitForFunction(
     () => Number(sessionStorage.getItem("breathingTimeElapsed")) >= 1,
   );
-  await page.evaluate(() => {
-    Object.defineProperty(document, "hidden", {
-      value: true,
-      configurable: true,
-    });
-    document.dispatchEvent(new Event("visibilitychange"));
-  });
+  await setHidden(page, true);
   await expect(page.getByAltText("繼續")).toHaveCount(1);
 });
 
@@ -138,19 +130,11 @@ test("大吼時離開分頁會停止收音並保存估算音量", async ({ page 
     await page.waitForFunction(
       () => Number(sessionStorage.getItem("yellingTimeElapsed")) >= 1,
     );
-    await page.evaluate(() => {
-      Object.defineProperty(document, "hidden", {
-        value: true,
-        configurable: true,
-      });
-      document.dispatchEvent(new Event("visibilitychange"));
-    });
+    await setHidden(page, true);
     await expect(page.getByAltText("開始大吼")).toBeVisible();
-    const records = await page.evaluate(() =>
-      JSON.parse(localStorage.getItem("practiceRecords") ?? "[]"),
-    );
-    expect(records).toHaveLength(1);
-    expect(records[0].peakDb).toBeUndefined();
+    const list = await records(page);
+    expect(list).toHaveLength(1);
+    expect(list[0].peakDb).toBeUndefined();
     return;
   }
   await page.addInitScript(() => {
@@ -174,20 +158,12 @@ test("大吼時離開分頁會停止收音並保存估算音量", async ({ page 
   await page.waitForFunction(
     () => Number(sessionStorage.getItem("yellingTimeElapsed")) >= 1,
   );
-  await page.evaluate(() => {
-    Object.defineProperty(document, "hidden", {
-      value: true,
-      configurable: true,
-    });
-    document.dispatchEvent(new Event("visibilitychange"));
-  });
+  await setHidden(page, true);
   await expect(page.getByAltText("開始大吼")).toBeVisible();
   expect(
     await page.evaluate(() => Reflect.get(window, "testTrack").readyState),
   ).toBe("ended");
-  const saved = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem("practiceRecords") ?? "[]"),
-  );
+  const saved = await records(page);
   expect(saved).toHaveLength(1);
   expect(saved[0].peakDb).toBeGreaterThanOrEqual(30);
 });

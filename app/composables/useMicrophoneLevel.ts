@@ -64,11 +64,7 @@ export function useMicrophoneLevel() {
 
   /** 要求麥克風權限並開始量測；必須在使用者點擊的事件處理中呼叫 */
   async function start() {
-    if (
-      (status.value !== "idle" && status.value !== "unavailable") ||
-      !import.meta.client
-    )
-      return;
+    if (status.value !== "idle" && status.value !== "unavailable") return;
 
     const AudioContextClass =
       window.AudioContext ??

@@ -11,7 +11,6 @@ export function usePracticeRecords() {
   const isLoaded = useState("practiceRecordsLoaded", () => false);
 
   function load() {
-    if (!import.meta.client) return;
     records.value = readPracticeRecords();
     isLoaded.value = true;
   }
@@ -37,13 +36,11 @@ export function usePracticeRecords() {
   function sync(event: StorageEvent) {
     if (event.key === PRACTICE_RECORDS_KEY || event.key === null) load();
   }
-  if (getCurrentInstance()) {
-    onMounted(() => {
-      load();
-      window.addEventListener("storage", sync);
-    });
-    onUnmounted(() => window.removeEventListener("storage", sync));
-  }
+  onMounted(() => {
+    load();
+    window.addEventListener("storage", sync);
+  });
+  onUnmounted(() => window.removeEventListener("storage", sync));
 
   return { records, isLoaded, load, save, remove };
 }

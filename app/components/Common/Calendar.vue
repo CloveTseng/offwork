@@ -1,9 +1,9 @@
 <script setup lang="ts">
-const { selected, max = new Date() } = defineProps<{
+const { selected, max } = defineProps<{
   /** 目前選取的日期 */
   selected: Date;
   /** 可以選的最後一天（通常是今天）；之後的日期顯示為灰色且不能點 */
-  max?: Date;
+  max: Date;
 }>();
 const emit = defineEmits<{ selectDay: [day: Date] }>();
 

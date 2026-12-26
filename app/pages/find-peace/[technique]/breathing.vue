@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 definePageMeta({
   shell: {
     scrollable: false,
@@ -12,7 +12,6 @@ definePageMeta({
  * ────────────────────────────────────────────── */
 const route = useRoute();
 const router = useRouter();
-const goBack = useGoBack(() => `/find-peace/${technique.id}`);
 
 // 依路由參數取得呼吸法；不存在就顯示 404（fatal 的說明見同資料夾 index.vue）
 const technique = getBreathingTechnique(route.params.technique);
@@ -23,11 +22,9 @@ if (!technique) {
     fatal: import.meta.client,
   });
 }
+const goBack = useGoBack(() => `/find-peace/${technique.id}`);
 
-useSeoMeta({
-  title: `${technique.name}練習中 | 健康生活 OFFWORK APP`,
-  ogTitle: `${technique.name}練習中 | 健康生活 OFFWORK APP`,
-});
+usePageTitle(`${technique.name}練習中`);
 
 /* ──────────────────────────────────────────────
  * 呼吸分鐘數（query；無效時 fallback 預設分鐘數）
@@ -64,20 +61,9 @@ const {
   },
 );
 
-// 格式化 MM:SS（分鐘至少 2 位）
-const displayTime = computed(() => {
-  const mm = String(Math.floor(remainingSec.value / 60)).padStart(2, "0");
-  const ss = String(remainingSec.value % 60).padStart(2, "0");
-  return `${mm}:${ss}`;
-});
-
 const phaseLabel = computed(() =>
   isPaused.value ? "已暫停" : BREATH_PHASE_LABELS[phase.value.type],
 );
-
-// 遮罩中心的偏移（相對於畫面中央 50%/50%）
-const revealOffsetX = ref("0px"); // 例：'16px' 或 '2vw'
-const revealOffsetY = ref("0px"); // 例：'24px' 或 '10vh'
 
 /* ──────────────────────────────────────────────
  * 標題與操作按鈕：開始時先顯示幾秒再淡出，之後點畫面切換。
@@ -91,7 +77,7 @@ const showControls = computed(
     expandMask.value &&
     (isControlsOpen.value || isPaused.value || hasKeyboardFocus.value),
 );
-let controlsTimer = null;
+let controlsTimer: ReturnType<typeof setTimeout> | undefined;
 
 function peekControls() {
   isControlsOpen.value = true;
@@ -115,17 +101,9 @@ function handlePauseClick() {
 const showReveal = ref(true); // 是否顯示遮罩＋文案
 const preSec = ref(3); // 倒數數字
 const expandMask = ref(false); // 最後 1 秒啟動擴張動畫
-let preTimer = null;
+let preTimer: ReturnType<typeof setInterval> | undefined;
 
 function startPreRoll() {
-  // 若已經在跑，避免重複啟動
-  if (preTimer) return;
-
-  // 明確重置前置狀態
-  preSec.value = 3;
-  expandMask.value = false;
-  showReveal.value = true;
-
   preTimer = setInterval(() => {
     preSec.value -= 1;
 
@@ -135,11 +113,8 @@ function startPreRoll() {
     }
 
     // 結束：關閉遮罩，主畫面動畫與呼吸倒數正式開始
-    if (preSec.value <= 0) {
+    if (preSec.value === 0) {
       clearInterval(preTimer);
-      preTimer = null;
-
-      preSec.value = 0; // 夾住，避免負數閃爍
       showReveal.value = false;
 
       startSession();
@@ -151,16 +126,11 @@ function startPreRoll() {
 /* ──────────────────────────────────────────────
  * 生命週期：掛載/卸載
  * ────────────────────────────────────────────── */
-onMounted(() => {
-  startPreRoll();
-});
+onMounted(startPreRoll);
 
 onUnmounted(() => {
   clearTimeout(controlsTimer);
-  if (preTimer) {
-    clearInterval(preTimer);
-    preTimer = null;
-  }
+  clearInterval(preTimer);
 });
 </script>
 
@@ -188,14 +158,12 @@ onUnmounted(() => {
     v-if="showReveal"
     class="reveal-mask | pointer-events-none absolute inset-0 z-10 bg-neutral-950"
     :class="{ 'reveal-expand': expandMask }"
-    :style="{ '--dx': revealOffsetX, '--dy': revealOffsetY }"
   ></div>
   <!-- 標題（永遠在洞口下方 20px） -->
   <h3
     v-if="showReveal"
     class="reveal-title pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 text-center text-h4 font-bold text-white transition-transform duration-1000 ease-breath"
     :class="{ 'reveal-slide': expandMask }"
-    :style="{ '--dx': revealOffsetX, '--dy': revealOffsetY }"
   >
     準備開始囉
   </h3>
@@ -204,7 +172,6 @@ onUnmounted(() => {
     v-if="showReveal"
     class="reveal-count pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 text-center text-h1 font-bold text-alert-success transition-transform duration-1000 ease-breath"
     :class="{ 'reveal-slide': expandMask }"
-    :style="{ '--dx': revealOffsetX, '--dy': revealOffsetY }"
   >
     {{ preSec }}
   </p>
@@ -216,8 +183,6 @@ onUnmounted(() => {
       { 'is-still': !isRunning },
     ]"
     :style="{
-      '--dx': revealOffsetX,
-      '--dy': revealOffsetY,
       '--breath-duration': `${transitionSec}s`,
     }"
     @click.self="toggleControls"
@@ -232,7 +197,7 @@ onUnmounted(() => {
     <p
       class="pointer-events-none relative z-20 text-center text-h2 font-bold text-neutral-900"
     >
-      {{ displayTime }}
+      {{ elapsedText(remainingSec) }}
     </p>
     <!-- 換階段時唸出「吸氣」「憋氣」「吐氣」；不含每秒變動的數字，才不會一直打斷 -->
     <p class="sr-only" aria-live="assertive">
@@ -298,7 +263,11 @@ onUnmounted(() => {
               : 'pointer-events-none opacity-0'
           "
           :inert="!expandMask"
-          @focusin="hasKeyboardFocus = $event.target.matches(':focus-visible')"
+          @focusin="
+            hasKeyboardFocus = ($event.target as Element).matches(
+              ':focus-visible',
+            )
+          "
           @focusout="hasKeyboardFocus = false"
         >
           <!-- 暫停按鈕 -->
@@ -346,54 +315,44 @@ onUnmounted(() => {
   initial-value: 120px;
 }
 
-/* ===== 位置統一：以畫面中心為基準，允許偏移 =====
-   --dx / --dy：洞口中心相對「畫面正中央(50%/50%)」的偏移量
-   預設 0px；可在 template 的 :style 綁定自由調整。 */
+/* 開場的圓洞，圓心在畫面正中央 */
 .reveal-mask {
   --hole: 120px;
   --inset-shift: 0px; /* App 裡遮罩會延伸到安全區域，上下不等高時把洞口移回原位 */
-  --dx: 0px;
-  --dy: 0px;
 
   -webkit-mask-image: radial-gradient(
-    circle at calc(50% + var(--dx)) calc(50% + var(--dy) + var(--inset-shift)),
+    circle at 50% calc(50% + var(--inset-shift)),
     transparent var(--hole),
     #000 calc(var(--hole) + 1px)
   );
   mask-image: radial-gradient(
-    circle at calc(50% + var(--dx)) calc(50% + var(--dy) + var(--inset-shift)),
+    circle at 50% calc(50% + var(--inset-shift)),
     transparent var(--hole),
     #000 calc(var(--hole) + 1px)
   );
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
-  transition: --hole 1s cubic-bezier(0.6, 0, 0.4, 1);
+  transition: --hole 1s var(--ease-breath);
 }
 
-/* 洞口擴張（你原本的數值可依需求微調） */
 .reveal-expand {
   --hole: 650px;
 }
 
-/* ===== 內容縮放的原點：跟洞口中心一致 ===== */
 .content-origin {
-  --dx: 0px;
-  --dy: 0px;
-  transform-origin: calc(50% + var(--dx)) calc(50% + var(--dy));
+  transform-origin: center;
 }
 
-/* ===== 兩段文字：永遠相對於洞口定位 ===== */
+/* 兩段文字排在圓洞下方 */
 .reveal-title {
-  left: calc(50% + var(--dx));
-  top: calc(50% + var(--dy) + 160px);
+  top: calc(50% + 160px);
 }
 
 .reveal-count {
-  left: calc(50% + var(--dx));
-  top: calc(50% + var(--dy) + 220px);
+  top: calc(50% + 220px);
 }
 
-/* 文字的滑出動畫（保留你原來的 transform 視覺效果） */
+/* 文字的滑出動畫 */
 .reveal-slide {
   /* 用 translate 而不是 transform：Tailwind 4 的 -translate-x-1/2 也是 translate 屬性，
      寫成 transform 兩者會疊加，文字會往左偏半個身位 */
@@ -407,7 +366,7 @@ onUnmounted(() => {
 
 /* 火山君 */
 .breathing-volcano {
-  transition: bottom var(--breath-duration, 0s) cubic-bezier(0.6, 0, 0.4, 1);
+  transition: bottom var(--breath-duration, 0s) var(--ease-breath);
 }
 .breathing-volcano.is-full {
   bottom: 85px;
@@ -417,9 +376,9 @@ onUnmounted(() => {
 .breathing-circle {
   transform: translateX(-50%) scale(1);
   transition:
-    width 0.5s cubic-bezier(0.6, 0, 0.4, 1),
-    height 0.5s cubic-bezier(0.6, 0, 0.4, 1),
-    transform var(--breath-duration, 0s) cubic-bezier(0.6, 0, 0.4, 1);
+    width 0.5s var(--ease-breath),
+    height 0.5s var(--ease-breath),
+    transform var(--breath-duration, 0s) var(--ease-breath);
 }
 .breathing-circle.is-full {
   transform: translateX(-50%) scale(5);
@@ -428,7 +387,7 @@ onUnmounted(() => {
 /* 吸氣吐氣白色條 */
 .breathing-bar {
   width: 24px;
-  transition: width var(--breath-duration, 0s) cubic-bezier(0.6, 0, 0.4, 1);
+  transition: width var(--breath-duration, 0s) var(--ease-breath);
 }
 .breathing-bar.is-full {
   width: 100%;
@@ -442,8 +401,8 @@ onUnmounted(() => {
 }
 .is-still .breathing-circle {
   transition:
-    width 0.5s cubic-bezier(0.6, 0, 0.4, 1),
-    height 0.5s cubic-bezier(0.6, 0, 0.4, 1);
+    width 0.5s var(--ease-breath),
+    height 0.5s var(--ease-breath);
 }
 
 /* 吸/吐文字過渡 */
@@ -455,8 +414,20 @@ onUnmounted(() => {
 .breath-label-leave-to {
   opacity: 0.3;
 }
-.breath-label-enter-to,
-.breath-label-leave-from {
-  opacity: 1;
+
+/* 使用者在系統開了「減少動態效果」：不縮放畫面，圓圈只微微變大，節奏看白色條和文字 */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-mask,
+  .reveal-title,
+  .reveal-count,
+  .content-origin {
+    transition: none;
+  }
+  .breathing-volcano.is-full {
+    bottom: 102px;
+  }
+  .breathing-circle.is-full {
+    transform: translateX(-50%) scale(1.2);
+  }
 }
 </style>

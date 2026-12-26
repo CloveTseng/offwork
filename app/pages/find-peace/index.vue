@@ -1,8 +1,5 @@
-<script setup>
-useSeoMeta({
-  title: "找回平靜 | 健康生活 OFFWORK APP",
-  ogTitle: "找回平靜 | 健康生活 OFFWORK APP",
-});
+<script setup lang="ts">
+usePageTitle("找回平靜");
 
 definePageMeta({
   header: {

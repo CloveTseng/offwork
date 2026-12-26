@@ -5,7 +5,7 @@ import type { Backup, ImportPlan } from "~/utils/backup";
 definePageMeta({
   header: { title: "資料備份", backTo: "/my", usePrevious: true },
 });
-useSeoMeta({ title: "資料備份 | OFFWORK" });
+usePageTitle("資料備份");
 
 const { journal, practice, exportAll, readFile, plan, importAll, clearAll } =
   useBackup();

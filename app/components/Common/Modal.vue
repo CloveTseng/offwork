@@ -34,6 +34,9 @@ useOverlay(() => show.value, panel, close);
           tabindex="-1"
           class="pointer-events-auto absolute top-1/2 left-1/2 z-50 -translate-x-1/2 -translate-y-1/2 outline-none"
         >
+          <button type="button" class="overlay-close" @click="close">
+            關閉視窗
+          </button>
           <slot />
         </div>
       </Transition>

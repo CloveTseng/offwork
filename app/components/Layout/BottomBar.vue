@@ -1,25 +1,6 @@
-<script setup>
-const props = defineProps({
-  /**
-   * 是否是放在開啟中的 Bottom Sheet 裡面的版本（比較短，顏色也不一樣）
-   * @type {Boolean}
-   */
-  isInBottomSheet: {
-    type: Boolean,
-    default: false,
-  },
-});
-const { isInBottomSheet } = toRefs(props);
-</script>
-
 <template>
   <!-- 底部橫杠 -->
   <div
-    class="mx-auto h-1.25 rounded-full"
-    :class="
-      isInBottomSheet
-        ? 'w-20 bg-neutral-850'
-        : 'home-indicator w-33.5 bg-neutral'
-    "
+    class="home-indicator mx-auto h-1.25 w-33.5 rounded-full bg-neutral"
   ></div>
 </template>

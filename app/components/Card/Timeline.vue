@@ -1,14 +1,10 @@
 <script setup lang="ts">
-const {
-  activeView = "day",
-  slots = [],
-  dayLabel = "今天",
-} = defineProps<{
-  activeView?: AnalysisView;
+const { activeView, slots, dayLabel } = defineProps<{
+  activeView: AnalysisView;
   /** 有大吼的時段 [欄, 小時(0–23), 次數]，由 summarizeYelling 算出 */
-  slots?: YellingSummary["slots"];
+  slots: YellingSummary["slots"];
   /** 日檢視時欄位下方的文字（今天，或其他日期） */
-  dayLabel?: string;
+  dayLabel: string;
 }>();
 
 // 各檢視的欄位：日 1 欄、週 7 欄（日～六）、月 5 欄（每 7 天一欄）、年 12 欄（1～12 月）

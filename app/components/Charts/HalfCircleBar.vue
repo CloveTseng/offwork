@@ -1,8 +1,8 @@
 <script setup lang="ts">
-const { value = 70 } = defineProps<{
+const { value } = defineProps<{
   chartTitle: string;
   /** 指數（0–100） */
-  value?: number;
+  value: number;
 }>();
 const progress = ref(0);
 const config = {

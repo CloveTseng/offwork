@@ -1,16 +1,10 @@
-<script setup>
-defineProps({
-  dateText: {
-    type: String,
-    required: true,
-  },
+<script setup lang="ts">
+defineProps<{
+  dateText: string;
   /** 是否還能往後一段時間（已經在最新的日期時為 false，右箭頭顯示為灰色） */
-  canGoNext: {
-    type: Boolean,
-    default: false,
-  },
-});
-const emits = defineEmits(["openModal", "prev", "next"]);
+  canGoNext: boolean;
+}>();
+const emits = defineEmits<{ openModal: []; prev: []; next: [] }>();
 </script>
 <template>
   <section class="flex items-center justify-between">

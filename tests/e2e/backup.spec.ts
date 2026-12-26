@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { readFile } from "node:fs/promises";
 import { mockNative } from "./mockNative";
 
@@ -51,6 +51,8 @@ const backupFile = (content: object) => ({
 });
 const stored = (page: Page) =>
   page.evaluate(() => Object.fromEntries(Object.entries(localStorage)));
+/** 清除後只留下清除的時間 */
+const cleared = { clearedAt: expect.any(String) };
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 
@@ -88,9 +90,10 @@ test("匯出、清除再匯入，紀錄和設定都回得來", async ({ page }) 
   await button(page, "清除全部資料").click();
   await button(page, "全部清除").click();
   await expect(page.getByText("已清除這台裝置上的紀錄和設定。")).toBeVisible();
+  await expect(dialog).toHaveCount(0);
   await expect(button(page, "清除全部資料")).toBeFocused();
   await expect(page.getByText("目前還沒有紀錄")).toBeVisible();
-  expect(await stored(page)).toEqual({});
+  expect(await stored(page)).toEqual(cleared);
   // 不重新整理，其他頁也要跟著清空
   await page.goBack();
   await expect(page.getByText("記錄心情")).toBeVisible();
@@ -101,7 +104,7 @@ test("匯出、清除再匯入，紀錄和設定都回得來", async ({ page }) 
   await expect(dialog).toContainText(
     "會加入心情 1 筆、睡眠 1 筆、練習 1 筆，還有睡眠目標、呼吸時長。",
   );
-  expect(await stored(page)).toEqual({});
+  expect(await stored(page)).toEqual(cleared);
   await dialog.getByRole("button", { name: "匯入" }).click();
   await expect(page.getByText(/^已加入心情 1 筆/)).toBeVisible();
   const restored = await stored(page);

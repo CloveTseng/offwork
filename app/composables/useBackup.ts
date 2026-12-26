@@ -1,5 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { exportFile, removeBackupFiles } from "~/lib/backupFile";
+import { nativePermission } from "~/lib/nativePermission";
 import { canNotify } from "~/lib/webReminders";
 import type { Backup } from "~/utils/backup";
 
@@ -10,7 +11,7 @@ export function useBackup() {
   const { list: journal, load: loadJournal, insert, reset } = useJournal();
   const { records: practice, load: loadPractice } = usePracticeRecords();
   const bedtime = useState<Date | null>("bedtime", () => null);
-  const clearDrafts = useClearDrafts();
+  const drafts = [useJournalDrafts("mood"), useJournalDrafts("sleep")];
   // 另一個分頁可能剛存了新的紀錄，動手前先重讀
   function refresh() {
     loadJournal();
@@ -72,10 +73,7 @@ export function useBackup() {
       isBlocked = !canNotify() || Notification.permission !== "granted";
     else if (isOn)
       try {
-        const { LocalNotifications } =
-          await import("@capacitor/local-notifications");
-        isBlocked =
-          (await LocalNotifications.requestPermissions()).display !== "granted";
+        isBlocked = !(await nativePermission(true));
       } catch {
         isBlocked = true;
       }
@@ -88,7 +86,8 @@ export function useBackup() {
     reset();
     loadPractice();
     bedtime.value = null;
-    clearDrafts();
+    for (const draft of drafts) draft.value = {};
+    markDraftsCleared();
     announceReminders();
     await Promise.all([...cleared, removeBackupFiles()]);
   }

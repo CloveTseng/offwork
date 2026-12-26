@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ header: { title: "找回平靜", backTo: "/" } });
-useSeoMeta({ title: "冥想 | OFFWORK" });
+usePageTitle("冥想");
 const active = ref(false);
 const mode = ref(meditations[0]!);
 const minutes = ref(3),

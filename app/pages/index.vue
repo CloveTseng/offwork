@@ -1,8 +1,5 @@
-<script setup>
-useSeoMeta({
-  title: "首頁 | 健康生活 OFFWORK APP",
-  ogTitle: "首頁 | 健康生活 OFFWORK APP",
-});
+<script setup lang="ts">
+usePageTitle("首頁");
 
 definePageMeta({
   shell: {
@@ -12,8 +9,6 @@ definePageMeta({
   },
 });
 
-const route = useRoute();
-const router = useRouter();
 const { bedtime } = useBedtime();
 // 最快會響的下班提醒；還沒開啟時引導去設定
 const reminderLabel = ref("設定下班提醒");
@@ -26,133 +21,31 @@ onMounted(() => {
     reminderLabel.value = "下班儀式｜" + reminderTimeText(next.reminder);
 });
 
-// 是否帶了 openCeremony 或 openFeelingBetter 或 openFeelingCalm 參數（空字串/true/1 都視為存在）
-const hasOpenParam = computed(() => route.query.openCeremony !== undefined);
-const hasFeelingParam = computed(
-  () => route.query.openFeelingBetter !== undefined,
-);
-const hasCalmParam = computed(() => route.query.openFeelingCalm !== undefined);
+// 三個底部面板：下班儀式，以及大吼、呼吸結束後的「舒服點了嗎？」「平靜點了嗎？」
+const showCeremonyNav = useQueryFlag("openCeremony");
+const showFeelingBetter = useQueryFlag("openFeelingBetter");
+const showFeelingCalm = useQueryFlag("openFeelingCalm");
 
-// 控制 Buttom Sheets (下班儀式、舒服點了嗎？、平靜點了嗎？) 顯示狀態
-const showCeremonyNav = ref(false);
-const showFeelingBetter = ref(false);
-const showFeelingCalm = ref(false);
-
-// 今天是否已經做過練習（大吼或呼吸）：決定火山君的顏色、標語與爆發指數。
+// 今天是否已經做過練習（大吼、呼吸或冥想）：決定火山君的顏色、標語與爆發指數。
 // 來自存在瀏覽器的練習紀錄，所以關掉分頁再回來仍然記得，隔天會重新開始
 const todaySummary = useTodaySummary();
 // 讀到紀錄前先不顯示火山君與標語，已經練習過的人才不會先看到「悶燒中」閃一下
 const { isLoaded } = usePracticeRecords();
 const isRelieved = computed(() => todaySummary.value.hasPractice);
 
-// 監看 URL → UI（下班儀式）
-watch(hasOpenParam, (has) => {
-  if (has && !showCeremonyNav.value) showCeremonyNav.value = true;
-  if (!has && showCeremonyNav.value) showCeremonyNav.value = false;
-});
-
-// 監看 URL → UI（舒服點了嗎？）
-watch(hasFeelingParam, (has) => {
-  if (has && !showFeelingBetter.value) showFeelingBetter.value = true;
-  if (!has && showFeelingBetter.value) showFeelingBetter.value = false;
-});
-
-// 監看 URL → UI（平靜點了嗎？）
-watch(hasCalmParam, (has) => {
-  if (has && !showFeelingCalm.value) showFeelingCalm.value = true;
-  if (!has && showFeelingCalm.value) showFeelingCalm.value = false;
-});
-
-// 監看 UI → 反映到 URL（關閉時移除參數；開啟時補上參數）
-// 用 replace 避免塞滿歷史紀錄；若想用返回鍵關閉，這裡可改用 push
-watch(showCeremonyNav, (open) => {
-  if (!import.meta.client) return;
-  const q = { ...route.query };
-  if (open) {
-    if (!("openCeremony" in q)) {
-      router.replace({ query: { ...q, openCeremony: "true" } });
-    }
-  } else {
-    if ("openCeremony" in q) {
-      delete q.openCeremony;
-      router.replace({ query: q });
-    }
-  }
-});
-
-// 大吼經過秒數（讀取 sessionStorage）
+// 剛結束的練習，練習頁離開前存在 sessionStorage
 const yellingElapsedSec = ref(0);
-const yellingMin = computed(() => Math.floor(yellingElapsedSec.value / 60));
-const yellingSec = computed(() => yellingElapsedSec.value % 60);
-
-// 這次大吼量到的最大分貝；沒有麥克風或沒開權限時沒有數值，顯示「--」
-const yellingPeakDb = ref(null);
-
-function readYellingElapsed() {
-  if (!import.meta.client) return;
-  const raw = sessionStore.read("yellingTimeElapsed");
-  yellingElapsedSec.value = raw ? Math.max(0, parseInt(raw, 10) || 0) : 0;
-
-  const peak = parseInt(sessionStore.read("yellingPeakDb") ?? "", 10);
-  yellingPeakDb.value = Number.isFinite(peak) ? peak : null;
-}
-
-// ──────────────────────────────────────────────
-// 平穩呼吸：讀取 breathingTimeElapsed（秒）
-// ──────────────────────────────────────────────
 const breathingElapsedSec = ref(0);
-const breathingMin = computed(() => Math.floor(breathingElapsedSec.value / 60));
-const breathingSec = computed(() => breathingElapsedSec.value % 60);
-
-function readBreathingElapsed() {
-  if (!import.meta.client) return;
-  const raw = sessionStore.read("breathingTimeElapsed");
-  breathingElapsedSec.value = raw ? Math.max(0, parseInt(raw, 10) || 0) : 0;
+// 沒有麥克風或沒開權限時沒有數值，顯示「--」
+const yellingPeakDb = ref<number | null>(null);
+function readSessionNumber(key: string) {
+  const value = parseInt(sessionStore.read(key) ?? "", 10);
+  return Number.isFinite(value) ? value : null;
 }
-
-// 首次進入頁面：若有參數就打開對應的 bottom sheet
-onMounted(() => {
-  if (hasOpenParam.value) showCeremonyNav.value = true;
-  if (hasFeelingParam.value) showFeelingBetter.value = true;
-  if (hasCalmParam.value) showFeelingCalm.value = true;
-
-  // 一進頁面先讀一次（避免直接開 bottom sheet 時顯示不到）
-  readYellingElapsed();
-  readBreathingElapsed();
-});
-
-// UI → URL（舒服點了嗎？）；打開時再讀一次，確保顯示最新值
-watch(showFeelingBetter, (open) => {
-  if (!import.meta.client) return;
-  const q = { ...route.query };
-  if (open) {
-    if (!("openFeelingBetter" in q)) {
-      router.replace({ query: { ...q, openFeelingBetter: "true" } });
-    }
-    readYellingElapsed(); // <── 開啟當下更新
-  } else {
-    if ("openFeelingBetter" in q) {
-      delete q.openFeelingBetter;
-      router.replace({ query: q });
-    }
-  }
-});
-
-// UI → URL（平靜點了嗎？）；打開當下再讀一次，確保是最新
-watch(showFeelingCalm, (open) => {
-  if (!import.meta.client) return;
-  const q = { ...route.query };
-  if (open) {
-    if (!("openFeelingCalm" in q)) {
-      router.replace({ query: { ...q, openFeelingCalm: "true" } });
-    }
-    readBreathingElapsed();
-  } else {
-    if ("openFeelingCalm" in q) {
-      delete q.openFeelingCalm;
-      router.replace({ query: q });
-    }
-  }
+watch([showFeelingBetter, showFeelingCalm], () => {
+  yellingElapsedSec.value = readSessionNumber("yellingTimeElapsed") ?? 0;
+  yellingPeakDb.value = readSessionNumber("yellingPeakDb");
+  breathingElapsedSec.value = readSessionNumber("breathingTimeElapsed") ?? 0;
 });
 </script>
 
@@ -160,14 +53,14 @@ watch(showFeelingCalm, (open) => {
   <main class="h-full bg-secondary pt-5">
     <!-- CTA、標題、時間 -->
     <div
-      class="relative z-10 mx-auto mb-11 flex flex-col items-center gap-2 text-center text-md text-neutral"
+      class="relative z-10 mx-auto mb-11 flex flex-col items-center gap-2 text-center text-md text-neutral-900"
     >
       <h2 :class="{ invisible: !isLoaded }">
         {{
           isRelieved ? "讓火山降溫，從下班開始" : "火山悶燒中，你還不下班嗎？"
         }}
       </h2>
-      <h1 class="text-h2 font-bold text-neutral-900">啟動下班人生</h1>
+      <h1 class="text-h2 font-bold">啟動下班人生</h1>
       <NuxtLink to="/my/notify" class="flex items-center gap-1 font-bold">
         <img src="/icons/clock.svg" width="24" height="24" alt="" />{{
           reminderLabel
@@ -242,8 +135,6 @@ watch(showFeelingCalm, (open) => {
     v-model="showFeelingBetter"
     label="舒服點了嗎？"
     hasBottomBar
-    :threshold="0.3"
-    :backdrop-fade="0.6"
   >
     <img
       src="/images/home/feeling-relieved.webp"
@@ -269,16 +160,7 @@ watch(showFeelingCalm, (open) => {
           />
           <div>
             <h4 class="mb-0.5 text-sm text-neutral-300">你釋放了</h4>
-            <p class="flex gap-1 text-h5 font-bold text-alert-success">
-              <span v-if="yellingMin" class="flex items-end gap-0.5">
-                {{ yellingMin }}
-                <span class="pb-0.5 text-xs font-normal">分</span>
-              </span>
-              <span class="flex items-end gap-0.5">
-                {{ yellingSec }}
-                <span class="pb-0.5 text-xs font-normal">秒</span>
-              </span>
-            </p>
+            <ElapsedTime :seconds="yellingElapsedSec" />
           </div>
         </article>
       </li>
@@ -323,8 +205,6 @@ watch(showFeelingCalm, (open) => {
     v-model="showFeelingCalm"
     label="平靜點了嗎？"
     hasBottomBar
-    :threshold="0.3"
-    :backdrop-fade="0.6"
   >
     <img
       src="/images/home/feeling-calm.webp"
@@ -347,16 +227,7 @@ watch(showFeelingCalm, (open) => {
       />
       <div>
         <h4 class="mb-0.5 text-sm text-neutral-300">你呼吸了</h4>
-        <p class="flex gap-1 text-h5 font-bold text-alert-success">
-          <span v-if="breathingMin" class="flex items-end gap-0.5">
-            {{ breathingMin }}
-            <span class="pb-0.5 text-xs font-normal">分</span>
-          </span>
-          <span class="flex items-end gap-0.5">
-            {{ breathingSec }}
-            <span class="pb-0.5 text-xs font-normal">秒</span>
-          </span>
-        </p>
+        <ElapsedTime :seconds="breathingElapsedSec" />
       </div>
     </article>
     <!-- 按鈕 -->

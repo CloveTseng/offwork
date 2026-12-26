@@ -1,155 +1,50 @@
-<script setup>
-/* ──────────────────────────────────────────────
- * ① 路由 / 滾動復位
- *  - 桌面預覽真正捲動的是 .app-content
- *  - 小螢幕有可能是 window 在捲動
- * ────────────────────────────────────────────── */
+<script setup lang="ts">
 const route = useRoute();
-const appContentRef = ref(null);
-const isClient = import.meta.client;
 
-/** 將 .app-content 與 window 都捲回頂端（雙保險） */
+/* 換頁時捲回頂端；只換網址參數不算。桌面捲的是 .app-content，手機可能是整個視窗 */
+const content = useTemplateRef("content");
 function resetScroll() {
-  if (!isClient) return;
-  const el = appContentRef?.value;
-  if (el) el.scrollTop = 0;
-  window.scrollTo({ top: 0, behavior: "auto" });
+  content.value?.scrollTo({ top: 0, behavior: "instant" });
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
+watch(() => route.path, resetScroll, { flush: "post" });
 
-/** 路徑(path)改變才復位（query 變更不處理） */
-watch(
-  () => route.path,
-  async () => {
-    await nextTick(); // 等 overflow 類 class 切換完成
-    resetScroll();
-  },
-);
-
-/* ──────────────────────────────────────────────
- * ② 狀態列時間（每分鐘整點校時）
- * ────────────────────────────────────────────── */
+/* 外框狀態列的時間，在每個整分更新；電腦睡眠後計時會停，回到頁面時重新對時 */
 const currentTime = ref("");
-let minuteTimerId = null;
-
-function renderNowHHMM() {
-  const n = new Date();
-  currentTime.value =
-    `${String(n.getHours()).padStart(2, "0")}:` +
-    `${String(n.getMinutes()).padStart(2, "0")}`;
+let clockTimer: ReturnType<typeof setTimeout> | undefined;
+function updateClock() {
+  const now = new Date();
+  currentTime.value = now.toTimeString().slice(0, 5);
+  clearTimeout(clockTimer);
+  clockTimer = setTimeout(updateClock, 60_000 - (now.getTime() % 60_000));
 }
 
-/** 排到下一個整分觸發，長時間仍準 */
-function scheduleNextMinuteTick() {
-  const n = new Date();
-  const ms = 60000 - (n.getSeconds() * 1000 + n.getMilliseconds());
-  minuteTimerId = setTimeout(() => {
-    renderNowHHMM();
-    scheduleNextMinuteTick(); // 迭代下一個整分
-  }, ms);
-}
-
-function clearMinuteTimer() {
-  if (minuteTimerId) {
-    clearTimeout(minuteTimerId);
-    minuteTimerId = null;
-  }
-}
-
-/** 立即校時 + 重排下一個整分 */
-function resyncClock() {
-  clearMinuteTimer();
-  renderNowHHMM();
-  scheduleNextMinuteTick();
-}
-
-/* ──────────────────────────────────────────────
- * ③ 全域事件（可見性 / 視窗焦點）
- *  - 回到分頁或重新聚焦時重新校時，避免落後
- * ────────────────────────────────────────────── */
-function onVisibility() {
-  if (!document.hidden) resyncClock();
-}
-function onFocus() {
-  resyncClock();
-}
-
-function addGlobalListeners() {
-  if (!isClient) return;
-  document.addEventListener("visibilitychange", onVisibility, {
-    passive: true,
-  });
-  window.addEventListener("focus", onFocus, { passive: true });
-}
-function removeGlobalListeners() {
-  if (!isClient) return;
-  document.removeEventListener("visibilitychange", onVisibility);
-  window.removeEventListener("focus", onFocus);
-}
-
-/* ──────────────────────────────────────────────
- * ④ Header Meta（每頁透過 definePageMeta 注入）
- * ────────────────────────────────────────────── */
-const headerMeta = computed(() => route.meta?.header || null);
-const hasHeaderMeta = computed(() => !!headerMeta.value);
-
-/* ──────────────────────────────────────────────
- * ⑤ 生命週期 / HMR 清理
- * ────────────────────────────────────────────── */
 onMounted(() => {
-  resetScroll(); // 初次載入也把內容區捲到頂
-  if (!isClient) return;
-  resyncClock(); // 啟動狀態列時間
-  addGlobalListeners(); // 綁一次全域事件
+  resetScroll();
+  updateClock();
+  document.addEventListener("visibilitychange", updateClock);
+  window.addEventListener("focus", updateClock);
 });
-
 onUnmounted(() => {
-  clearMinuteTimer();
-  removeGlobalListeners();
+  clearTimeout(clockTimer);
+  document.removeEventListener("visibilitychange", updateClock);
+  window.removeEventListener("focus", updateClock);
 });
 
-/** HMR（開發模式）熱替換時也清乾淨，避免累積 */
-if (import.meta.hot) {
-  import.meta.hot.dispose(() => {
-    clearMinuteTimer();
-    removeGlobalListeners();
-  });
-}
-
-/* ──────────────────────────────────────────────
- * A) 版面設定（每頁透過 definePageMeta 的 shell 注入）
- *  - scrollable: false        → 內容區不可捲動
- *  - statusBar: "secondary"   → 狀態列使用 bg-secondary
- *  - statusBar: "transparent" → 狀態列透明
- *  - bottomColor              → App 裡 Home 指示條那一段的底色
- *  未宣告的頁面：可捲動、狀態列半透+模糊、底色深灰
- * ────────────────────────────────────────────── */
-const shellMeta = computed(() => route.meta?.shell || {});
-
-/* ──────────────────────────────────────────────
- * B) 視覺 class（由 shell 設定決定）
- * ────────────────────────────────────────────── */
-const isNonScrollable = computed(() => shellMeta.value.scrollable === false);
-
-const appContentScrollClass = computed(() =>
-  isNonScrollable.value
-    ? "overflow-hidden"
-    : "overflow-x-hidden overflow-y-auto",
-);
-
-const statusBarBgClass = computed(() => {
-  const statusBar = shellMeta.value.statusBar;
-  if (statusBar === "transparent") return "bg-transparent";
-  if (statusBar === "secondary") return "bg-secondary";
+/* 各頁用 definePageMeta 設定的標題列和版面，欄位說明見 types/page-meta.d.ts */
+const header = computed(() => route.meta.header);
+const shell = computed(() => route.meta.shell ?? {});
+const statusBarClass = computed(() => {
+  if (shell.value.statusBar === "transparent") return "bg-transparent";
+  if (shell.value.statusBar === "secondary") return "bg-secondary";
   return "bg-neutral-950/80 backdrop-blur-lg";
 });
-
 /** App 的狀態列與 Home 指示條後面那兩段底色，接續頁面的頂端與底端（native.css 使用） */
 const insetColors = computed(() => ({
-  "--inset-top-color": shellMeta.value.statusBar
+  "--inset-top-color": shell.value.statusBar
     ? "var(--color-secondary)"
     : "var(--color-neutral-950)",
-  "--inset-bottom-color":
-    shellMeta.value.bottomColor ?? "var(--color-neutral-950)",
+  "--inset-bottom-color": shell.value.bottomColor ?? "var(--color-neutral-950)",
 }));
 </script>
 
@@ -165,16 +60,17 @@ const insetColors = computed(() => ({
       <div
         class="app-viewport | relative size-full bg-neutral-950 sm:overflow-hidden sm:rounded-[50px]"
       >
-        <section
-          ref="appContentRef"
+        <div
+          ref="content"
           class="app-content | relative isolate size-full"
-          :class="appContentScrollClass"
+          :class="
+            shell.scrollable === false
+              ? 'overflow-hidden'
+              : 'overflow-x-hidden overflow-y-auto'
+          "
         >
-          <!-- 狀態列（背景 class 由白名單切換） -->
-          <header
-            class="sticky top-0 z-40 text-white"
-            :class="statusBarBgClass"
-          >
+          <!-- 狀態列 -->
+          <header class="sticky top-0 z-40 text-white" :class="statusBarClass">
             <div
               class="hidden grid-cols-3 items-center py-2.5 text-center sm:grid"
               aria-hidden="true"
@@ -184,16 +80,15 @@ const insetColors = computed(() => ({
               <img src="/status.svg" width="126" height="14" alt="" />
             </div>
             <LayoutHeaderBar
-              v-if="hasHeaderMeta"
-              :title="headerMeta.title"
-              :back-to="headerMeta.backTo"
-              :use-previous="headerMeta.usePrevious"
+              v-if="header"
+              :title="header.title"
+              :back-to="header.backTo"
+              :use-previous="header.usePrevious"
             />
           </header>
 
-          <!-- 子頁面插入點 -->
           <slot />
-        </section>
+        </div>
 
         <!-- Teleport 目標：在視窗容器內，會被 overflow-hidden 裁切 -->
         <div

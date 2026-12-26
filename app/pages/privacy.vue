@@ -2,7 +2,7 @@
 definePageMeta({
   header: { title: "隱私權政策", backTo: "/my", usePrevious: true },
 });
-useSeoMeta({ title: "隱私權政策 | OFFWORK" });
+usePageTitle("隱私權政策");
 </script>
 <template>
   <main class="space-y-5 px-5 pt-4 pb-12 leading-7 text-neutral-200">

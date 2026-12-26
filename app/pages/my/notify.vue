@@ -1,18 +1,25 @@
 <script setup lang="ts">
-const ready = ref(false);
-onMounted(() => {
-  ready.value = true;
-});
 import { Capacitor } from "@capacitor/core";
 import { downloadFile } from "~/lib/backupFile";
+import { nativePermission } from "~/lib/nativePermission";
 import { canNotify } from "~/lib/webReminders";
 import type { Reminder } from "~/utils/reminders";
-import { CardNotify } from "#components";
 
+usePageTitle("通知");
+
+const ready = ref(false);
 const native = ref(false);
 const status = useState("notificationStatus", () => "");
+// 詢問視窗關掉後，App 會重新排程並改寫 status，所以被拒絕的說明要分開記
+const isDenied = ref(false);
+// 使用者去系統設定允許後回來，就不用再提醒
+async function recheckDenied() {
+  if (!document.hidden && isDenied.value)
+    isDenied.value = !(await nativePermission(false));
+}
 onMounted(() => {
   native.value = Capacitor.isNativePlatform();
+  ready.value = true;
 });
 
 // 網頁版：網頁開著時自己跳通知，關掉後要靠行事曆
@@ -26,8 +33,12 @@ onMounted(() => {
   readPermission();
   // 使用者可能剛去網站設定改過權限
   window.addEventListener("focus", readPermission);
+  document.addEventListener("visibilitychange", recheckDenied);
 });
-onUnmounted(() => window.removeEventListener("focus", readPermission));
+onUnmounted(() => {
+  window.removeEventListener("focus", readPermission);
+  document.removeEventListener("visibilitychange", recheckDenied);
+});
 const enabled = computed(() => notifyList.value.filter((r) => r.isNotify));
 const webStatus = computed(() => {
   if (!enabled.value.length)
@@ -65,17 +76,30 @@ let tempId: string | null = null;
 const notifyList = ref<Reminder[]>([]);
 onMounted(() => {
   notifyList.value = readReminders();
-  watch(notifyList, saveReminders, { deep: true });
+  watch(
+    notifyList,
+    (list) => {
+      // 從別的分頁同步過來的內容不必再存一次
+      if (JSON.stringify(list) !== JSON.stringify(readReminders()))
+        saveReminders(list);
+    },
+    { deep: true },
+  );
+  window.addEventListener("storage", syncReminders);
 });
+onUnmounted(() => window.removeEventListener("storage", syncReminders));
+// 別的分頁改了提醒時跟著更新，否則在這裡一改就會蓋掉那邊的
+function syncReminders(event: StorageEvent) {
+  if (event.key === "reminders" || event.key === null)
+    notifyList.value = readReminders();
+}
 
 // 睡眠目標、呼吸目標、設定和首頁都能進來，所以回到剛才那一頁
 const goBack = useGoBack(() => "/my");
 
 // 刪除通知
 const deleteNotify = (id: string) => {
-  notifyList.value = notifyList.value.filter((item) => {
-    return item.id !== id;
-  });
+  notifyList.value = notifyList.value.filter((item) => item.id !== id);
 };
 // 新增通知
 const draft = ref<Reminder | null>(null);
@@ -98,15 +122,11 @@ const notifyModal = ref(false);
 const switchNotify = async (state: boolean, id = tempId) => {
   // 瀏覽器規定要在點擊當下詢問。不等結果：不允許通知的人還是能用行事曆
   if (!native.value && state && canNotify()) askPermission();
+  isDenied.value = false;
   if (native.value && state) {
     try {
-      const { LocalNotifications } =
-        await import("@capacitor/local-notifications");
-      if (
-        (await LocalNotifications.requestPermissions()).display !== "granted" ||
-        !(await LocalNotifications.areEnabled()).value
-      ) {
-        status.value = "請先到系統設定允許 OFFWORK 傳送通知。";
+      if (!(await nativePermission(true))) {
+        isDenied.value = true;
         closeNotifyModal();
         return;
       }
@@ -129,8 +149,7 @@ const closeNotifyModal = () => {
   notifyModal.value = false;
 };
 
-// 時間bar相關
-// 定位時間bar
+// 選時間的面板
 const isOpen = ref(false);
 watch(isOpen, (open) => {
   if (!open) draft.value = null;
@@ -183,11 +202,6 @@ const submitHandler = () => {
   if (!item.isNotify) handleNotifyModal(item.id);
   else tempId = null;
 };
-
-useSeoMeta({
-  title: "通知 | 健康生活 OFFWORK APP",
-  ogTitle: "通知 | 健康生活 OFFWORK APP",
-});
 </script>
 <template>
   <main class="flex h-full flex-col">
@@ -206,7 +220,13 @@ useSeoMeta({
       <div class="w-6"></div>
     </section>
     <p class="px-4 text-sm text-neutral-300">
-      {{ native ? status : webStatus }}
+      {{
+        !native
+          ? webStatus
+          : isDenied
+            ? "請先到系統設定允許 OFFWORK 傳送通知。"
+            : status
+      }}
     </p>
     <div v-if="!native && (canExport || calendarId)" class="px-4 pt-3">
       <button
@@ -267,13 +287,7 @@ useSeoMeta({
       </div>
       <LayoutBottomBar class="mt-6.75" />
       <!-- 時間設定bar -->
-      <LayoutBottomSheet
-        v-model="isOpen"
-        label="提醒時間"
-        handleMarginBottom="mb-10"
-        :threshold="0.3"
-        :backdrop-fade="0.6"
-      >
+      <LayoutBottomSheet v-model="isOpen" label="提醒時間" handle-class="pb-10">
         <div
           class="relative mx-auto flex max-h-[213.5px] min-h-[213.5px] max-w-[198.5px] justify-between px-5 py-4.5"
         >
@@ -282,7 +296,7 @@ useSeoMeta({
             class="pointer-events-none absolute top-1/2 right-0 left-0 z-20 h-8.75 -translate-y-1/2 rounded-[7px] bg-[#78788014]"
           ></div>
           <!-- 時間區塊 -->
-          <div class="gradient-background flex w-full text-md">
+          <div class="flex w-full text-md wheel-fade">
             <CommonInfiniteScroll
               :item-height="35"
               :item-counts="12"
@@ -384,14 +398,3 @@ useSeoMeta({
     </div>
   </CommonModal>
 </template>
-<style scoped>
-.gradient-background {
-  mask: linear-gradient(
-    180deg,
-    #b2b2b24d 0%,
-    #b2b2b2 25%,
-    #b2b2b2 75%,
-    #b2b2b24d 100%
-  );
-}
-</style>

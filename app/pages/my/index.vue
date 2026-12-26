@@ -1,12 +1,6 @@
-<script setup>
-useSeoMeta({
-  title: "我的 | 健康生活 OFFWORK APP",
-  ogTitle: "我的 | 健康生活 OFFWORK APP",
-});
+<script setup lang="ts">
+usePageTitle("我的");
 const ready = ref(false);
-onMounted(() => {
-  ready.value = true;
-});
 const nav = useTemplateRef("nav");
 const isIntersecting = ref(true);
 
@@ -28,11 +22,10 @@ const haveData = computed(
 // 呼吸目標：「目標」頁設定的呼吸時長
 const breathingTargetMinutes = ref(DEFAULT_BREATHING_MINUTES);
 
-const sleepTargetHours = computed(() =>
-  sleepTargetInHours({
-    hours: Math.floor(goal.value / 60),
-    minutes: goal.value % 60,
-  }),
+const sleepTargetHours = computed(
+  () =>
+    // 取到小數一位，例如 7 時 30 分 → 7.5
+    Math.round(goal.value / 6) / 10,
 );
 const sleepButton = computed(() => {
   const n = day.value.minutes;
@@ -46,7 +39,7 @@ const sleepButton = computed(() => {
         ? "text-neutral-300"
         : reached
           ? "text-alert-success"
-          : "text-accent",
+          : "text-orange-300",
     url: "/sleep",
     isUpStandard: reached,
   };
@@ -56,7 +49,8 @@ const yellingButton = computed(() => {
   const count = todaySummary.value.yellingCount;
   let color = "text-neutral-300";
   if (count)
-    color = count > YELLING_DAILY_LIMIT ? "text-accent" : "text-alert-success";
+    color =
+      count > YELLING_DAILY_LIMIT ? "text-orange-300" : "text-alert-success";
   return {
     title: "大吼",
     data: String(count),
@@ -73,7 +67,7 @@ const breathingButton = computed(() => {
     breathingTargetMinutes.value,
   );
   let color = "text-neutral-300";
-  if (minutes) color = isReached ? "text-alert-success" : "text-accent";
+  if (minutes) color = isReached ? "text-alert-success" : "text-orange-300";
   return {
     title: "呼吸",
     data: String(minutes),
@@ -84,17 +78,14 @@ const breathingButton = computed(() => {
   };
 });
 const showCeremonyNav = ref(false);
-let observer = null;
-// 因為需要觀察火山君自我介紹頁面是否離開視線
-// IntersectionObserver(callback,[option])
-const createObserver = () => {
-  return new IntersectionObserver((entries) => {
-    isIntersecting.value = entries[0].isIntersecting;
-  });
-};
+let observer: IntersectionObserver;
 onMounted(() => {
-  observer = createObserver();
-  observer.observe(nav.value);
+  ready.value = true;
+  // 火山君的介紹捲出畫面後，才顯示上方的標題列
+  observer = new IntersectionObserver((entries) => {
+    isIntersecting.value = entries[0]!.isIntersecting;
+  });
+  observer.observe(nav.value!);
   breathingTargetMinutes.value = readBreathingTargetMinutes();
 });
 onUnmounted(() => {
@@ -127,8 +118,8 @@ onUnmounted(() => {
           </NuxtLink>
         </div>
       </section>
-      <section :class="`mb-3 flex items-center bg-neutral-950 py-4`">
-        <div ref="nav" :class="`flex items-center`">
+      <section class="mb-3 flex items-center bg-neutral-950 py-4">
+        <div ref="nav" class="flex items-center">
           <div class="me-3">
             <div class="size-18 rounded-full border border-primary p-1">
               <div class="h-full w-full overflow-hidden rounded-full">
@@ -141,7 +132,7 @@ onUnmounted(() => {
               </div>
             </div>
           </div>
-          <div class="">
+          <div>
             <h2 class="mb-2 text-lg font-bold">火山君</h2>
             <p class="text-xs leading-4 text-neutral-300">紀錄保存在這台裝置</p>
           </div>
@@ -165,12 +156,12 @@ onUnmounted(() => {
         ><JournalFace
           v-if="day.moods.length"
           class="size-9"
-          :score="day.moods[0].score"
+          :score="day.moods[0]!.score"
         /><span class="font-bold">今天的心情</span
         ><span class="ml-auto text-sm text-primary"
           >{{
             day.moods.length
-              ? feelings[day.moods[0].score - 1] +
+              ? feelings[day.moods[0]!.score - 1] +
                 " ・ " +
                 day.moods.length +
                 " 筆"

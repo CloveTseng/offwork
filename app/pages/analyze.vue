@@ -1,8 +1,7 @@
-<script setup>
-useSeoMeta({
-  title: "分析 | 健康生活 OFFWORK APP",
-  ogTitle: "分析 | 健康生活 OFFWORK APP",
-});
+<script setup lang="ts">
+import type { AnalyzeItem } from "~/types/analyze";
+
+usePageTitle("分析");
 definePageMeta({
   header: {
     title: "分析",
@@ -19,11 +18,11 @@ const currentDate = computed(
 );
 
 const openModal = ref(false);
-const shiftDate = (days) => {
+const shiftDate = (days: 1 | -1) => {
   const next = addDays(selectedDate.value, days);
   if (next <= today.value) selectedDate.value = next;
 };
-const handleCalendarSelect = (date) => {
+const handleCalendarSelect = (date: Date) => {
   selectedDate.value = date;
   openModal.value = false;
 };
@@ -60,35 +59,35 @@ const dateQuery = computed(() =>
 );
 
 // 大吼：最大分貝、次數（8 格進度條），超過每日上限標示「過多」
-const yellingCard = computed(() => {
+const yellingCard = computed<AnalyzeItem>(() => {
   const { yellingCount, yellingPeakDb } = summary.value;
   const url = "/analysis" + dateQuery.value;
   if (!yellingCount) {
-    return { id: 1, title: "大吼", comment: "尚無紀錄", url };
+    return { title: "大吼", comment: "尚無紀錄", url };
   }
   return {
-    id: 1,
     title: "大吼",
     // 沒有麥克風或沒開權限時量不到分貝
     data: yellingPeakDb ?? "--",
     unit: "dB",
     comment: "估算最高音量",
     url,
-    charts: "progress",
-    chartProps: { level: Math.min(YELLING_INDEX_FULL_COUNT, yellingCount) },
+    chart: {
+      type: "progress",
+      level: Math.min(YELLING_INDEX_FULL_COUNT, yellingCount),
+    },
     isUpStandard: yellingCount <= YELLING_DAILY_LIMIT,
   };
 });
 
 // 呼吸：當天分鐘數 / 目標分鐘數，達標才顯示「尚可」
-const breathingCard = computed(() => {
+const breathingCard = computed<AnalyzeItem>(() => {
   const { minutes, reached, percentage } = breathingProgress(
     summary.value.breathingSeconds,
     breathingTargetMinutes.value,
   );
   if (!minutes) {
     return {
-      id: 4,
       title: "呼吸",
       comment: "尚無紀錄，點一下開始呼吸",
       url: "/find-peace" + dateQuery.value,
@@ -96,16 +95,12 @@ const breathingCard = computed(() => {
   }
   const target = breathingTargetMinutes.value;
   return {
-    id: 4,
     title: "呼吸",
     data: minutes,
     unit: `分鐘 / ${target}分鐘`,
     comment: isToday.value ? "今日 / 目標" : "當日 / 目標",
     url: "/find-peace" + dateQuery.value + "#records",
-    charts: "doughnut",
-    chartProps: {
-      percentage,
-    },
+    chart: { type: "doughnut", percentage },
     isUpStandard: reached ? true : undefined,
   };
 });
@@ -113,22 +108,19 @@ const breathingCard = computed(() => {
 const meditation = computed(() =>
   practiceDay(records.value, "meditation", selectedDate.value),
 );
-const analyzeData = computed(() => {
+const analyzeData = computed<AnalyzeItem[]>(() => {
   const suffix = dateQuery.value;
   const { moods, minutes, keywords } = day.value;
   const { sessions, seconds } = meditation.value;
   return [
     yellingCard.value,
     {
-      id: 2,
       title: "心情關鍵字",
       url: "/mood" + suffix,
       comment: moods.length ? moods.length + " 筆紀錄" : "尚無紀錄，點一下補登",
-      charts: moods.length ? "bubble" : undefined,
-      chartProps: { keywords },
+      chart: moods.length ? { type: "bubble", keywords } : undefined,
     },
     {
-      id: 3,
       title: "睡眠",
       url: "/sleep" + suffix,
       data: minutes ? durationText(minutes) : undefined,
@@ -141,16 +133,19 @@ const analyzeData = computed(() => {
               : " ・ 未達標"
             : "")
         : "尚無紀錄，點一下補登",
-      charts: minutes && goal.value ? "doughnut" : undefined,
-      chartProps: {
-        percentage: goal.value
-          ? Math.min(100, Math.floor((100 * minutes) / goal.value))
-          : 0,
-      },
+      chart:
+        minutes && goal.value
+          ? {
+              type: "doughnut",
+              percentage: Math.min(
+                100,
+                Math.floor((100 * minutes) / goal.value),
+              ),
+            }
+          : undefined,
     },
     breathingCard.value,
     {
-      id: 5,
       title: "冥想",
       url: "/meditation" + suffix + (seconds ? "#records" : ""),
       data: seconds ? elapsedText(seconds) : undefined,
@@ -188,18 +183,11 @@ const analyzeData = computed(() => {
         <!-- 火山君關心你 -->
         <CardVolcanokun :message="volcanoMessage" />
         <!-- 分析圖卡 -->
-        <template v-for="item in analyzeData" :key="item.id">
-          <CardAnalyzeCard
-            :title="item.title"
-            :data="item.data"
-            :unit="item.unit"
-            :comment="item.comment"
-            :url="item.url"
-            :charts="item.charts"
-            :chartProps="item.chartProps"
-            :isUpStandard="item.isUpStandard"
-          />
-        </template>
+        <CardAnalyzeCard
+          v-for="item in analyzeData"
+          :key="item.title"
+          v-bind="item"
+        />
       </div>
       <!-- nav -->
       <div class="sticky inset-x-0 bottom-2">

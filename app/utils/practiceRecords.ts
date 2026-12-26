@@ -1,8 +1,8 @@
 import { deviceStore } from "./storage";
 
-// 練習紀錄：每次呼吸、冥想、大吼結束時存一筆在瀏覽器（localStorage），
+// 練習紀錄：每次呼吸、冥想、大吼結束時存一筆，
 // 首頁、分析頁、「我的」頁面的數字都從這裡算出來。
-// 沒有後端，資料只存在這台裝置的這個瀏覽器，清除瀏覽資料就會消失。
+// 沒有後端，只存在這台裝置：網頁存在 localStorage，清除瀏覽資料就會消失；App 存在 SQLite。
 
 export interface PracticeRecord {
   type: "breathing" | "yelling" | "meditation";

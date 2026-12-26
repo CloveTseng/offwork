@@ -1,11 +1,13 @@
-<script setup>
-const props = defineProps({
-  backTo: { type: [String, Object], default: null },
-  title: { type: String, required: true },
+<script setup lang="ts">
+import type { RouteLocationRaw } from "vue-router";
+
+const { backTo = null, usePrevious = false } = defineProps<{
+  backTo?: RouteLocationRaw | null;
+  title: string;
   /** 從好幾個地方都能進來的頁面：回到剛才那一頁，沒有才去 backTo */
-  usePrevious: { type: Boolean, default: false },
-});
-const goBack = useGoBack(() => props.backTo);
+  usePrevious?: boolean;
+}>();
+const goBack = useGoBack(() => backTo ?? "/");
 // 從分析頁或「我的」點進來看紀錄（#records）時，也要回到那一頁。
 // 預先產生的頁面不知道 #records，掛載後才能判斷
 const route = useRoute();
@@ -14,7 +16,7 @@ onMounted(() => {
   isMounted.value = true;
 });
 const isPrevious = computed(
-  () => props.usePrevious || (isMounted.value && route.hash === "#records"),
+  () => usePrevious || (isMounted.value && route.hash === "#records"),
 );
 </script>
 

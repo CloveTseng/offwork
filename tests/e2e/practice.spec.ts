@@ -1,14 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
-
-const records = (page: Page) =>
-  page.evaluate(() =>
-    JSON.parse(localStorage.getItem("practiceRecords") ?? "[]"),
-  );
-const setHidden = (page: Page, hidden: boolean) =>
-  page.evaluate((value) => {
-    Object.defineProperty(document, "hidden", { value, configurable: true });
-    document.dispatchEvent(new Event("visibilitychange"));
-  }, hidden);
+import { expect, records, setHidden, test } from "./test";
 
 test("直接開啟或重新整理呼吸練習，時長照網址上的分鐘數", async ({ page }) => {
   await page.clock.install();

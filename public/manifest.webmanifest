@@ -1,0 +1,22 @@
+{
+  "name": "OFFWORK",
+  "short_name": "OFFWORK",
+  "description": "丟掉煩惱，讓腦袋準時下班。",
+  "lang": "zh-Hant",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#29292d",
+  "theme_color": "#29292d",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

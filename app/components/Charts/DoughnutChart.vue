@@ -1,78 +1,37 @@
-<template>
-  <div class="relative h-15 w-15">
-    <canvas ref="canvasRef" class="absolute inset-0"></canvas>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, onMounted, watch } from "vue";
-
-const props = defineProps({
-  percentage: {
-    type: Number,
-    default: 75,
-    validator: (value: number) => value >= 0 && value <= 100,
-  },
-  ringColor: {
-    type: String,
-    default: "#95C533",
-  },
-  backgroundColor: {
-    type: String,
-    default: "#44434A",
-  },
-  ringWidth: {
-    type: Number,
-    default: 10,
-  },
-});
-
-const canvasRef = ref<HTMLCanvasElement | null>(null);
-
-const drawRing = () => {
-  const canvas = canvasRef.value;
-  if (!canvas) return;
-
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
-  const size = 60;
-  const dpr = window.devicePixelRatio || 1;
-
-  canvas.style.width = size + "px";
-  canvas.style.height = size + "px";
-  canvas.width = size * dpr;
-  canvas.height = size * dpr;
-  ctx.scale(dpr, dpr);
-
-  const centerX = size / 2;
-  const centerY = size / 2;
-  const radius = size / 2 - props.ringWidth / 2;
-  const startAngle = 0;
-  const endAngle = startAngle + 2 * Math.PI * (props.percentage / 100);
-
-  const gradient = ctx.createLinearGradient(0, 0, size, size);
-  gradient.addColorStop(0, "#A3CC444D");
-  gradient.addColorStop(1, "#A4CD44");
-
-  ctx.beginPath();
-  ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
-  ctx.lineWidth = props.ringWidth;
-  ctx.strokeStyle = props.backgroundColor;
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.arc(centerX, centerY, radius, startAngle, endAngle);
-  ctx.lineWidth = props.ringWidth;
-  ctx.strokeStyle = gradient;
-  ctx.lineCap = "round";
-  ctx.stroke();
-};
-
-onMounted(() => {
-  drawRing();
-});
-
-// 資料改變時重畫
-watch(() => props.percentage, drawRing);
+/** 完成的比例（0–100） */
+const { percentage } = defineProps<{ percentage: number }>();
+const gradientId = useId();
 </script>
+
+<template>
+  <svg
+    class="size-15"
+    viewBox="0 0 60 60"
+    fill="none"
+    stroke-width="10"
+    aria-hidden="true"
+  >
+    <linearGradient
+      :id="gradientId"
+      x2="60"
+      y2="60"
+      gradientUnits="userSpaceOnUse"
+    >
+      <stop stop-color="#A3CC44" stop-opacity="0.3" />
+      <stop offset="1" stop-color="#A4CD44" />
+    </linearGradient>
+    <circle cx="30" cy="30" r="25" stroke="#44434A" />
+    <!-- 0 也畫的話，圓頭會變成一個點 -->
+    <circle
+      v-if="percentage"
+      cx="30"
+      cy="30"
+      r="25"
+      :stroke="`url(#${gradientId})`"
+      stroke-linecap="round"
+      pathLength="100"
+      :stroke-dasharray="`${percentage} 100`"
+    />
+  </svg>
+</template>

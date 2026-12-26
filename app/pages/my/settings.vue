@@ -1,9 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ header: { title: "設定", backTo: "/my" } });
-useSeoMeta({
-  title: "設定 | 健康生活 OFFWORK APP",
-  ogTitle: "設定 | 健康生活 OFFWORK APP",
-});
+usePageTitle("設定");
 
 // 設定存在瀏覽器裡，掛載後才讀得到
 const breathing = ref("");

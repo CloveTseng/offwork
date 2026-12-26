@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 test("可從我的開啟隱私權政策與使用說明", async ({ page }) => {
   await page.goto("/my");
   await page.locator('a[href="/privacy"]').click();

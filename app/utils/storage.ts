@@ -64,6 +64,13 @@ function createStorage(area: "localStorage" | "sessionStorage") {
       // 瀏覽器封鎖儲存空間時，本來就沒有存下任何東西
     }
   }
+  // 別的分頁改過同一筆資料時，這裡沒寫成功的舊內容就不能再用，
+  // 否則會蓋掉別的分頁的紀錄，或讓已經清除的資料又出現
+  if (typeof window !== "undefined")
+    window.addEventListener("storage", (event) => {
+      if (event.key === null) pending.clear();
+      else pending.delete(event.key);
+    });
   const store = { read, save, saveAll, readJson, clear };
   return store;
 }

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { expect, records, setHidden, test, type Page } from "./test";
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 test.beforeEach(async ({ page }) => {
@@ -82,13 +82,7 @@ test("冥想在背景暫停，完成後只保存一次，能刪除", async ({ pa
   await expect(page.getByText("01:00")).toBeVisible();
   await page.clock.fastForward(15000);
   await expect(page.getByText(/小腿/)).toBeVisible();
-  await page.evaluate(() => {
-    Object.defineProperty(document, "hidden", {
-      value: true,
-      configurable: true,
-    });
-    document.dispatchEvent(new Event("visibilitychange"));
-  });
+  await setHidden(page, true);
   await expect(page.getByText("已暫停")).toBeVisible();
   await page.clock.fastForward(70000);
   await page.evaluate(() => {
@@ -126,9 +120,7 @@ test("靜心計時可捨棄，提前結束只記錄實際秒數", async ({ page 
   await button(page, "提早結束").click();
   await page.getByText(/儲存 .* 並結束/).click();
   await page.reload();
-  const list = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem("practiceRecords") ?? "[]"),
-  );
+  const list = await records(page);
   expect(list).toHaveLength(1);
   expect(list[0].seconds).toBeGreaterThanOrEqual(12);
   expect(list[0].seconds).toBeLessThan(16);

@@ -1,29 +1,7 @@
 <script setup lang="ts">
-import {
-  ChartsBubbleChart,
-  ChartsDoughnutChart,
-  ChartsProgressBar,
-} from "#components";
+import type { AnalyzeItem } from "~/types/analyze";
 
-const CHARTS = {
-  doughnut: ChartsDoughnutChart,
-  progress: ChartsProgressBar,
-  bubble: ChartsBubbleChart,
-};
-
-const { charts, isUpStandard = undefined } = defineProps<{
-  title: string;
-  url: string;
-  comment: string;
-  /** 數字，或量不到時的 "--" */
-  data?: number | string;
-  unit?: string;
-  charts?: keyof typeof CHARTS;
-  /** 傳給圖表元件的 props（例如 { percentage: 60 }） */
-  chartProps?: Record<string, unknown>;
-  isUpStandard?: boolean;
-}>();
-const chart = computed(() => charts && CHARTS[charts]);
+const { chart, isUpStandard = undefined } = defineProps<AnalyzeItem>();
 </script>
 
 <template>
@@ -41,7 +19,7 @@ const chart = computed(() => charts && CHARTS[charts]);
           ></div>
           <p
             class="text-sm leading-[1.6] font-bold"
-            :class="isUpStandard ? 'text-alert-success' : 'text-accent'"
+            :class="isUpStandard ? 'text-alert-success' : 'text-orange-300'"
           >
             {{ isUpStandard ? "尚可" : "過多" }}
           </p>
@@ -57,7 +35,7 @@ const chart = computed(() => charts && CHARTS[charts]);
     </div>
     <div
       class="justify-between"
-      :class="charts === 'bubble' ? 'block' : 'flex'"
+      :class="chart?.type === 'bubble' ? 'block' : 'flex'"
     >
       <div>
         <div v-if="data !== undefined" class="flex">
@@ -66,7 +44,18 @@ const chart = computed(() => charts && CHARTS[charts]);
         </div>
         <p class="text-xs text-neutral-300">{{ comment }}</p>
       </div>
-      <component :is="chart" v-if="chart" v-bind="chartProps" />
+      <ChartsDoughnutChart
+        v-if="chart?.type === 'doughnut'"
+        :percentage="chart.percentage"
+      />
+      <ChartsProgressBar
+        v-else-if="chart?.type === 'progress'"
+        :level="chart.level"
+      />
+      <ChartsBubbleChart
+        v-else-if="chart?.type === 'bubble'"
+        :keywords="chart.keywords"
+      />
     </div>
   </NuxtLink>
 </template>

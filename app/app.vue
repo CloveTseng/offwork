@@ -10,19 +10,10 @@ const storageError = ref(false);
 function warn() {
   storageError.value = true;
 }
-// 另一個分頁清除全部資料時，這個分頁寫到一半的草稿也要清掉
-const clearDrafts = useClearDrafts();
-function syncClear(event: StorageEvent) {
-  if (event.key === null) clearDrafts();
-}
-onMounted(() => {
-  window.addEventListener("offwork:storage-error", warn);
-  window.addEventListener("storage", syncClear);
-});
-onUnmounted(() => {
-  window.removeEventListener("offwork:storage-error", warn);
-  window.removeEventListener("storage", syncClear);
-});
+onMounted(() => window.addEventListener("offwork:storage-error", warn));
+onUnmounted(() => window.removeEventListener("offwork:storage-error", warn));
+
+usePersistentDrafts();
 </script>
 
 <template>

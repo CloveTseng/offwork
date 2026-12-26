@@ -1,7 +1,24 @@
+<script setup lang="ts">
+defineProps<{
+  cardButton: {
+    title: string;
+    data: string;
+    unit: string;
+    /** 數值與單位的文字顏色 class */
+    color: string;
+    url: string;
+    icon?: string;
+    iconBg?: string;
+    /** 沒設定就不顯示達標狀態 */
+    isUpStandard?: boolean;
+  };
+}>();
+</script>
+
 <template>
   <NuxtLink
     :to="cardButton.url"
-    class="border-gradient gradient-card-border block min-w-34 rounded-2xl bg-neutral-950 p-4 active:bg-neutral-1000"
+    class="gradient-card-border block min-w-34 rounded-2xl bg-neutral-950 p-4 active:bg-neutral-1000"
   >
     <div class="flex items-end">
       <div class="flex grow items-center">
@@ -25,7 +42,7 @@
                 :class="`me-1 ${cardButton.isUpStandard ? 'bg-alert-success' : 'bg-accent'} size-2 rounded-full`"
               ></div>
               <p
-                :class="`text-xs font-medium ${cardButton.isUpStandard ? 'text-alert-success' : 'text-accent'} `"
+                :class="`text-xs font-medium ${cardButton.isUpStandard ? 'text-alert-success' : 'text-orange-300'} `"
               >
                 {{ cardButton.isUpStandard ? "達標" : "未達標" }}
               </p>
@@ -47,7 +64,3 @@
     </div>
   </NuxtLink>
 </template>
-
-<script setup>
-const props = defineProps(["cardButton"]);
-</script>
