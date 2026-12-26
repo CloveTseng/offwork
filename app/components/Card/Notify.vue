@@ -24,12 +24,7 @@ const isOpenDetail = ref(false);
 const isOpen = ref(false);
 const isConfirming = ref(false);
 
-// 12 小時制沒有 0 點：時間選擇器的 0 代表 12 點
-const timeText = computed(() =>
-  [notify.hour || 12, notify.min]
-    .map((n) => String(n).padStart(2, "0"))
-    .join(":"),
-);
+const timeText = computed(() => reminderTimeText(notify).split(" ")[1]);
 const daysText = computed(() => {
   const days = DAYS.filter((day) => notify.days.includes(day.value));
   if (!days.length) return "未排定";

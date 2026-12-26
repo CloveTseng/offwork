@@ -15,18 +15,15 @@ definePageMeta({
 const route = useRoute();
 const router = useRouter();
 const { bedtime } = useBedtime();
-const reminderLabel = ref("下班儀式");
+// 最快會響的下班提醒；還沒開啟時引導去設定
+const reminderLabel = ref("設定下班提醒");
 onMounted(() => {
-  const next = readReminders().find(
-    (r) => r.type === "下班儀式" && r.isNotify && r.days.length,
+  const next = nextReminder(
+    readReminders().filter((r) => r.type === "下班儀式"),
+    new Date(),
   );
   if (next)
-    reminderLabel.value =
-      "下班儀式｜" +
-      (next.isMorning ? "上午 " : "下午 ") +
-      String(next.hour || 12).padStart(2, "0") +
-      ":" +
-      String(next.min).padStart(2, "0");
+    reminderLabel.value = "下班儀式｜" + reminderTimeText(next.reminder);
 });
 
 // 是否帶了 openCeremony 或 openFeelingBetter 或 openFeelingCalm 參數（空字串/true/1 都視為存在）
@@ -171,11 +168,11 @@ watch(showFeelingCalm, (open) => {
         }}
       </h2>
       <h1 class="text-h2 font-bold text-neutral-900">啟動下班人生</h1>
-      <span class="flex items-center gap-1 font-bold">
+      <NuxtLink to="/my/notify" class="flex items-center gap-1 font-bold">
         <img src="/icons/clock.svg" width="24" height="24" alt="" />{{
           reminderLabel
         }}
-      </span>
+      </NuxtLink>
     </div>
     <!-- 爆發指數 -->
     <p

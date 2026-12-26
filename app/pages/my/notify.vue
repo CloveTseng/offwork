@@ -4,6 +4,8 @@ onMounted(() => {
   ready.value = true;
 });
 import { Capacitor } from "@capacitor/core";
+import { downloadFile } from "~/lib/backupFile";
+import { canNotify } from "~/lib/webReminders";
 import type { Reminder } from "~/utils/reminders";
 import { CardNotify } from "#components";
 
@@ -12,6 +14,53 @@ const status = useState("notificationStatus", () => "");
 onMounted(() => {
   native.value = Capacitor.isNativePlatform();
 });
+
+// 網頁版：網頁開著時自己跳通知，關掉後要靠行事曆
+const permission = ref<NotificationPermission | "unsupported">("default");
+const readPermission = () => {
+  permission.value = canNotify() ? Notification.permission : "unsupported";
+};
+const askPermission = () =>
+  void Notification.requestPermission().then(readPermission);
+onMounted(() => {
+  readPermission();
+  // 使用者可能剛去網站設定改過權限
+  window.addEventListener("focus", readPermission);
+});
+onUnmounted(() => window.removeEventListener("focus", readPermission));
+const enabled = computed(() => notifyList.value.filter((r) => r.isNotify));
+const webStatus = computed(() => {
+  if (!enabled.value.length)
+    return permission.value === "unsupported"
+      ? "這個瀏覽器不能跳通知。開啟提醒後，請加入行事曆。"
+      : "開啟提醒後，網頁開著時會通知你，也可以加入行事曆。";
+  if (enabled.value.some((r) => !r.days.length))
+    return "部分提醒還沒選星期，選好後才會響。";
+  return {
+    granted: "網頁開著時會準時通知你。關掉網頁也想收到，請加入行事曆。",
+    default: "還沒允許瀏覽器通知，允許後網頁開著時才會通知你。",
+    denied: "瀏覽器封鎖了通知。請到網站設定允許，或加入行事曆來收提醒。",
+    unsupported: "這個瀏覽器不能跳通知，請加入行事曆來收提醒。",
+  }[permission.value];
+});
+const canExport = computed(() => enabled.value.some((r) => r.days.length));
+const siteUrl = useRuntimeConfig().public.siteUrl;
+const isExported = ref(false);
+// 第一次匯出時產生並留著：同一台裝置重新匯出，行事曆才認得是同一批提醒
+const calendarId = ref<string | null>(null);
+onMounted(() => {
+  calendarId.value = deviceStore.read("calendarId");
+});
+function exportCalendar() {
+  const id = calendarId.value ?? randomId();
+  const text = remindersCalendar(notifyList.value, new Date(), siteUrl, id);
+  if (!text) return;
+  downloadFile("offwork-reminders.ics", text, "text/calendar;charset=utf-8");
+  deviceStore.save("calendarId", id);
+  calendarId.value = id;
+  isExported.value = true;
+}
+
 let tempId: string | null = null;
 const notifyList = ref<Reminder[]>([]);
 onMounted(() => {
@@ -19,17 +68,8 @@ onMounted(() => {
   watch(notifyList, saveReminders, { deep: true });
 });
 
-// 路由
-const router = useRouter();
-// 因為睡眠目標和呼吸目標，所以直接使用上一頁。
-// 直接開啟這一頁（重新整理、貼網址）時站內沒有上一頁，改回「我的」，才不會跳出網站
-const goBack = () => {
-  if (window.history.state?.back) {
-    router.back();
-  } else {
-    router.replace("/my");
-  }
-};
+// 睡眠目標、呼吸目標、設定和首頁都能進來，所以回到剛才那一頁
+const goBack = useGoBack(() => "/my");
 
 // 刪除通知
 const deleteNotify = (id: string) => {
@@ -40,16 +80,14 @@ const deleteNotify = (id: string) => {
 // 新增通知
 const draft = ref<Reminder | null>(null);
 const createNotify = () => {
-  const id =
-    crypto.randomUUID?.() ??
-    crypto.getRandomValues(new Uint32Array(4)).join("-");
+  const id = randomId();
   draft.value = {
     id,
     type: "下班儀式",
     hour: 8,
     min: 0,
     isMorning: false,
-    days: native.value ? ["mon", "tue", "wed", "thu", "fri"] : [],
+    days: [...WORKDAYS],
     isNotify: false,
   };
   anchor(id);
@@ -58,6 +96,8 @@ const createNotify = () => {
 // 通知開啟相關
 const notifyModal = ref(false);
 const switchNotify = async (state: boolean, id = tempId) => {
+  // 瀏覽器規定要在點擊當下詢問。不等結果：不允許通知的人還是能用行事曆
+  if (!native.value && state && canNotify()) askPermission();
   if (native.value && state) {
     try {
       const { LocalNotifications } =
@@ -166,8 +206,36 @@ useSeoMeta({
       <div class="w-6"></div>
     </section>
     <p class="px-4 text-sm text-neutral-300">
-      {{ native ? status : "目前只會儲存設定，時間到了不會發送通知。" }}
+      {{ native ? status : webStatus }}
     </p>
+    <div v-if="!native && (canExport || calendarId)" class="px-4 pt-3">
+      <button
+        v-if="enabled.length && permission === 'default'"
+        type="button"
+        class="mb-2 w-full rounded-full bg-primary py-3 font-bold text-neutral-1000"
+        @click="askPermission"
+      >
+        允許通知
+      </button>
+      <button
+        v-if="canExport"
+        type="button"
+        class="w-full rounded-full border border-primary py-3 font-bold text-primary"
+        @click="exportCalendar"
+      >
+        加入行事曆
+      </button>
+      <p v-if="canExport" class="mt-2 text-xs text-neutral-300" role="status">
+        {{
+          isExported
+            ? "檔案已下載，打開它就能加進行事曆。"
+            : "下載行事曆檔，讓手機或電腦的行事曆每週提醒你。"
+        }}
+      </p>
+      <p v-if="calendarId" class="mt-1 text-xs text-neutral-300">
+        行事曆不會跟著這裡更新：改了提醒要再加入一次，關掉或刪除的提醒也要到行事曆裡刪除。
+      </p>
+    </div>
     <section class="flex flex-col gap-4 px-4 pt-4">
       <CardNotify
         v-for="notify in notifyList"
@@ -293,7 +361,9 @@ useSeoMeta({
           {{
             native
               ? "依選定的星期和時間，在這台裝置上提醒你。"
-              : "目前只會儲存設定，時間到了不會發送通知。"
+              : permission === "unsupported"
+                ? "這個瀏覽器不能跳通知，啟用後請加入行事曆，由行事曆提醒你。"
+                : "網頁開著時會通知你。關掉網頁也想收到，可以再加入行事曆。"
           }}
         </p>
       </div>
